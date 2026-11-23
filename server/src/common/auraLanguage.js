@@ -62,3 +62,30 @@ export function translateCategory(key, language = 'en') {
   if (language === 'hinglish') return pair[1];
   return pair[1] || key;
 }
+
+export function localizeAuraQuestion(question, language, event = null) {
+  if (!question || !['hi', 'hinglish'].includes(language)) return question ? { ...question, language } : null;
+  const hi = language === 'hi', index = hi ? 0 : 1, topic = question.topic;
+  const eventQuestions = {
+    'event.type': ['किस तरह का इवेंट प्लान करना है?', 'Kis tarah ka event plan karna hai?'],
+    'event.date': ['आपका इवेंट किस तारीख को है?', 'Aapka event kis tareekh ko hai?'],
+    'event.city': ['आपका इवेंट कहाँ होगा? नीचे लोकेशन खोजकर सही शहर या इलाका चुनें।', 'Aapka event kahan hoga? Neeche location search karke sahi shehar ya area chunein.'],
+    'event.guest_count': ['लगभग कितने मेहमान आएँगे?', 'Lagbhag kitne mehmaan aayenge?'],
+    'event.area': [`${event?.location?.venueName || 'वेन्यू'} ${event?.city || 'शहर'} के किस इलाके में है?`, `${event?.location?.venueName || 'Venue'} ${event?.city || 'shehar'} ke kis ilaake mein hai?`],
+    'event.budget': ['आपका लगभग कितना बजट है?', 'Aapka lagbhag kitna budget hai?'],
+    'location.makeup': ['मेकअप कहाँ होगा?', 'Makeup kahan hoga?'], 'location.transport': ['मेहमानों को कहाँ से पिकअप करना है?', 'Mehmaanon ko kahan se pickup karna hai?'],
+    'location.accommodation': ['मेहमान कहाँ ठहरेंगे?', 'Mehmaan kahan rahenge?'], 'location.ceremony': ['पूजा या रस्में कहाँ होंगी?', 'Puja ya rasmein kahan hongi?'],
+  };
+  const category = topic?.split('.')[1], name = categories[category]?.[index] || (hi ? 'इस सेवा' : 'is service');
+  let text = eventQuestions[topic]?.[index];
+  if (topic?.startsWith('requirement.')) text = hi ? `क्या ${name} का इंतज़ाम हो गया है?` : `Kya ${name} ka intezaam ho gaya hai?`;
+  return { ...question, language, question: text || question.question, options: (question.options || []).map(option => {
+    if (typeof option === 'string') return optionWords[option]?.[index] || option;
+    const out = { ...option, label: optionWords[option.label]?.[index] || option.label };
+    // Preserve structured actions (skipTopic, budgetRange, serviceLocation).
+    if (out.message && topic === 'event.type') out.message = hi ? `${out.label} प्लान करना है।` : `${out.label} plan karna hai.`;
+    else if (out.message && topic?.startsWith('requirement.')) out.message = hi ? `कृपया ${name} ढूँढने में मदद करें।` : `${name} dhoondhne mein madad karein.`;
+    if (out.prefill) out.prefill = topic === 'event.budget' ? (hi ? 'मेरा बजट ₹' : 'Mera budget ₹') : topic === 'event.type' ? (hi ? 'मेरा इवेंट: ' : 'Mera event: ') : topic?.startsWith('location.') ? (hi ? `${name} की जगह: ` : `${name} ki jagah: `) : (hi ? `मेरे इवेंट के लिए ${name} का इंतज़ाम है: ` : `Mere event ke liye ${name} ka intezaam hai: `);
+    return out;
+  }) };
+}
