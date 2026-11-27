@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { readFileSync } from 'node:fs';
 import rateLimit from 'express-rate-limit';
-import { PARTNER_OFFER, PARTNER_OFFER_NOTICE_VERSION, addCalendarMonths, validatePartnerPromo } from '../../common/partnerProgram.js';
+import { PARTNER_OFFER, PARTNER_OFFER_NOTICE_VERSION, partnerOfferExpiry, validatePartnerPromo } from '../../common/partnerProgram.js';
 import { PartnerOfferRequest } from '../models/PartnerOfferRequest.js';
 import { VendorAuraPromotion } from '../models/VendorAuraPromotion.js';
 const legal = JSON.parse(readFileSync(new URL('../data/partnerLegalDrafts.json', import.meta.url), 'utf8'));
@@ -11,8 +11,8 @@ partnerProgramRoutes.use((req, res, next) => { res.set('Cache-Control', 'no-stor
 partnerProgramRoutes.use(rateLimit({ windowMs: 60000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false }));
 const project = row => row ? { code: row.code, status: row.status, revision: row.revision, requestedAt: row.createdAt, updatedAt: row.updatedAt, history: row.history.map(h => ({ at: h.at, action: h.action, revision: h.revision, noticeVersion: h.noticeVersion })) } : null;
 const entitlementView = (row, now = new Date()) => row ? {
-  code: row.code, startedAt: row.startedAt, expiresAt: row.expiresAt,
-  status: new Date(row.expiresAt) > now ? 'ACTIVE' : 'EXPIRED',
+  code: row.code, startedAt: row.startedAt, expiresAt: new Date(Math.min(+new Date(row.expiresAt), +new Date(PARTNER_OFFER.endsAt))),
+  status: Math.min(+new Date(row.expiresAt), +new Date(PARTNER_OFFER.endsAt)) > +now ? 'ACTIVE' : 'EXPIRED',
   autoRenewsToPaid: false,
 } : null;
 partnerProgramRoutes.get('/', h(async (req, res) => {
@@ -35,7 +35,7 @@ partnerProgramRoutes.post('/redeem', h(async (req, res) => {
   try {
     row = await VendorAuraPromotion.findOneAndUpdate(
       { vendor: req.vendorId },
-      { $setOnInsert: { vendor: req.vendorId, code: PARTNER_OFFER.code, startedAt, expiresAt: addCalendarMonths(startedAt, PARTNER_OFFER.durationMonths), redeemedBy: req.externalUser._id } },
+      { $setOnInsert: { vendor: req.vendorId, code: PARTNER_OFFER.code, startedAt, expiresAt: partnerOfferExpiry(startedAt), redeemedBy: req.externalUser._id } },
       { upsert: true, new: true, includeResultMetadata: true },
     );
     replay = Boolean(row.lastErrorObject?.updatedExisting);

@@ -19,11 +19,13 @@ export default function PartnerProgram() {
     {!data && !error && <Card><p role="status">Loading Partner program…</p></Card>}
     {data && <fieldset disabled={busy} className="min-w-0 space-y-5" aria-label="Partner program">
       <nav className="flex flex-wrap gap-2" aria-label="Partner program sections">{[['offer', 'Plans & free Aura+'], ['growth', 'Marketing & SEO/GEO'], ['legal', 'Terms & legal drafts']].map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} className={`${button} ${tab === id ? 'bg-primary text-white' : 'bg-white'}`} onClick={() => setTab(id)}>{label}</button>)}</nav>
+      <p className="text-xs font-semibold text-primary">{data.offer.validityLabel}</p>
       {tab === 'offer' && <>
-        <Card title="Six months of Aura+ on us">
+        <Card title="Up to six months of Aura+ on us">
           <p className="text-2xl font-bold text-primary break-words">AURA6MONTHS</p>
-          <p className="mt-3 text-sm">We have subscription plans for partners. Right now, use this code to get Aura+ free for six months. No payment method or automatic paid renewal.</p>
-          <p className="mt-2 text-xs text-muted">The six months begin when you activate the code. This offer does not change verification, matching or enquiry eligibility.</p>
+          <p className="mt-3 text-sm">Use this code for up to six months of free Aura+. No payment method or automatic paid renewal.</p>
+          <p className="mt-2 text-sm font-semibold">{data.offer.validityLabel}</p>
+          <p className="mt-2 text-xs text-muted">Access starts on activation and ends after six calendar months or May 31, 2027, whichever comes first. Verification, matching and enquiry eligibility stay unchanged.</p>
         </Card>
         <div className="grid gap-4 md:grid-cols-3">
           {[['Starter', 'Free profile and portfolio'], ['Growth', 'Planned partner workspace plan'], ['Professional', 'Planned advanced workspace plan']].map(([name, summary]) =>
@@ -31,7 +33,7 @@ export default function PartnerProgram() {
           )}
         </div>
         {data.entitlement ? <Card title="Your Aura+ offer">
-          <p role="status" className="font-semibold text-primary">{data.entitlement.status === 'ACTIVE' ? 'Active — six months free' : 'Expired — no paid renewal'}</p>
+          <p role="status" className="font-semibold text-primary">{data.entitlement.status === 'ACTIVE' ? 'Active — complimentary Aura+' : 'Expired — no paid renewal'}</p>
           <p className="mt-2 text-sm">Started {new Date(data.entitlement.startedAt).toLocaleDateString()} · Ends {new Date(data.entitlement.expiresAt).toLocaleDateString()}</p>
           <p className="mt-2 text-xs text-muted">This code can be used once per vendor and cannot extend the original end date. No payment is scheduled.</p>
         </Card> : <Card title="Activate your free Aura+ offer">
@@ -42,9 +44,9 @@ export default function PartnerProgram() {
           </form>
           {check && <div className="mt-4 text-sm" role="status">
             <p className="font-semibold">{check.recognized ? 'Code recognized — ready to activate' : check.message}</p>
-            {check.recognized && <><p className="mt-2">{check.notice}</p><button type="button" className={`${button} bg-primary text-white mt-4`} onClick={() => act(async () => { await externalApi.call('/vendor/partner-program/redeem', { method: 'POST', body: { code: check.code } }); await refresh(); setCheck(null); setMessage('Your six free months of Aura+ are active.'); })}>Activate six free months</button></>}
+            {check.recognized && <><p className="mt-2">{check.notice}</p><button type="button" className={`${button} bg-primary text-white mt-4`} onClick={() => act(async () => { await externalApi.call('/vendor/partner-program/redeem', { method: 'POST', body: { code: check.code } }); await refresh(); setCheck(null); setMessage('Your complimentary Aura+ access is active. Access ends no later than May 31, 2027.'); })}>Activate complimentary Aura+</button></>}
           </div>}
-          {data.request?.status === 'REQUESTED' && <p className="text-xs text-muted mt-4">You previously requested this offer. Activate it above to start your six months.</p>}
+          {data.request?.status === 'REQUESTED' && <p className="text-xs text-muted mt-4">You previously requested this offer. Activate it above for complimentary access ending no later than May 31, 2027.</p>}
         </Card>}
       </>}
       {tab === 'growth' && <>

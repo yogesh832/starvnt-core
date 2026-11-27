@@ -12,7 +12,7 @@ import { PartnerOfferRequest } from '../src/external/models/PartnerOfferRequest.
 import { VendorAuraPromotion } from '../src/external/models/VendorAuraPromotion.js';
 import { VendorSeoWorkspace } from '../src/external/models/VendorSeoWorkspace.js';
 import { signExternalAccessToken } from '../src/external/utils/tokens.js';
-import { PARTNER_OFFER_NOTICE_VERSION, addCalendarMonths, validatePartnerPromo } from '../src/common/partnerProgram.js';
+import { PARTNER_OFFER_NOTICE_VERSION, addCalendarMonths, partnerOfferExpiry, validatePartnerPromo } from '../src/common/partnerProgram.js';
 import { partnerMarketingSuggestions } from '../src/common/partnerMarketing.js';
 import { validateSeoWorkspace } from '../src/common/vendorSeo.js';
 import { SEO_DRAFT_FIELDS } from '../src/common/vendorSeoContract.js';
@@ -42,6 +42,13 @@ test('promo rules normalize the code, reject expired/unknown codes and never pro
 test('six calendar months clamp month-end dates', () => {
   assert.equal(addCalendarMonths('2026-08-31T12:00:00.000Z', 6).toISOString(), '2027-02-28T12:00:00.000Z');
 });
+
+test('May 31 maximum validity is inclusive in IST and activation cannot extend beyond it', () => {
+  assert.equal(validatePartnerPromo('AURA6MONTHS', new Date('2027-05-31T23:59:59.999+05:30')).recognized, true);
+  assert.equal(validatePartnerPromo('AURA6MONTHS', new Date('2027-06-01T00:00:00+05:30')).status, 'EXPIRED');
+  assert.equal(partnerOfferExpiry('2027-05-15T12:00:00+05:30').toISOString(), '2027-05-31T18:30:00.000Z');
+  assert.equal(partnerOfferExpiry('2026-11-27T12:00:00.000Z').toISOString(), '2027-05-27T12:00:00.000Z');
+});
 test('vendor redeems Aura once, sees dates, and cannot extend by replaying the code', async () => {
   const vendor = await fixture(), other = await fixture();
   await request(app).post('/api/vendor/partner-program/redeem').set(auth(vendor)).send({ code: 'WRONG' }).expect(400);
@@ -49,7 +56,7 @@ test('vendor redeems Aura once, sees dates, and cannot extend by replaying the c
   assert.equal(result.body.entitlement.status, 'ACTIVE');
   assert.equal(result.body.entitlement.autoRenewsToPaid, false);
   const started = new Date(result.body.entitlement.startedAt);
-  assert.equal(result.body.entitlement.expiresAt, addCalendarMonths(started, 6).toISOString());
+  assert.equal(result.body.entitlement.expiresAt, partnerOfferExpiry(started).toISOString());
   const replay = await request(app).post('/api/vendor/partner-program/redeem').set(auth(vendor)).send({ code: 'AURA6MONTHS' }).expect(200);
   assert.equal(replay.body.replay, true);
   assert.equal(replay.body.entitlement.expiresAt, result.body.entitlement.expiresAt);
