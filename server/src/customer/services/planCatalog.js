@@ -1,4 +1,4 @@
-import { findEventType } from '../../../../shared/eventTypes.js';
+import { EVENT_TYPE_PARENTS, findEventType } from '../../../../shared/eventTypes.js';
 export { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
 import { VENDOR_CATEGORIES, findVendorCategory } from '../../common/vendorCategories.js';
 /**
@@ -256,7 +256,7 @@ export function normalizeEventType(value) {
 }
 
 export function templateFor(eventType) {
-  return EVENT_PLAN_TEMPLATES[eventType] || EVENT_PLAN_TEMPLATES.other;
+  return EVENT_PLAN_TEMPLATES[eventType] || EVENT_PLAN_TEMPLATES[EVENT_TYPE_PARENTS[eventType]] || EVENT_PLAN_TEMPLATES.other;
 }
 
 export function tierOf(eventType, category) {
@@ -288,7 +288,7 @@ export const BUDGET_RANGES = {
 };
 
 export function budgetRangesFor(eventType) {
-  return eventType === 'wedding' ? BUDGET_RANGES.wedding : BUDGET_RANGES.other;
+  return eventType === 'wedding' || EVENT_TYPE_PARENTS[eventType] === 'wedding' ? BUDGET_RANGES.wedding : BUDGET_RANGES.other;
 }
 
 export function findBudgetRange(id) {
