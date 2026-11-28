@@ -1355,7 +1355,7 @@ export default function ExternalLogin() {
                 <div className="flex items-center gap-1.5 text-[11px] text-muted">
                   {DEMO_AUTH_ENABLED && <Link to="/test-auth" className="text-primary hover:underline font-bold inline-flex items-center gap-1">
                     <span>⚡ Quick Dev Auth</span>
-                  </Link>
+                  </Link>}
                   <span>·</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>Payment status follows provider confirmation</span>
