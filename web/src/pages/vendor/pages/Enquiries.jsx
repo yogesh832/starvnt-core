@@ -41,10 +41,12 @@ export default function Enquiries() {
   const [additionalFee, setAdditionalFee] = useState(0);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [declineDraft, setDeclineDraft] = useState(null);
   const [declining, setDeclining] = useState(false);
+  const [decidingChangeId, setDecidingChangeId] = useState(null);
 
   useEffect(() => {
     if (!requestedRecord || loading || loadError) return;
@@ -80,7 +82,7 @@ export default function Enquiries() {
             date: o.eventDate,
             location: `${o.serviceLocation?.address || ''} ${o.serviceLocation?.locality || o.serviceLocation?.city || 'Venue'}`.trim(),
             guests: o.guestCount || 'As required',
-            capability: o.requiredCapability || 'Requirements not specified',
+            capability: o.requiredCapability || '',
             coverage: o.coverageStatus === 'EXTENDED_SERVICE_REQUIRED' ? 'Extended coverage needs confirmation' : 'Standard coverage match',
             availability: o.coverageStatus === 'EXTENDED_SERVICE_REQUIRED' ? 'Extended distance - confirmation required' : 'Not confirmed by vendor',
             travel: o.estimatedTravel || 'Local Transit',
@@ -94,6 +96,7 @@ export default function Enquiries() {
             deadline: o.slaExpiresAt,
             interest: o.slaResponse,
             extendedService: o.extendedService || null,
+            pendingChange: o.pendingChange || null,
           }));
           setOpportunities(mapped);
           if (mapped[0]) setExpanded(mapped[0].id);
@@ -143,6 +146,43 @@ export default function Enquiries() {
       setDeclineDraft({ ...declineDraft, error: error.message });
     } finally {
       setDeclining(false);
+    }
+  }
+
+  async function decidePendingChange(opportunity, decision) {
+    if (decidingChangeId) return;
+    setDecidingChangeId(`${opportunity.id}:${decision}`);
+    try {
+      const res = await externalApi.call(`/vendor/opportunities/${opportunity.dbId}/change-decision`, {
+        method: 'POST',
+        body: { decision },
+      });
+      const updated = res?.opportunity;
+      setOpportunities((rows) =>
+        rows.map((row) =>
+          row.id !== opportunity.id
+            ? row
+            : {
+                ...row,
+                date: updated?.eventDate || row.date,
+                guests: updated?.guestCount || row.guests,
+                location: updated?.serviceLocation
+                  ? `${updated.serviceLocation.address || ''} ${updated.serviceLocation.locality || updated.serviceLocation.city || 'Venue'}`.trim()
+                  : row.location,
+                capability: updated?.requiredCapability ?? row.capability,
+                pendingChange: updated?.pendingChange || { ...(row.pendingChange || {}), status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED' },
+              }
+        )
+      );
+      setFeedback(
+        decision === 'APPROVE'
+          ? `Approved updated enquiry details for ${opportunity.service}. You can now send or revise your quote.`
+          : `Declined customer change for ${opportunity.service}. Original enquiry terms remain active.`
+      );
+    } catch (err) {
+      setFeedback(`Notice: ${err?.data?.message || err?.message || 'Could not record decision.'}`);
+    } finally {
+      setDecidingChangeId(null);
     }
   }
 
@@ -230,6 +270,11 @@ export default function Enquiries() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-extrabold text-[15px] text-navy">👤 {o.customerName} · {o.eventType}</span>
                   <StatusChip status={o.status} />
+                  {o.pendingChange?.status === 'PENDING' && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-0.5 text-[10px] font-extrabold">
+                      ⏳ Approval Required
+                    </span>
+                  )}
                   <span className="text-[10px] text-muted">{o.id} · {o.ago}</span>
                 </div>
                 <div className="text-xs text-muted mt-1 font-medium flex flex-wrap items-center gap-2">
@@ -264,12 +309,64 @@ export default function Enquiries() {
             {expanded === o.id && (
               <div className="border-t border-gray-100 p-4 sm:p-5 bg-gray-50/30">
                 {o.nearbyRequest && <div className="rounded-xl border border-primary/15 bg-primary-soft p-4 mb-4 text-xs space-y-2"><strong className="block text-primary">Nearby customer request</strong><p>{o.distanceKm ?? 'Unknown'} km straight-line · Budget {o.budgetRange?.min==null?'Not specified':`₹${o.budgetRange.min.toLocaleString('en-IN')}`} – {o.budgetRange?.max==null?'Not specified':`₹${o.budgetRange.max.toLocaleString('en-IN')}`}</p><p>Respond by {o.deadline?new Date(o.deadline).toLocaleString():'Deadline unavailable'}. Customer contact and exact venue remain private.</p>{o.interest==='PENDING'&&!['EXPIRED','DECLINED'].includes(o.status)&&<button className="min-h-11 rounded-xl bg-primary text-white px-4" disabled={submitting} onClick={async()=>{setSubmitting(true);try{await externalApi.call(`/vendor/nearby/opportunities/${o.dbId}/respond`,{method:'POST',body:{response:'ACCEPT'}});setFeedback({message:'Interest recorded. Submit a quotation next; this is not a booking.'});setRetry(n=>n+1);}catch(e){setFeedback({message:e.data?.message||e.message,error:true});}finally{setSubmitting(false);}}}>Accept enquiry / interested</button>}{o.interest==='CAN_EXECUTE'&&<p>Interest recorded. A quotation and verified payment are still required.</p>}</div>}
+                {o.pendingChange?.status === 'PENDING' && (
+                  <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                      <div>
+                        <div className="text-xs font-extrabold text-amber-950">
+                          ⏳ Customer Changed Enquiry Details — Vendor Approval Required
+                        </div>
+                        <p className="text-[11px] text-amber-900 mt-0.5">
+                          Approve these changes only if your pricing and availability still hold, or decline / revise your quote so you do not take a loss.
+                        </p>
+                      </div>
+                    </div>
+                    {Array.isArray(o.pendingChange.fields) && o.pendingChange.fields.length > 0 && (
+                      <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                        {o.pendingChange.fields.map((f) => (
+                          <div key={f.field} className="rounded-xl bg-white/90 border border-amber-200 px-3 py-2">
+                            <div className="text-[10px] font-extrabold uppercase tracking-wide text-amber-800">{f.label}</div>
+                            <div className="mt-0.5 font-semibold text-navy">
+                              <span className="line-through text-muted mr-1.5">{f.fromValue || '—'}</span>
+                              <span className="text-amber-950">→ {f.toValue || '—'}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={Boolean(decidingChangeId)}
+                        onClick={() => decidePendingChange(o, 'APPROVE')}
+                        className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {decidingChangeId === `${o.id}:APPROVE` ? 'Approving…' : '✓ Approve Change'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(decidingChangeId)}
+                        onClick={() => decidePendingChange(o, 'REJECT')}
+                        className="rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-700 text-xs font-bold px-4 py-2 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {decidingChangeId === `${o.id}:REJECT` ? 'Declining…' : '✕ Decline Change'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenQuoteModal(o)}
+                        className="rounded-xl border border-primary/30 bg-white hover:bg-primary-soft text-primary text-xs font-bold px-4 py-2 transition cursor-pointer"
+                      >
+                        Revise / Send Quote
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                   {[
                     ['Customer Name', o.customerName],
                     ['Event & Date', `${o.eventType} (${o.date})`],
                     ['Requested Package', o.service],
-                    ['Required capability', o.capability],
+                    ...(o.capability ? [['Required capability', o.capability]] : []),
                     ['Coverage', o.coverage],
                     ['Availability', o.availability],
                     ['Estimated travel', o.travel],
@@ -428,7 +525,8 @@ export default function Enquiries() {
               <div>
                 <label className="block text-muted font-semibold mb-1">Your price for this quote (₹)</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   value={basePrice}
                   disabled={submitting}
                   onChange={(e) => setBasePrice(e.target.value)}
@@ -439,7 +537,8 @@ export default function Enquiries() {
               <div>
                 <label className="block text-muted font-semibold mb-1">Travel & logistics (₹)</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   value={travelFee}
                   disabled={submitting}
                   onChange={(e) => setTravelFee(e.target.value)}
@@ -456,7 +555,8 @@ export default function Enquiries() {
                   <div key={label}>
                     <label className="block text-muted font-semibold mb-1">{label} (₹)</label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       value={value}
                       disabled={submitting}
                       onChange={(e) => setter(e.target.value)}
@@ -477,6 +577,11 @@ export default function Enquiries() {
               <div>
                 <VendorMessageField value={notes} onChange={setNotes} context={{ type: 'opportunity', id: quoteModalOpp.dbId }} label="Message with this quote (optional)" placeholder={`e.g. Offer includes ${quoteModalOpp.service}. Add your inclusions, timing and any conditions.`} disabled={submitting} />
               </div>
+              {modalError && (
+                <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
+                  {modalError}
+                </p>
+              )}
             </div>
 
             <div className="vendor-modal-actions pt-2 flex gap-3">
