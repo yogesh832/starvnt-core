@@ -1,4 +1,4 @@
-import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
+import { EVENT_TYPE_GROUPS } from '../../../../shared/eventTypes.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
@@ -77,7 +77,12 @@ export function EditForm({ event, onCancel, onSaved }) {
         <label className="col-span-2 sm:col-span-1">
           <span className="text-[10px] font-semibold text-muted">Event type</span>
           <select value={form.eventType} onChange={set('eventType')} className={inputCls} disabled={event.status !== 'draft'}>
-            {EVENT_TYPES.map(type => <option key={type} value={type}>{type === 'other' ? 'Something else' : EVENT_TYPE_LABELS[type]}</option>)}
+            {EVENT_TYPE_GROUPS.map(group => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </optgroup>
+            ))}
+            <option value="other">Something else</option>
           </select>
         </label>
         {form.eventType === 'other' && (

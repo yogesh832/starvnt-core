@@ -1,5 +1,5 @@
-import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { externalApi } from '../../lib/api.js';
 import Icon from '../../components/Icon.jsx';
@@ -7,6 +7,7 @@ import { customerApi, errorText } from './customerApi.js';
 import { BackLink, categoryIcon } from './customerUi.jsx';
 import { useCurrentEvent } from './currentEvent.jsx';
 import { serviceChanges, eventDateChange } from './planningDraftState.js';
+import EventTypePicker from './EventTypePicker.jsx';
 import {
   EMPTY_LOCATION,
   EMPTY_SERVICE_LOCATION,
@@ -17,6 +18,8 @@ import {
   locationFromEvent,
   usePlanOptions,
 } from './eventForms.jsx';
+
+const VendorSpecialtyBrowser = lazy(() => import('./VendorSpecialtyBrowser.jsx'));
 
 function Step({ n, title, active, children }) {
   if (!active) return null;
@@ -56,6 +59,7 @@ export default function ManualPlanPage() {
   const [services, setServices] = useState({}); // category → { status, providedValue, details, serviceLocation, specialRequirements }
   const [open, setOpen] = useState(null);
   const [extra, setExtra] = useState('');
+  const [showSpecialties, setShowSpecialties] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [step, setStep] = useState(0);
@@ -263,17 +267,12 @@ export default function ManualPlanPage() {
 
       <fieldset disabled={busy || loadingDraft}>
       <Step active={step === 0} n="1" title="Event details">
-        <label className="block text-xs font-semibold">
-          Event type
-          <select className={inputCls} value={eventType} onChange={(e) => {
-            setDirty(true);
-            setEventType(e.target.value);
-            setBudgetRange('');
-          }} required>
-            <option value="">Choose an event type</option>
-            {EVENT_TYPES.map(type => <option key={type} value={type}>{type === 'other' ? 'Something else' : EVENT_TYPE_LABELS[type]}</option>)}
-          </select>
-        </label>
+        <EventTypePicker value={eventType} onChange={value => {
+          if (value === eventType) return;
+          setDirty(true);
+          setEventType(value);
+          setBudgetRange('');
+        }} />
         <div className="grid sm:grid-cols-2 gap-2.5">
           {eventType === 'other' && (
             <label className="text-[10px] font-semibold text-muted">What kind of event?<input value={form.customType} onChange={set('customType')} placeholder="e.g. Book club meetup" className={inputCls} /></label>
@@ -379,6 +378,22 @@ export default function ManualPlanPage() {
             </button>
           </div>
         )}
+        <button
+          type="button"
+          aria-expanded={showSpecialties}
+          aria-controls="planner-vendor-specialties"
+          className="customer-secondary-action"
+          onClick={() => setShowSpecialties(value => !value)}
+        >
+          {showSpecialties ? 'Hide vendor specialties' : 'Browse all vendor specialties'}
+        </button>
+        <div id="planner-vendor-specialties" hidden={!showSpecialties}>
+          {showSpecialties && (
+            <Suspense fallback={<p role="status" className="text-sm">Loading vendor specialties…</p>}>
+              <VendorSpecialtyBrowser />
+            </Suspense>
+          )}
+        </div>
       </Step>
 
       <Step active={step === 4} n="5" title="Preferences & notes">

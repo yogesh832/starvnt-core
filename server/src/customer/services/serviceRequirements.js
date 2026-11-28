@@ -1,3 +1,4 @@
+import { EVENT_TYPE_PARENTS } from '../../../../shared/eventTypes.js';
 import { VENDOR_CATEGORIES } from '../../common/vendorCategories.js';
 import { CATEGORY_DEFINITIONS } from '../../external/utils/categoryWorkspaces.js';
 import { badRequest } from '../utils/http.js';
@@ -38,7 +39,7 @@ const YES_NO = ['Yes', 'No'];
  * `forTypes` limits a field or option to some event types.
  */
 function definitions(category, eventType) {
-  const wedding = eventType === 'wedding';
+  const wedding = eventType === 'wedding' || EVENT_TYPE_PARENTS[eventType] === 'wedding';
   switch (category) {
     case 'photography':
       return [

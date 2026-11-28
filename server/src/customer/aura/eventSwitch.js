@@ -1,4 +1,4 @@
-import { findEventType } from '../../../../shared/eventTypes.js';
+import { EVENT_TYPE_PARENTS, findEventType } from '../../../../shared/eventTypes.js';
 
 const id = event => String(event._id || event.id || '');
 const normalized = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -12,7 +12,8 @@ export function resolveEventSwitch(text, events, { currentId, previousId, pendin
   // Editing a fact or opening a venue is not an event-navigation command.
   if (/\b(change|update|edit|badal|badlo)\b|बदल|बदलो/iu.test(text) && /\b(date|budget|guests?|city|venue|time)\b|तारीख|बजट|मेहमान|समय/iu.test(text) && !/\bswitch\b|वापस/iu.test(text)) return null;
   const type = findEventType(text);
-  const referencedType = type && type !== 'other' && events.some(event => event.eventType === type);
+  const familyType = EVENT_TYPE_PARENTS[type];
+  const referencedType = type && type !== 'other' && events.some(event => event.eventType === type || event.eventType === familyType);
   const eventReference = /\bevents?\b|इवेंट|आयोजन/iu.test(text) || referencedType || events.some(event => normalized(event.title) && normalized(text).includes(normalized(event.title))) || /\b(previous|back|wapas)\b|पिछल|वापस/iu.test(text);
   const command = LIST.test(text) || (SWITCH.test(text) && eventReference) || /\bevent\s+(?:change|switch|badal)/iu.test(text);
   if (!command && !pending.length) return null;
@@ -40,7 +41,10 @@ export function resolveEventSwitch(text, events, { currentId, previousId, pendin
     return title && (value.includes(title) || value === title);
   });
   if (!matches.length && pending.length) matches = pending.filter(event => normalized(event.city) === value || normalized(event.eventDate) === value);
-  if (!matches.length && referencedType) matches = candidates.filter(event => event.eventType === type);
+  if (!matches.length && referencedType) {
+    matches = candidates.filter(event => event.eventType === type);
+    if (!matches.length && familyType) matches = candidates.filter(event => event.eventType === familyType);
+  }
   if (matches.length > 1) {
     const byCity = matches.filter(event => event.city && value.includes(normalized(event.city)));
     if (byCity.length) matches = byCity;
