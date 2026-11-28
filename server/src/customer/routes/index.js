@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import { customerLiveUpdates } from './liveUpdates.routes.js';
 import { handleRazorpayBankWebhook } from '../../external/services/razorpayBankVerification.service.js';
 import { readCustomerFeedback, saveCustomerFeedback } from '../../common/customerFeedback.service.js';
 import { profilePictureRoutes } from './profilePicture.routes.js';
@@ -35,6 +36,7 @@ customerRouter.patch('/profile', h(c.patchProfile));
 customerRouter.get('/home', h(c.home));
 customerRouter.get('/plan-options', h(c.planOptions));
 customerRouter.get('/updates', h(c.updates));
+customerRouter.get('/messages/live', customerLiveUpdates);
 customerRouter.get('/messages/threads/:threadId', h(c.readThreadMessages));
 customerRouter.post('/messages/threads/:threadId', h(c.postThreadMessage));
 customerRouter.get('/notifications', h(c.notifications));

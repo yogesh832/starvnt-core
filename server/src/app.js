@@ -179,6 +179,7 @@ export function createApp() {
   // 404 + error handler — no stack leakage.
   app.use((req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
   app.use((err, req, res, next) => {
+    if (err?.code === 'CHAT_DELIVERY_UNAVAILABLE' && err?.statusCode === 503) return res.status(503).json({ error: 'CHAT_DELIVERY_UNAVAILABLE', message: 'Not delivered right now. Please retry in a moment.' });
     console.error('[server]', err);
     const status = err.statusCode || err.status || (err.name === 'CastError' ? 404 : err.name === 'ValidationError' ? 400 : 500);
     res.status(status).json({ error: status >= 500 ? 'INTERNAL_ERROR' : err.code || 'INVALID_REQUEST', message: status >= 500 ? 'Something went wrong. Please retry.' : err.message });

@@ -41,11 +41,20 @@ export function parseDate(text, today = todayISO()) {
   return null;
 }
 
-export function parseGuests(text) {
+export function parseGuests(text, askedTopic = null) {
   const m = text.match(/\b(\d[\d,]*)\s*\+?\s*(guests?|people|persons?|log|logo|pax|members|mehmaan|mehman)\b/i);
-  if (!m) return null;
-  const n = Number(m[1].replace(/,/g, ''));
-  return Number.isInteger(n) && n > 0 && n <= 100000 ? n : null;
+  if (m) {
+    const n = Number(m[1].replace(/,/g, ''));
+    return Number.isInteger(n) && n > 0 && n <= 100000 ? n : null;
+  }
+  if (askedTopic === 'event.guest_count') {
+    const bare = text.trim().match(/^(?:around|approx(?:imately)?|about|maybe|lagbhag)?\s*(\d[\d,]*)\s*\+?$/i);
+    if (bare) {
+      const n = Number(bare[1].replace(/,/g, ''));
+      return Number.isInteger(n) && n > 0 && n <= 100000 ? n : null;
+    }
+  }
+  return null;
 }
 
 const UNIT = { lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, l: 1e5, crore: 1e7, crores: 1e7, cr: 1e7, k: 1e3, thousand: 1e3, hazaar: 1e3, hazar: 1e3, hajar: 1e3 };
@@ -231,7 +240,7 @@ export function backfillFacts(message, extracted = {}, { today = todayISO(), ask
   const parsedDate = parseDate(message, today);
   if (blank(out.date) && blank(out.newEventDate) && parsedDate) out.date = parsedDate.date;
   if (blank(out.guestCount) && blank(out.newEventGuestCount)) {
-    const g = parseGuests(message);
+    const g = parseGuests(message, askedTopic);
     if (g) out.guestCount = g;
   }
   if (blank(out.budget) && blank(out.budgetMin) && blank(out.newEventBudget)) {

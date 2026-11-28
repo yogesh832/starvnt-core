@@ -1,4 +1,5 @@
 import { observeProduct } from '../common/productObservability.js';
+import { publishCustomerUpdate } from '../common/customerLiveUpdates.js';
 import { communicationAllowed } from '../foundation/consent.service.js';
 import { NotificationPreference } from './preferences.models.js';
 import { incrementMetric } from '../metrics.js';
@@ -72,7 +73,7 @@ export async function notifyCustomer({
   const destination = type.toLowerCase().includes('quote') ? '/quotes' : /payment|booking|cancellation|completion/i.test(type) ? '/bookings' : /message/i.test(type) ? '/circle' : '';
   actionUrl = actionUrl || (eventId ? `/customer/events/${eventId}${destination}${bookingId ? `#${bookingId}` : ''}` : '/customer/updates');
   const key = idempotencyKey || dedupeKey(`customer.${type}`, [customerId, eventId, bookingId, payload.quoteId, payload.paymentId, payload.messageId, payload.threadId, payload.revision, title]);
-  return createOnce(
+  const result = await createOnce(
     CustomerNotification,
     { idempotencyKey: key },
     {
@@ -95,6 +96,8 @@ export async function notifyCustomer({
       deliveredAt: new Date(),
     }
   );
+  if (result.created) publishCustomerUpdate(customerId);
+  return result;
 }
 
 export async function notifyVendor({

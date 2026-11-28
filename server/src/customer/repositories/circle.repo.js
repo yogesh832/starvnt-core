@@ -16,6 +16,14 @@ export function listAllMessages(eventIds) {
   return EventMessage.find({ event: { $in: eventIds } }).sort({ createdAt: -1 }).limit(500).lean();
 }
 
+export async function recentMessages(eventId, { bookingId, requirementId } = {}) {
+  const filter = { event: eventId };
+  if (bookingId) filter.booking = bookingId;
+  else if (requirementId) filter.requirement = requirementId;
+  else { filter.booking = null; filter.requirement = null; }
+  return (await EventMessage.find(filter).select('body senderType').sort({ createdAt: -1, _id: -1 }).limit(12).lean()).reverse();
+}
+
 export async function addMessage(data) {
   const doc = await EventMessage.create(data);
   return doc.toObject();

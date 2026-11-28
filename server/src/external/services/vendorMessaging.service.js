@@ -81,6 +81,16 @@ export async function draftThreadMessage({ vendorId, threadId, instructions }) {
   return draftVendorMessage({ vendorId, context: { type: 'thread', id: threadId }, instructions });
 }
 
+function fallbackVendorDraft(currentContext, details, type) {
+  const service = currentContext.service || 'this service';
+  const datePart = currentContext.eventDate ? ` for ${currentContext.eventDate}` : '';
+  const greeting = currentContext.customer ? `Hi ${currentContext.customer},` : 'Hello,';
+  if (type === 'review') {
+    return `${greeting}\n\nThank you for your feedback. ${details}`;
+  }
+  return `${greeting}\n\nRegarding ${service}${datePart}: ${details}\n\nPlease let us know if you would like to confirm any specific details or next steps.`;
+}
+
 export async function draftVendorMessage({ vendorId, context, instructions }) {
   const details = typeof instructions === 'string' ? instructions.trim() : '';
   if (!details || details.length > 2000) throw fail(400, 'DRAFT_DETAILS_REQUIRED');
@@ -104,7 +114,8 @@ export async function draftVendorMessage({ vendorId, context, instructions }) {
     const draft = typeof result?.text === 'string' ? result.text.trim() : '';
     if (!draft || draft.length > 2000) throw new Error('INVALID_DRAFT');
     return { draft };
-  } catch {
-    throw fail(503, 'DRAFT_UNAVAILABLE');
+  } catch (err) {
+    console.warn('[vendor-draft] LLM unavailable, using fallback draft:', err?.message || err);
+    return { draft: fallbackVendorDraft(currentContext, details, context.type), fallback: true };
   }
 }

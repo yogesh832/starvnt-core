@@ -43,8 +43,9 @@ import { customerFinancialTruth, financialBudgetSummary } from '../../common/fin
 import { Opportunity } from '../../external/models/Opportunity.js';
 import { serviceRequirementSummary } from './enquiryBrief.js';
 import { dashboardExperience } from './dashboardPolicy.js';
-import { notifyCustomer } from '../../notifications/notification.service.js';
+import { notifyCustomer, notifyVendor } from '../../notifications/notification.service.js';
 import { Quote as VendorQuote } from '../../external/models/Quote.js';
+import { CoreBooking } from '../../admin/models/CoreBooking.js';
 
 const EDITABLE_STATUSES = ['draft', 'planning'];
 // Arranged elsewhere or reset: an earlier option choice no longer applies.
@@ -291,6 +292,64 @@ export async function createDraftEvent(customerId, facts, { actorType = 'custome
   return event;
 }
 
+/**
+ * Record a pending change request on active vendor enquiries instead of silently
+ * overwriting commercial terms, and notify each affected vendor for approval.
+ */
+async function requestVendorEnquiryApproval({ opportunities, buildChangeForOpp, historyId, eventId }) {
+  if (!opportunities?.length) return;
+  const now = new Date();
+  await Promise.all(
+    opportunities.map(async (opp) => {
+      const change = buildChangeForOpp(opp);
+      if (!change || !change.fields.length) return;
+
+      const prevPending = opp.pendingChange?.status === 'PENDING' ? opp.pendingChange : null;
+      const mergedFieldsMap = new Map((prevPending?.fields || []).map((f) => [f.field, { ...f }]));
+      for (const nextField of change.fields) {
+        const existing = mergedFieldsMap.get(nextField.field);
+        mergedFieldsMap.set(nextField.field, {
+          field: nextField.field,
+          label: nextField.label,
+          fromValue: existing ? existing.fromValue : nextField.fromValue,
+          toValue: nextField.toValue,
+        });
+      }
+      const mergedFields = [...mergedFieldsMap.values()];
+      const mergedPatch = { ...(prevPending?.proposedPatch || {}), ...(change.proposedPatch || {}) };
+      const summary = mergedFields.map((f) => `${f.label}: ${f.fromValue || '—'} -> ${f.toValue || '—'}`).join(' · ');
+
+      await Opportunity.updateOne(
+        { _id: opp._id },
+        {
+          $set: {
+            pendingChange: {
+              status: 'PENDING',
+              requestedAt: now,
+              summary,
+              fields: mergedFields,
+              proposedPatch: mergedPatch,
+              decidedAt: null,
+              decisionNote: '',
+            },
+          },
+        }
+      );
+
+      await notifyVendor({
+        vendorId: opp.vendor,
+        title: 'Approval Required: Customer Changed Enquiry Details',
+        message: `${opp.serviceName || 'Enquiry'} changed (${summary}). Approve or revise your quote to avoid a pricing loss.`,
+        type: 'ENQUIRY',
+        priority: 'HIGH',
+        link: `/vendor/enquiries?record=${opp._id}`,
+        idempotencyKey: `vendor.enquiry.approval.${opp._id}.${historyId}`,
+        metadata: { opportunityId: opp._id, eventId, approvalRequired: true },
+      }).catch(() => null);
+    })
+  );
+}
+
 export async function patchEvent(customerId, eventId, input, { actorType = 'customer', actorId = null } = {}) {
   const clean = validateFacts(input);
   const event = await getOwnedEventOr404(customerId, eventId);
@@ -321,6 +380,74 @@ export async function patchEvent(customerId, eventId, input, { actorType = 'cust
     details: { fields: [...new Set(Object.keys(clean).filter((k) => !['budgetMin', 'budgetMax'].includes(k)).map((k) => (k.startsWith('location.') ? k.slice(9) : k)))] },
   });
   if (event.status !== 'draft') await notifyCustomer({ customerId, eventId: event._id, type: 'event_change', title: 'Event details updated', body: 'Review existing quotes and arrangements against your updated requirements.', actionUrl: `/customer/events/${event._id}/history`, idempotencyKey: `event-change:${changeHistory._id}` });
+
+  // Request vendor approval (without silently overwriting commercial scope) when event details change after enquiry
+  const hasEventEnquiryChange =
+    ('guestCount' in clean && clean.guestCount != null) ||
+    ('eventDate' in clean && clean.eventDate) ||
+    ('city' in clean && clean.city) ||
+    'location.locality' in clean ||
+    'location.address' in clean ||
+    'location.coordinates' in clean ||
+    'budget' in clean ||
+    'budgetMin' in clean ||
+    'budgetMax' in clean ||
+    'specialRequirements' in clean ||
+    'notes' in clean;
+
+  if (hasEventEnquiryChange) {
+    const openOpps = await Opportunity.find({
+      customerEvent: event._id,
+      status: { $in: ['NEW', 'VIEWED', 'RESPONDED'] },
+    }).select('_id vendor serviceName guestCount eventDate serviceLocation pendingChange').lean();
+
+    await requestVendorEnquiryApproval({
+      opportunities: openOpps,
+      historyId: changeHistory._id,
+      eventId: event._id,
+      buildChangeForOpp: (opp) => {
+        const fields = [];
+        const proposedPatch = {};
+        if ('guestCount' in clean && clean.guestCount != null && clean.guestCount !== opp.guestCount) {
+          fields.push({ field: 'guestCount', label: 'Guests', fromValue: String(opp.guestCount ?? '—'), toValue: String(clean.guestCount) });
+          proposedPatch.guestCount = clean.guestCount;
+        }
+        if ('eventDate' in clean && clean.eventDate && clean.eventDate !== opp.eventDate) {
+          fields.push({ field: 'eventDate', label: 'Event date', fromValue: opp.eventDate || '—', toValue: clean.eventDate });
+          proposedPatch.eventDate = clean.eventDate;
+        }
+        if ('city' in clean && clean.city && clean.city !== (opp.serviceLocation?.city || '')) {
+          fields.push({ field: 'city', label: 'City', fromValue: opp.serviceLocation?.city || '—', toValue: clean.city });
+          proposedPatch['serviceLocation.city'] = clean.city;
+        }
+        if ('location.locality' in clean && (clean['location.locality'] || '') !== (opp.serviceLocation?.locality || '')) {
+          fields.push({ field: 'locality', label: 'Area', fromValue: opp.serviceLocation?.locality || '—', toValue: clean['location.locality'] || 'Cleared' });
+          proposedPatch['serviceLocation.locality'] = clean['location.locality'] || '';
+        }
+        if ('location.address' in clean && (clean['location.address'] || '') !== (opp.serviceLocation?.address || '')) {
+          fields.push({ field: 'address', label: 'Address', fromValue: opp.serviceLocation?.address || '—', toValue: clean['location.address'] || 'Cleared' });
+          proposedPatch['serviceLocation.address'] = clean['location.address'] || '';
+        }
+        if ('location.coordinates' in clean) {
+          proposedPatch['serviceLocation.coordinates'] = clean['location.coordinates'];
+        }
+        if ('budget' in clean || 'budgetMin' in clean || 'budgetMax' in clean) {
+          const prevBudget = event.budget != null ? `₹${Number(event.budget).toLocaleString('en-IN')}` : event.budgetMin != null ? `₹${Number(event.budgetMin).toLocaleString('en-IN')}+` : 'Not set';
+          const nextBudget = clean.budget != null ? `₹${Number(clean.budget).toLocaleString('en-IN')}` : clean.budgetMin != null ? `₹${Number(clean.budgetMin).toLocaleString('en-IN')}+` : 'Cleared';
+          if (prevBudget !== nextBudget) {
+            fields.push({ field: 'budget', label: 'Event budget', fromValue: prevBudget, toValue: nextBudget });
+          }
+        }
+        if ('specialRequirements' in clean && (clean.specialRequirements || '') !== (event.specialRequirements || '')) {
+          fields.push({ field: 'specialRequirements', label: 'Special notes', fromValue: event.specialRequirements || 'None', toValue: clean.specialRequirements || 'Cleared' });
+        }
+        if ('notes' in clean && (clean.notes || '') !== (event.notes || '')) {
+          fields.push({ field: 'notes', label: 'Event notes', fromValue: event.notes || 'None', toValue: clean.notes || 'Cleared' });
+        }
+        return { fields, proposedPatch };
+      },
+    });
+  }
   return updated;
 }
 
@@ -513,13 +640,57 @@ export async function setRequirement(customerId, eventId, categoryParam, body = 
   if (category === 'venue' && nextStatus === 'customer_provided' && value) await syncLocationVenue(event, value);
   if (changed) {
     const action = nextStatus !== undefined ? 'requirement_updated' : serviceLocation ? 'service_location_updated' : 'preferences_updated';
-    await eventsRepo.appendHistory({
+    const reqHistory = await eventsRepo.appendHistory({
       eventId: event._id,
       actorType: 'customer',
       actorId: customerId,
       action,
       details: { category, status: row.status, mode: serviceLocation?.mode, keys: details ? Object.keys(details) : undefined },
     });
+    const reqOpps = await Opportunity.find({
+      customerEvent: event._id,
+      customerRequirement: row._id,
+      status: { $in: ['NEW', 'VIEWED', 'RESPONDED'] },
+    }).select('_id vendor serviceName requiredCapability pendingChange').lean();
+
+    if (reqOpps.length) {
+      const nextBrief = serviceRequirementSummary(row, { packageName: row.selectedOption?.packageName }, event);
+      await requestVendorEnquiryApproval({
+        opportunities: reqOpps,
+        historyId: reqHistory._id,
+        eventId: event._id,
+        buildChangeForOpp: (opp) => {
+          const fields = [];
+          const proposedPatch = {};
+          if (details || notes !== undefined) {
+            fields.push({
+              field: 'requiredCapability',
+              label: `${CATEGORY_LABELS[category] || category} brief`,
+              fromValue: opp.requiredCapability || 'Original brief',
+              toValue: nextBrief || 'Updated requirements',
+            });
+            proposedPatch.requiredCapability = nextBrief;
+          }
+          if (serviceLocation) {
+            fields.push({
+              field: 'serviceLocation',
+              label: 'Service location',
+              fromValue: existing?.serviceLocation?.mode || 'Original',
+              toValue: serviceLocation.mode || 'Updated',
+            });
+          }
+          if (nextStatus !== undefined && nextStatus !== existing?.status) {
+            fields.push({
+              field: 'requirementStatus',
+              label: 'Requirement status',
+              fromValue: existing?.status || 'pending',
+              toValue: nextStatus,
+            });
+          }
+          return { fields, proposedPatch };
+        },
+      });
+    }
   }
   return serializeRequirement(event.eventType, row);
 }
@@ -559,7 +730,7 @@ export async function requirementsDetail(customerId, eventId) {
 
 export async function dashboard(customerId, eventId) {
   const event = await getOwnedEventOr404(customerId, eventId);
-  const [requirements, contextRows, stats, recent, signals, allBookings, payments, financialTruth, historyRows] = await Promise.all([
+  const [requirements, contextRows, stats, recent, signals, allBookings, payments, financialTruth, historyRows, coreBookings] = await Promise.all([
     reqRepo.listRequirements(event._id),
     auraRepo.listContext(event._id),
     event.status === 'draft' ? new Map() : catalog.optionStats(event),
@@ -569,6 +740,7 @@ export async function dashboard(customerId, eventId) {
     commerceRepo.listPayments(event._id),
     customerFinancialTruth(customerId, event._id),
     eventsRepo.listHistory(event._id, 20),
+    CoreBooking.find({ customerId, customerEvent: event._id }).select('bookingStatus paymentStatus executionStatus').lean().catch(() => []),
   ]);
   const summary = computeEventSummary(event, requirements, stats, allBookings.filter((b) => b.status === 'confirmed'));
   summary.budget = { ...summary.budget, ...financialBudgetSummary(financialTruth), estimateUsesDemoData: false };
@@ -599,7 +771,7 @@ export async function dashboard(customerId, eventId) {
     attentionCount: nextActions.length,
     experience,
     financialTruth,
-    steps: eventSteps(event, requirements, payments, allBookings),
+    steps: eventSteps(event, requirements, payments, allBookings, coreBookings),
     understanding: event.status === 'draft' ? buildUnderstanding(event, requirements, contextRows) : null,
     recentHistory: recent,
   };

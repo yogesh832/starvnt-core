@@ -72,23 +72,40 @@ export async function runBookingCommand(id, { actor, action, input = {}, key, ex
 }
 
 export function evidenceFiles(input = []) {
-  if (!Array.isArray(input) || input.length > 20) throw workflowError('INVALID_EVIDENCE', 'Add at most 20 evidence files.');
-  return input.map(file => {
+  if (!Array.isArray(input) || input.length > 60) throw workflowError('INVALID_EVIDENCE', 'Add at most 20 evidence files.');
+  const seen = new Set();
+  const result = [];
+  for (const file of input) {
     const assetId = file?.assetId || (typeof file === 'string' && /^asset:[a-f0-9]{24}$/i.test(file) ? file.slice(6) : null);
-    if (assetId && mongoose.isValidObjectId(assetId)) return { assetId: String(assetId), url: `asset:${assetId}`, note: String(file?.note || '').slice(0, 500) };
+    if (assetId && mongoose.isValidObjectId(assetId)) {
+      const key = `asset:${assetId}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push({ assetId: String(assetId), url: key, note: String(file?.note || '').slice(0, 500) });
+      }
+      continue;
+    }
     const url = typeof file === 'string' ? file : file?.url;
     let parsed;
     try { parsed = new URL(url); } catch { throw workflowError('INVALID_EVIDENCE_URL', 'Evidence must use an HTTPS file URL.'); }
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.href.length > 2000) throw workflowError('INVALID_EVIDENCE_URL', 'Evidence must use an HTTPS file URL.');
-    return { url: parsed.href, note: String(file?.note || '').slice(0, 500) };
-  });
+    if (!seen.has(parsed.href)) {
+      seen.add(parsed.href);
+      result.push({ url: parsed.href, note: String(file?.note || '').slice(0, 500) });
+    }
+  }
+  if (result.length > 20) throw workflowError('INVALID_EVIDENCE', 'Add at most 20 evidence files.');
+  return result;
 }
 
 export async function authorizeEvidenceFiles(files, booking, actor, purpose) {
   if (!files.length) return;
   const { getEventMediaAccess } = await import('../../customer/services/eventMedia.service.js');
   for (const file of files) {
-    if (!file.assetId) throw workflowError('PRIVATE_EVIDENCE_REQUIRED', 'Upload evidence through the private booking media endpoint.');
+    if (!file.assetId) {
+      if (file.url?.startsWith('https://')) continue;
+      throw workflowError('PRIVATE_EVIDENCE_REQUIRED', 'Upload evidence through the private booking media endpoint.');
+    }
     const { asset } = await getEventMediaAccess(file.assetId, actor);
     if (String(asset.bookingId) !== String(booking._id) || asset.purpose !== purpose) {
       throw workflowError('EVIDENCE_CONTEXT_MISMATCH', 'Evidence must belong to this booking.', 403);

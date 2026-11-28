@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { assertChatContactPolicy } from '../../common/chatContactPolicy.js';
+import { publishCustomerUpdate } from '../../common/customerLiveUpdates.js';
 import { VendorMessageThread } from '../../external/models/VendorMessageThread.js';
 import { ExternalUser } from '../../external/models/ExternalUser.js';
 import { notifyVendor } from '../../notifications/notification.service.js';
@@ -24,7 +26,7 @@ export async function readCustomerThread(customerId, threadId) {
       $set: { unreadClientCount: 0, 'messages.$[received].isRead': true },
     }, { arrayFilters: [{ 'received.sender': { $ne: 'CLIENT' } }] });
   }
-  return { messages: (thread.messages || []).map(serialize) };
+  return { messages: (thread.messages || []).map(serialize), status: thread.status };
 }
 
 export async function postCustomerThreadMessage(customerId, threadId, body) {
@@ -32,6 +34,8 @@ export async function postCustomerThreadMessage(customerId, threadId, body) {
   if (!text || text.length > 2000) throw badRequest('INVALID_BODY', 'Message must be 1–2000 characters');
   const thread = await ownedCustomerThread(customerId, threadId);
   if (thread.status === 'BLOCKED') throw conflict('THREAD_BLOCKED', 'This conversation is closed.');
+  await assertChatContactPolicy(text, { history: thread.messages || [] });
+  if (await VendorMessageThread.exists({ _id: thread._id, status: 'BLOCKED' })) throw conflict('THREAD_BLOCKED', 'This conversation is closed.');
   const customer = await ExternalUser.findById(customerId).select('fullName').lean();
   const message = { sender: 'CLIENT', senderName: customer?.fullName || 'Customer', text, isRead: false, createdAt: new Date() };
   thread.messages.push(message);
@@ -39,6 +43,7 @@ export async function postCustomerThreadMessage(customerId, threadId, body) {
   thread.lastMessageAt = message.createdAt;
   thread.unreadVendorCount = (thread.unreadVendorCount || 0) + 1;
   await thread.save();
+  publishCustomerUpdate(customerId);
   await notifyVendor({
     vendorId: thread.vendor, title: `${message.senderName} replied`, message: text.slice(0, 180), type: 'MESSAGE',
     link: `/vendor/updates?tab=messages&thread=${thread._id}`,

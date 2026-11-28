@@ -30,6 +30,8 @@ import * as razorpay from '../../customer/services/payments/razorpay.js';
 import { validateCouponForPayment, recordCouponUsageOnce } from '../../customer/services/coupon.service.js';
 import { vendorQuoteScope, quoteEventMismatch, reuseAcceptedReservation } from '../../common/vendorQuoteScope.js';
 import { getCommercialPolicyForCategory } from '../../common/policyResolver.js';
+import { getLlmAdapter } from '../aura/llmAdapter.js';
+import { assertChatContactPolicy } from '../../common/chatContactPolicy.js';
 
 const router = express.Router();
 function quoteAdvancePercentage(quote) {
@@ -397,6 +399,61 @@ router.post('/vendor/opportunities/:id/decline', requireExternalAuth, requireAcc
   } catch (error) { next(error); }
 });
 
+router.post('/vendor/opportunities/:id/change-decision', requireExternalAuth, requireAccountType('VENDOR'), async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'INVALID_OPPORTUNITY_ID' });
+    const decision = String(req.body?.decision || '').toUpperCase();
+    if (!['APPROVE', 'REJECT'].includes(decision)) {
+      return res.status(400).json({ error: 'INVALID_DECISION', message: 'Decision must be APPROVE or REJECT.' });
+    }
+    const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 500) : '';
+    const vendorId = req.externalUser.vendorOrganization;
+    if (!vendorId) return res.status(403).json({ error: 'NO_VENDOR_ORGANIZATION' });
+
+    const opportunity = await Opportunity.findOne({ _id: req.params.id, vendor: vendorId });
+    if (!opportunity) return res.status(404).json({ error: 'OPPORTUNITY_NOT_FOUND' });
+    if (opportunity.pendingChange?.status !== 'PENDING') {
+      return res.status(409).json({ error: 'NO_PENDING_CHANGE', message: 'There is no pending customer change on this enquiry.' });
+    }
+
+    const vendorDoc = await VendorOrganization.findById(vendorId).select('businessName').lean();
+    const vendorName = vendorDoc?.businessName || 'The vendor';
+    const summary = opportunity.pendingChange.summary || 'updated event details';
+
+    if (decision === 'APPROVE') {
+      const patch = opportunity.pendingChange.proposedPatch || {};
+      for (const [k, v] of Object.entries(patch)) {
+        opportunity.set(k, v);
+      }
+      opportunity.pendingChange.status = 'APPROVED';
+    } else {
+      opportunity.pendingChange.status = 'REJECTED';
+    }
+    opportunity.pendingChange.decidedAt = new Date();
+    opportunity.pendingChange.decisionNote = note;
+    await opportunity.save();
+
+    if (opportunity.customer && opportunity.customerEvent) {
+      await notifyCustomer({
+        customerId: opportunity.customer,
+        eventId: opportunity.customerEvent,
+        type: 'event_change',
+        title: decision === 'APPROVE' ? 'Vendor approved your enquiry changes' : 'Vendor declined your enquiry changes',
+        body:
+          decision === 'APPROVE'
+            ? `${vendorName} approved your updated details for ${opportunity.serviceName} (${summary}).`
+            : `${vendorName} could not accept the updated details for ${opportunity.serviceName}${note ? `: ${note}` : '. Original enquiry terms remain active — you may request a revised quote.'}`,
+        actionUrl: `/customer/events/${opportunity.customerEvent}/quotes`,
+        idempotencyKey: `customer.enquiry.change.${decision.toLowerCase()}.${opportunity._id}.${opportunity.pendingChange.decidedAt.getTime()}`,
+      }).catch(() => null);
+    }
+
+    res.json({ ok: true, opportunity: await projectVendorContext(opportunity) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 /**
  * Retrieves quotes for the authenticated user (vendor or customer).
  */
@@ -490,6 +547,39 @@ router.post('/customer/bookings/:id/verify-completion', requireExternalAuth, req
   }
 });
 
+router.post('/customer/vendor-quotes/:id/draft-negotiation', requireExternalAuth, requireAccountType('CUSTOMER'), async (req, res, next) => {
+  try {
+    const instructions = String(req.body?.instructions || '').trim();
+    const counterBudget = req.body?.counterBudget ? Number(req.body.counterBudget) : null;
+    if (!instructions && !counterBudget) {
+      return res.status(400).json({ error: 'DRAFT_DETAILS_REQUIRED', message: 'Tell Aura what details or budget to include.' });
+    }
+    const quote = await Quote.findOne({ _id: req.params.id, customer: req.externalUser._id }).populate('vendor', 'businessName').lean();
+    if (!quote) return res.status(404).json({ error: 'QUOTE_NOT_FOUND' });
+
+    const serviceName = quote.serviceName || 'this service';
+    const vendorName = quote.vendor?.businessName || 'there';
+    const listedTotal = quote.pricingBreakdown?.totalAmount;
+    const budgetText = counterBudget ? `₹${Number(counterBudget).toLocaleString('en-IN')}` : null;
+    const fallbackDraft = `Hi ${vendorName},\n\nThank you for sending the quote for ${serviceName}${quote.eventDate ? ` on ${quote.eventDate}` : ''}.${budgetText ? ` My target budget is around ${budgetText}.` : ''}${instructions ? ` ${instructions}` : ''}\n\nCould you please let me know if this works and share an updated quote?`;
+
+    try {
+      const result = await getLlmAdapter().chat({
+        systemPrompt: `Help a customer write a short, polite counter-offer / negotiation message to a vendor about their quote. Return JSON with reply containing ONLY the editable draft, actions: [], profile: null, setupAction: null. Preserve the customer's exact budget and requests. Do not invent discounts, bookings, or payments. Context: ${JSON.stringify({ vendorName, serviceName, eventDate: quote.eventDate, quotedTotal: listedTotal, proposedBudget: budgetText })}`,
+        message: instructions || `Please draft a polite counter-offer message proposing a budget of ${budgetText}.`,
+        history: [],
+      });
+      const draft = typeof result?.text === 'string' ? result.text.trim() : '';
+      return res.json({ ok: true, draft: draft && draft.length <= 2000 ? draft : fallbackDraft });
+    } catch (err) {
+      console.warn('[customer-quote-draft] LLM unavailable, using fallback:', err?.message || err);
+      return res.json({ ok: true, draft: fallbackDraft, fallback: true });
+    }
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/customer/vendor-quotes/:id/negotiate', requireExternalAuth, requireAccountType('CUSTOMER'), async (req, res, next) => {
   try {
     const message = String(req.body?.message || '').trim();
@@ -502,6 +592,17 @@ router.post('/customer/vendor-quotes/:id/negotiate', requireExternalAuth, requir
     if (quote.status !== 'SUBMITTED') {
       return res.status(400).json({ error: 'QUOTE_NOT_NEGOTIABLE', message: 'Only submitted quotes can be negotiated.' });
     }
+
+    // The customer note becomes a vendor-visible thread and notification. Check
+    // it before changing the quote or writing any recipient-visible record.
+    let thread = await VendorMessageThread.findOne({
+      vendor: quote.vendor,
+      $or: [
+        { customer: quote.customer },
+        ...(quote.opportunity ? [{ opportunity: quote.opportunity }] : []),
+      ],
+    });
+    if (message) await assertChatContactPolicy(message, { history: thread?.messages || [] });
 
     const formattedBudget = counterBudget ? ('₹' + Number(counterBudget).toLocaleString('en-IN')) : null;
     const formattedOriginal = quote.pricingBreakdown?.totalAmount
@@ -532,14 +633,6 @@ router.post('/customer/vendor-quotes/:id/negotiate', requireExternalAuth, requir
     await quote.save();
 
     // Find or create direct contextual thread in VendorMessageThread
-    let thread = await VendorMessageThread.findOne({
-      vendor: quote.vendor,
-      $or: [
-        { customer: quote.customer },
-        ...(quote.opportunity ? [{ opportunity: quote.opportunity }] : []),
-      ],
-    });
-
     if (!thread) {
       thread = new VendorMessageThread({
         vendor: quote.vendor,
@@ -1076,6 +1169,10 @@ router.post('/vendor/quotes/:id/revise', requireExternalAuth, requireAccountType
     while (/^(Vendor revised offer:\s*|Revised proposal in response to customer counter offer:\s*|Customer requested change\s*-\s*)/i.test(cleanMessage)) {
       cleanMessage = cleanMessage.replace(/^(Vendor revised offer:\s*|Revised proposal in response to customer counter offer:\s*|Customer requested change\s*-\s*)/i, '').trim();
     }
+    if (cleanMessage) {
+      const thread = await VendorMessageThread.findOne({ vendor: vendorId, customer: quote.customer, ...(quote.opportunity ? { opportunity: quote.opportunity } : { quote: quote._id }) }).select('messages').lean();
+      await assertChatContactPolicy(cleanMessage, { history: thread?.messages || [] });
+    }
     const reasonText = cleanMessage
       ? `Vendor revised offer: ${cleanMessage}`
       : `Vendor revised offer to ₹${pricing.totalAmount.toLocaleString('en-IN')}`;
@@ -1218,7 +1315,18 @@ router.post('/quotes/:id/transition', requireExternalAuth, async (req, res) => {
     if (!(vendor ? ['SUBMITTED'] : ['APPROVED', 'REJECTED']).includes(targetStatus)) {
       return res.status(403).json({ error: 'QUOTE_TRANSITION_FORBIDDEN' });
     }
-    if (!vendor && targetStatus === 'APPROVED') assertCommercialSnapshot(owned, req.body?.expectedCommercialVersion, true);
+    if (!vendor && targetStatus === 'APPROVED') {
+      assertCommercialSnapshot(owned, req.body?.expectedCommercialVersion, true);
+      if (owned.opportunity) {
+        const opp = await Opportunity.findById(owned.opportunity).select('pendingChange.status').lean();
+        if (opp?.pendingChange?.status === 'PENDING') {
+          return res.status(409).json({
+            error: 'VENDOR_CHANGE_APPROVAL_REQUIRED',
+            message: 'Your updated event details are awaiting vendor approval. Wait for the vendor to approve or send a revised quote first.',
+          });
+        }
+      }
+    }
 
     const quote = await transitionQuote(req.params.id, targetStatus, {
       actor: req.externalUser.fullName || req.externalUser.email,
@@ -1341,7 +1449,30 @@ router.post('/vendor/bookings/:id/start', requireExternalAuth, requireAccountTyp
   catch (error) { next(error); }
 });
 router.post('/vendor/bookings/:id/submit-completion', requireExternalAuth, requireAccountType('VENDOR'), async (req, res, next) => {
-  try { const booking = await submitCompletionEvidence(req.params.id, req.externalUser.vendorOrganization, req.body, req.externalUser._id); res.json({ ok: true, booking: { _id: booking._id, ...getExecutionProjection(booking) } }); }
+  try {
+    const booking = await submitCompletionEvidence(req.params.id, req.externalUser.vendorOrganization, req.body, req.externalUser._id);
+    const latestEvidence = booking.completionEvidence?.[booking.completionEvidence.length - 1];
+    const mediaLines = (latestEvidence?.files || [])
+      .map((f) => f?.url)
+      .filter((u) => typeof u === 'string' && u.startsWith('https://'))
+      .map((u) => `[Attached Media/Link]: ${u}`);
+    const noteText = latestEvidence?.notes ? `\n${latestEvidence.notes}` : '';
+    const chatText = `✅ Completion Evidence Submitted for ${booking.serviceName || 'Service'}.${noteText}${mediaLines.length ? `\n${mediaLines.join('\n')}` : ''}`;
+    if (booking.customerId && booking.vendorId) {
+      await recordLifecycleEventMessage({
+        vendorId: booking.vendorId,
+        customerId: booking.customerId,
+        eventId: booking.customerEvent,
+        bookingId: booking._id,
+        opportunityId: booking.opportunityId,
+        sender: 'VENDOR',
+        senderName: booking.vendorName || req.externalUser.fullName || 'Vendor',
+        text: chatText,
+        type: 'completion',
+      }).catch(() => null);
+    }
+    res.json({ ok: true, booking: { _id: booking._id, ...getExecutionProjection(booking) } });
+  }
   catch (error) { next(error); }
 });
 

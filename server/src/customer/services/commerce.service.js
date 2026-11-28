@@ -28,6 +28,7 @@ import { recordLifecycleEventMessage } from './circle.service.js';
 import { HttpError, badRequest, conflict, notFound } from '../utils/http.js';
 import { publicCoupon, validateCouponForPayment, recordCouponUsageOnce, normalizeCouponCode } from './coupon.service.js';
 import { publishOutboxEvent } from '../../automation/services/outbox.service.js';
+import { notifyVendor } from '../../notifications/notification.service.js';
 
 /**
  * Reserve → pay → verify → book (Blueprint §6, phases 9–10).
@@ -649,7 +650,10 @@ async function confirmBookingLocked(payment, vendorId = null, assertLease = asyn
   if (!reason && (reservation.status !== 'pending_payment' || reservation.expiresAt <= new Date())) reason = 'The hold expired before payment was verified';
   if (!reason) {
     const req = await reqRepo.findRequirement(event._id, reservation.category);
-    if (req && LOCKED_REQUIREMENT_STATUSES.includes(req.status)) reason = `${categoryLabel(reservation.category)} is already ${req.status}`;
+    const sameAcceptedOption = req?.status === 'confirmed' && reservation.quote && req.selectedOptionId === reservation.optionId;
+    if (req && LOCKED_REQUIREMENT_STATUSES.includes(req.status) && !sameAcceptedOption) {
+      reason = `${categoryLabel(reservation.category)} is already ${req.status}`;
+    }
   }
   let vq = null;
   if (!reason) {
@@ -749,7 +753,7 @@ async function confirmBookingLocked(payment, vendorId = null, assertLease = asyn
 
   const label = categoryLabel(reservation.category);
   if (!reason) {
-    await reqRepo.upsertRequirement(event._id, reservation.category, { status: 'booked', source: 'system' }, { onlyIfStatusIn: ['missing', 'pending', 'customer_provided'] });
+    await reqRepo.upsertRequirement(event._id, reservation.category, { status: 'booked', source: 'system' }, { onlyIfStatusIn: ['missing', 'pending', 'customer_provided', 'confirmed'] });
     await eventsRepo.appendHistory({
       eventId: event._id,
       actorType: 'system',
@@ -763,6 +767,18 @@ async function confirmBookingLocked(payment, vendorId = null, assertLease = asyn
       },
     });
     await circleRepo.notify({ customerId: event.customer, eventId: event._id, type: 'booking', title: `${label} booked`, body: `${reservation.vendorName} is confirmed for ${event.title}.` });
+    if (vendorId) {
+      await notifyVendor({
+        vendorId,
+        title: 'Booking Confirmed · Advance Paid',
+        message: `${customerUser?.fullName || 'Customer'} paid ${inr(payment.amount)} advance for ${reservation.packageName} (${vq?.eventDate || event.eventDate}).`,
+        type: 'BOOKING',
+        priority: 'HIGH',
+        link: '/vendor/bookings',
+        idempotencyKey: `vendor.booking.confirmed.${booking._id}`,
+        metadata: { bookingId: booking._id, eventId: event._id },
+      }).catch(() => null);
+    }
     await maybeMarkEventBooked(event._id);
   } else {
     await eventsRepo.appendHistory({ eventId: event._id, actorType: 'system', action: 'booking_under_review', details: { category: reservation.category } });

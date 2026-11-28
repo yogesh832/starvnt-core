@@ -1,5 +1,7 @@
 import { VendorFinancialProfile } from '../models/VendorFinancialProfile.js';
 import { vendorSeoRoutes } from './vendorSeo.routes.js';
+import { assertChatContactPolicy } from '../../common/chatContactPolicy.js';
+import { publishCustomerUpdate } from '../../common/customerLiveUpdates.js';
 import { searchVendorRecords } from '../services/vendorSearch.service.js';
 import { vendorAgreementRoutes } from '../../foundation/agreement.routes.js';
 import { identityOutcome, publicVerification } from '../../common/verificationPolicy.js';
@@ -1350,6 +1352,8 @@ router.post('/messages/threads/:id', async (req, res, next) => {
     }
 
     if (thread.status === 'BLOCKED') return res.status(409).json({ error: 'THREAD_BLOCKED' });
+    await assertChatContactPolicy(text, { history: thread.messages || [] });
+    if (await VendorMessageThread.exists({ _id: thread._id, status: 'BLOCKED' })) return res.status(409).json({ error: 'THREAD_BLOCKED' });
 
     const newMsg = {
       sender: 'VENDOR',
@@ -1364,6 +1368,7 @@ router.post('/messages/threads/:id', async (req, res, next) => {
     thread.lastMessageAt = new Date();
     thread.unreadClientCount = (thread.unreadClientCount || 0) + 1;
     await thread.save();
+    publishCustomerUpdate(thread.customer);
 
     if (thread.customerBooking) {
       const booking = await CustomerBooking.findById(thread.customerBooking).lean();
@@ -1457,6 +1462,7 @@ router.post('/messages/threads', async (req, res, next) => {
     }
 
     if (text && text.trim()) {
+      await assertChatContactPolicy(text.trim(), { history: thread.messages || [] });
       const newMsg = {
         sender: 'VENDOR',
         senderName: req.vendor.businessName || 'Vendor',

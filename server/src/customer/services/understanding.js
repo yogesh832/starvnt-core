@@ -345,7 +345,7 @@ export function nextQuestion(event, requirements, contextRows) {
       ],
     };
   }
-  if (event.status !== 'draft' && event.status !== 'planning') return null;
+  if (event.status !== 'draft') return null;
 
   const skipped = skippedTopics(contextRows);
   const byCat = new Map((requirements || []).map((r) => [r.category, r]));
