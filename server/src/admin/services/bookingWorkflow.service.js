@@ -103,7 +103,6 @@ export async function authorizeEvidenceFiles(files, booking, actor, purpose) {
   const { getEventMediaAccess } = await import('../../customer/services/eventMedia.service.js');
   for (const file of files) {
     if (!file.assetId) {
-      if (file.url?.startsWith('https://')) continue;
       throw workflowError('PRIVATE_EVIDENCE_REQUIRED', 'Upload evidence through the private booking media endpoint.');
     }
     const { asset } = await getEventMediaAccess(file.assetId, actor);
