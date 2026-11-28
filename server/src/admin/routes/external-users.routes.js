@@ -705,6 +705,91 @@ router.post('/organizations/:id/verification', requirePermission('vendors.read')
   }
 }).catch(next));
 
+/**
+ * Force Activate / Force Deactivate Vendor — SUPER_ADMIN only.
+ * Bypasses readiness checks and KYC requirements.
+ * Sets activationReview.status = APPROVED / PENDING, status = ACTIVE / PENDING,
+ * isCommerciallyActive = true / false, and syncs the owner user status.
+ * Use this for seeded test vendors or admin overrides.
+ */
+router.post('/organizations/:id/force-activate', async (req, res, next) => {
+  if (req.admin?.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ error: 'SUPER_ADMIN_ONLY', message: 'Only Super Admins can force-activate vendors.' });
+  }
+  try {
+    const { activate = true, reason = '' } = req.body || {};
+    const organization = await VendorOrganization.findById(req.params.id);
+    if (!organization) return res.status(404).json({ error: 'VENDOR_ORGANIZATION_NOT_FOUND' });
+
+    const fromState = { status: organization.status, activationState: organization.activationState, isCommerciallyActive: organization.isCommerciallyActive };
+    const reviewedAt = new Date();
+
+    if (activate) {
+      organization.status = 'ACTIVE';
+      organization.activationState = 'ACTIVE';
+      organization.isCommerciallyActive = true;
+      organization.isRestricted = false;
+      organization.restrictedUntil = null;
+      organization.restrictionReason = '';
+      organization.activationReview = {
+        ...(organization.activationReview?.toObject?.() || organization.activationReview || {}),
+        status: 'APPROVED',
+        reason: reason || 'Force-activated by Super Admin.',
+        reviewedAt,
+        reviewedBy: req.admin._id,
+        requestedAt: organization.activationReview?.requestedAt || reviewedAt,
+      };
+      organization.activationHistory = [...(organization.activationHistory || []), {
+        actor: String(req.admin._id), role: req.admin.role, at: reviewedAt,
+        action: 'FORCE_APPROVE', reason: reason || 'Force-activated by Super Admin.',
+        fromState: fromState.status, toState: 'ACTIVE',
+      }];
+    } else {
+      organization.status = 'PENDING';
+      organization.activationState = 'DRAFT';
+      organization.isCommerciallyActive = false;
+      organization.activationReview = {
+        ...(organization.activationReview?.toObject?.() || organization.activationReview || {}),
+        status: 'PENDING',
+        reason: reason || 'Force-deactivated by Super Admin.',
+        reviewedAt,
+        reviewedBy: req.admin._id,
+      };
+      organization.activationHistory = [...(organization.activationHistory || []), {
+        actor: String(req.admin._id), role: req.admin.role, at: reviewedAt,
+        action: 'FORCE_DEACTIVATE', reason: reason || 'Force-deactivated by Super Admin.',
+        fromState: fromState.status, toState: 'PENDING',
+      }];
+    }
+
+    await organization.save();
+
+    // Sync owner user status
+    if (organization.owner) {
+      await ExternalUser.findByIdAndUpdate(organization.owner, {
+        status: activate ? 'ACTIVE' : 'PENDING',
+        isRestricted: false,
+      });
+    }
+
+    await recordAudit({
+      ...auditContext(req),
+      action: activate ? 'VENDOR_FORCE_ACTIVATED' : 'VENDOR_FORCE_DEACTIVATED',
+      targetType: 'VendorOrganization',
+      targetId: String(organization._id),
+      reason: reason || (activate ? 'Force-activated by Super Admin.' : 'Force-deactivated by Super Admin.'),
+      fromState,
+      toState: { status: organization.status, activationState: organization.activationState, isCommerciallyActive: organization.isCommerciallyActive },
+    });
+
+    const activation = await evaluateVendorActivation(organization._id);
+    const populated = await VendorOrganization.findById(organization._id).populate('owner', 'fullName email phone');
+    res.json({ ok: true, organization: populated, activation });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/organizations/:id/activation', async (req, res, next) => {
   if (req.admin?.role === 'SUPER_ADMIN' || req.admin?.permissions?.includes('vendors.approve')) return next();
   try { await AdminAuditLog.create({ ...auditContext(req), action: 'VENDOR_ACTIVATION_DENIED', targetType: 'VendorOrganization', targetId: req.params.id, reason: 'Missing vendors.approve permission' }); }

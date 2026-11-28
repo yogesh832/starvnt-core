@@ -1,9 +1,26 @@
 @import './assets/fonts/inter.css';
-@import 'tailwindcss';
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme) theme(static);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+/* Public/auth routes share the first stylesheet. Authenticated workspace
+   utilities are already emitted by workspace.css with their lazy routes. */
+@source './App.jsx';
+@source './main.jsx';
+@source './components';
+@source './auth';
+@source './pages/vendor/PartnerLanding.jsx';
+@source './pages/external';
+@source './pages/admin/AdminLogin.jsx';
+@source './pages/PrivacyPolicy.jsx';
+@source './pages/PublicPolicyPage.jsx';
+@source './pages/PublicVendorProfile.jsx';
+@source './pages/ExperiencePage.jsx';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme static {
   --color-primary: #5a4bd1;
   --color-primary-dark: #4639b8;
   --color-primary-soft: #eceafe;

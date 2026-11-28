@@ -31,6 +31,7 @@ const opportunitySchema = new Schema(
     guestCount: { type: Number, default: 100 },
     requiredCapability: { type: String, default: '' },
     estimatedTravel: { type: String, default: '' },
+    basePrice: { type: Number, default: 0 },
     travelCost: { type: Number, default: 0 },
     coverageStatus: {
       type: String,

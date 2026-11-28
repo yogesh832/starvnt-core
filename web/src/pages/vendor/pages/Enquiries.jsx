@@ -273,6 +273,7 @@ export default function Enquiries() {
                     ['Coverage', o.coverage],
                     ['Availability', o.availability],
                     ['Estimated travel', o.travel],
+                    ['Base price', o.basePrice ? `₹${Number(o.basePrice).toLocaleString('en-IN')}` : 'As quoted'],
                     ['Travel cost', o.travelCost],
                     ...(o.coverageStatus === 'EXTENDED_SERVICE_REQUIRED'
                       ? [

@@ -187,7 +187,8 @@ router.post('/opportunities/generate', requireExternalAuth, async (req, res, nex
         estimatedTravel: candidate.cost?.travelBreakdown?.originLocality
           ? `${candidate.cost.travelBreakdown.originLocality} -> ${serviceLocation?.locality || serviceLocation?.city || 'Venue'}`
           : `${serviceLocation?.locality || serviceLocation?.city || 'Local'}`,
-        travelCost: candidate.cost?.travelCost || 0,
+        basePrice: candidate.cost?.breakdown?.basePrice || 0,
+        travelCost: candidate.cost?.breakdown?.travelCharge ?? candidate.cost?.travelCost ?? 0,
         coverageStatus: isExtended ? 'EXTENDED_SERVICE_REQUIRED' : 'STANDARD_COVERAGE',
         extendedService: isExtended ? candidate.extendedService : null,
         status: 'NEW',
@@ -349,7 +350,12 @@ router.get('/vendor/opportunities', requireExternalAuth, requireAccountType('VEN
 
     // Cross-check with existing quotes to ensure accurate RESPONDED status
     const oppIds = opportunities.map((o) => o._id);
-    const existingQuotes = await Quote.find({ vendor: vendorId, opportunity: { $in: oppIds } }).select('opportunity status commercialSnapshot.version').lean();
+    const serviceIds = [...new Set(opportunities.map((o) => o.vendorService).filter(Boolean).map(String))];
+    const [existingQuotes, vendorServices] = await Promise.all([
+      Quote.find({ vendor: vendorId, opportunity: { $in: oppIds } }).select('opportunity status commercialSnapshot.version').lean(),
+      serviceIds.length ? VendorService.find({ _id: { $in: serviceIds } }).select('pricing').lean() : [],
+    ]);
+    const servicePricingMap = new Map(vendorServices.map((s) => [String(s._id), s.pricing]));
     const quotedOppMap = new Map();
     for (const quote of existingQuotes) {
       const sourceId = String(quote.opportunity);
@@ -359,6 +365,13 @@ router.get('/vendor/opportunities', requireExternalAuth, requireAccountType('VEN
     const enrichedOpps = await Promise.all(opportunities.map(async (o) => {
       const quotes = quotedOppMap.get(String(o._id)) || [];
       const plain = await projectVendorContext(o);
+      const pricing = servicePricingMap.get(String(o.vendorService));
+      const serviceBase = Number(pricing?.basePrice || 0);
+      const resolvedServiceBase =
+        pricing?.pricingType === 'PER_PERSON' && Number(o.guestCount) > 0 && serviceBase > 0
+          ? serviceBase * Number(o.guestCount)
+          : serviceBase;
+      plain.basePrice = Number(o.basePrice) > 0 ? Number(o.basePrice) : resolvedServiceBase;
       plain.hasQuote = quotes.length > 0;
       plain.quoteCount = quotes.length;
       plain.quoteStatus = quotes.length === 1 ? quotes[0].status : null;
