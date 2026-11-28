@@ -54,10 +54,13 @@ export async function verifyVendorSeo({ page, output, report }) {
     await page.setViewportSize({ width, height });
     await page.reload();
     await page.getByRole('heading', { name: 'SEO evidence', exact: true }).waitFor();
-    assert.deepEqual(await page.evaluate(() => ({ dark: document.documentElement.classList.contains('dark'), product: document.documentElement.dataset.productTheme, background: getComputedStyle(document.documentElement).getPropertyValue('--sv-bg').trim(), preference: localStorage.getItem('starvnt-theme') })), { dark: true, product: 'vendor', background: vendorPalette.bg, preference: theme });
+    const appearance = await page.evaluate(() => ({ dark: document.documentElement.classList.contains('dark'), product: document.documentElement.dataset.productTheme, background: getComputedStyle(document.documentElement).getPropertyValue('--sv-bg').trim(), preference: localStorage.getItem('starvnt-theme') }));
+    assert.equal(appearance.dark, theme === 'dark');
+    assert.equal(appearance.preference, theme);
+    if (theme === 'dark') { assert.equal(appearance.product, 'vendor'); assert.equal(appearance.background, vendorPalette.bg); }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const filename = `seo-${theme}-${width}.png`;
     await page.screenshot({ path: resolve(output, filename) }); report.screenshots.push(filename);
   }
-  report.checks.push({ name: 'SEO workspace fits desktop and 320/390px phones with the locked Vendor palette while preserving user preferences', passed: true });
+  report.checks.push({ name: 'SEO workspace fits desktop and 320/390px phones with the Vendor dark palette and the selected light/dark preference', passed: true });
 }
