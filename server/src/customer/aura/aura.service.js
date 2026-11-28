@@ -303,7 +303,7 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
         : 'That option is no longer current. Please use the choices shown with the latest question.';
   } else if (!literalOnly) try {
     const out = await getLlmAdapter().chat({
-      systemPrompt: `${buildSystemPrompt(context)}\n\n${auraLanguageInstruction(language)}`,
+      systemPrompt: `${buildSystemPrompt(context, text)}\n\n${auraLanguageInstruction(language)}`,
       history,
       message: text,
       model: route.model,

@@ -1,3 +1,4 @@
+import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { externalApi } from '../../lib/api.js';
@@ -16,20 +17,6 @@ import {
   serviceLocationPayload,
   usePlanOptions,
 } from './eventForms.jsx';
-
-const TYPES = [
-  ['wedding', 'Wedding'],
-  ['birthday', 'Birthday'],
-  ['corporate', 'Corporate event'],
-  ['conference', 'Conference / MICE'],
-  ['club', 'Club / community event'],
-  ['cultural', 'Cultural event'],
-  ['institutional', 'Institutional event'],
-  ['puja', 'Puja / religious'],
-  ['anniversary', 'Anniversary'],
-  ['social', 'Social gathering'],
-  ['other', 'Something else'],
-];
 
 function Step({ n, title, children }) {
   return (
@@ -132,24 +119,19 @@ export default function ManualPlanPage() {
       </div>
 
       <Step n="1" title="Event details">
-        <div className="flex flex-wrap gap-2">
-          {TYPES.map(([v, l]) => (
-            <button
-              type="button"
-              key={v}
-              onClick={() => {
-                setEventType(v);
-                setBudgetRange('');
-              }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold border ${eventType === v ? 'bg-primary text-white border-primary' : 'bg-white text-navy border-gray-200'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <label className="block text-xs font-semibold">
+          Event type
+          <select className={inputCls} value={eventType} onChange={(e) => {
+            setEventType(e.target.value);
+            setBudgetRange('');
+          }} required>
+            <option value="">Choose an event type</option>
+            {EVENT_TYPES.map(type => <option key={type} value={type}>{type === 'other' ? 'Something else' : EVENT_TYPE_LABELS[type]}</option>)}
+          </select>
+        </label>
         <div className="grid sm:grid-cols-2 gap-2.5">
           {eventType === 'other' && (
-            <label className="text-[10px] font-semibold text-muted">What kind of event?<input value={form.customType} onChange={set('customType')} placeholder="e.g. Housewarming" className={inputCls} /></label>
+            <label className="text-[10px] font-semibold text-muted">What kind of event?<input value={form.customType} onChange={set('customType')} placeholder="e.g. Book club meetup" className={inputCls} /></label>
           )}
           <label className="text-[10px] font-semibold text-muted">Event name<input value={form.title} onChange={set('title')} placeholder="e.g. My Daughter's Wedding" className={inputCls} /></label>
           <label className="text-[10px] font-semibold text-muted">Date *<input type="date" value={form.eventDate} onChange={set('eventDate')} className={inputCls} /></label>
