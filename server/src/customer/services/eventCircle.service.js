@@ -1,4 +1,5 @@
 import { ExternalUser } from '../../external/models/ExternalUser.js';
+import { assertChatContactPolicy } from '../../common/chatContactPolicy.js';
 import { verifiedContact } from '../../foundation/identity.service.js';
 import { EventCircleMember } from '../models/eventCircle.models.js';
 import { CustomerEvent, EventMessage } from '../models/index.js';
@@ -119,6 +120,7 @@ export async function circleMessages(actor, eventId, input = {}, { post = false 
   const requestKey = commandKey(input.idempotencyKey);
   const body = typeof input.body === 'string' ? input.body.trim() : '';
   if (!body || body.length > 2000) throw badRequest('INVALID_BODY', 'Write a message of up to 2,000 characters.');
+  await assertChatContactPolicy(body, { history: (await EventMessage.find(filter).select('body senderType').sort({ createdAt: -1, _id: -1 }).limit(12).lean()).reverse() });
   const actorRow = await ExternalUser.findById(actor.id).select('fullName').lean();
   const key = `circle:${actor.id}:${requestKey}`;
   let message;

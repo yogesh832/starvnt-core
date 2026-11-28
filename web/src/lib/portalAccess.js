@@ -3,7 +3,7 @@ export const PORTAL_SURFACE = 'CUSTOMER';
 // its test identities on their matching dashboard without changing the live
 // customer and vendor portal boundaries.
 export const MULTI_SURFACE_TEST_PREVIEW =
-  typeof window !== 'undefined' && window.location.hostname === 'starvnt-core-sp5l.vercel.app';
+  typeof window !== 'undefined' && (window.location.hostname === 'starvnt-core-sp5l.vercel.app' || ['localhost', '127.0.0.1'].includes(window.location.hostname));
 const testAuthPath = /^\/(?:auth-test|test-auth|testAuth|auth\/test)$/;
 export function activePortalSurface(path = typeof window !== 'undefined' ? window.location.pathname : '/') {
   if (!MULTI_SURFACE_TEST_PREVIEW) return PORTAL_SURFACE;

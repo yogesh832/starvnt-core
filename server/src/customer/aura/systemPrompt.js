@@ -77,7 +77,10 @@ DESIGN PREFERENCES & VENDOR PORTFOLIOS
 - When the customer mentions design preferences, themes, decor styles, visual references, or photo/video ideas (e.g. "I want that type of design", "royal varmala theme", "minimal decor"), encourage them to upload reference photos/videos in chat or share them with vendors.
 - 'vendors' in CURRENT DATA includes vendor options with 'portfolioImages' (urls of past work). When recommending a vendor or answering work questions, present portfolio images/urls so the customer can view vendor work samples directly.
 
-Respond with JSON: {"reply": string, "extracted": {...}}.`;
+UI CARDS & VENDOR SUGGESTIONS (showVendorCards)
+- showVendorCards: boolean (true/false). Set true ONLY when the customer is asking to find, browse, compare, or see vendor/venue/service options, prices, or availability, or asking a direct follow-up about previously shown vendor cards. Set false when the customer asks a general event-status or fact question (e.g. "how many guests?", "what am I missing?", "what is my budget?", "is everything on track?") or moves to a new non-vendor topic so old vendor cards are automatically hidden.
+
+Respond with JSON: {"reply": string, "showVendorCards": boolean|null, "extracted": {...}}.`;
 
 export function buildSystemPrompt(context) {
   return `${RULES}\n\nCURRENT DATA:\n${JSON.stringify(context)}`;

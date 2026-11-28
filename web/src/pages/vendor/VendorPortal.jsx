@@ -11,6 +11,7 @@ import { useExternalAuth } from '../../auth/ExternalAuthContext.jsx';
 import Icon from '../../components/Icon.jsx';
 import { LogoMark, LogoWord } from '../../components/ui.jsx';
 import { externalApi } from '../../lib/api.js';
+import { useTheme } from '../../lib/ThemeContext.jsx';
 import DashboardHome from './pages/DashboardHome.jsx';
 import Enquiries from './pages/Enquiries.jsx';
 import Quotes from './pages/Quotes.jsx';
@@ -127,6 +128,7 @@ export default function VendorPortal() {
     return () => window.removeEventListener('vendorProfileUpdated', handleProfileUpdate);
   }, [user]);
 
+  const { dark, toggle: toggleTheme } = useTheme();
   const [badgeCounts, setBadgeCounts] = useState({
     enquiriesCount: 0,
     quotesCount: 0,
@@ -431,6 +433,17 @@ export default function VendorPortal() {
             >
               <Icon name="aura" size={15} />
               Aura+
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl border border-gray-200/80 dark:border-gray-700/80 bg-lavender/70 dark:bg-[#1f2336] hover:bg-lavender dark:hover:bg-white/10 text-ink dark:text-slate-200 text-xs font-semibold transition shrink-0 cursor-pointer"
+            >
+              <Icon name={dark ? 'sun' : 'moon'} size={16} className={dark ? 'text-amber-400' : 'text-indigo-500'} />
+              <span className="hidden lg:inline">{dark ? 'Light' : 'Dark'}</span>
             </button>
 
             <button

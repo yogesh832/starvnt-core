@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { queueChatDelivery } from '../../../shared/chatDelivery.ts';
 import { Share } from 'react-native';
 import { external } from '../api/runtime';
 import type { Data } from '../api/client';
@@ -25,10 +26,18 @@ export function CustomerCollaborationScreen({ route, navigation }: any) {
   const r = useResource(external, `${base}/collaboration`, 20000);
   const [booking, setBooking] = useState(''), [text, setText] = useState(''), [email, setEmail] = useState(''), [role, setRole] = useState('PARTICIPANT');
   const [messageKey, setMessageKey] = useState(eventRequestKey), [inviteKey, setInviteKey] = useState(eventRequestKey);
+  const [outgoing, setOutgoing] = useState<Data[]>([]);
   const messages = useResource(external, `${base}/circle/messages${booking ? `?bookingId=${booking}` : ''}`, 20000);
   const a = useAction();
   const permissions = r.data.permissions || [];
   const bookingChoices = (r.data.bookings || []).map((b: Data) => ({ id: b.id, label: `${b.serviceName} · ${b.vendorName || 'Booked vendor'} · ${b.reference}` }));
+  async function sendMessage() {
+    if (!text.trim()) return;
+    const pending = { id: messageKey, body: text, booking, eventId, status: 'submitted' };
+    setOutgoing(rows => [...rows, pending]); setText(''); setMessageKey(eventRequestKey());
+    try { await queueChatDelivery(`circle:${eventId}:${pending.booking}`, () => external.call(`${base}/circle/messages`, 'POST', { body: pending.body, bookingId: pending.booking || null, idempotencyKey: pending.id })); setOutgoing(rows => rows.filter(row => row.id !== pending.id)); await messages.refresh(); }
+    catch (error: any) { setOutgoing(rows => rows.map(row => row.id === pending.id ? { ...row, status: 'failed', warning: error?.data?.message || error?.message || 'Not delivered. Please retry.' } : row)); }
+  }
   if (r.error) return <Page {...r} title="Event Circle"><Txt>Event access is unavailable. Pull to refresh and try again.</Txt></Page>;
   return <Page {...r} title="Your Event Circle" subtitle={r.data.event?.title}><ErrorNotice message={a.error} />
     {r.data.unlocked === false && <Empty title="Circle opens after verified booking" description="Continue your service conversations while planning." />}
@@ -45,16 +54,16 @@ export function CustomerCollaborationScreen({ route, navigation }: any) {
         {(r.data.members || []).map((member: Data) => <Card key={member.id}><Txt>{member.email}</Txt><Pill>{human(member.role)} · {human(member.state)}</Pill>{member.state !== 'REVOKED' && <Button title="Revoke access" secondary onPress={() => confirm('Revoke event access?', 'This person will lose access to this event and its files.', () => a.run(async () => { await external.call(`${base}/circle/members/${member.id}/revoke`, 'POST', { idempotencyKey: eventRequestKey() }); await r.refresh(); }))} />}</Card>)}
       </Card>}
       <Card><Txt bold size={22}>Conversations</Txt>
+        <Txt muted size={11}>All messages are covered by STARVNT’s messaging policy. Keep conversations and payments on STARVNT.</Txt>
         <Choice label="Conversation" values={['Family & participants', ...bookingChoices.map((b: Data) => b.label)]} value={bookingChoices.find((b: Data) => b.id === booking)?.label || 'Family & participants'} onChange={value => setBooking(bookingChoices.find((b: Data) => b.label === value)?.id || '')} />
         {booking && <Txt>{(r.data.bookings || []).find((b: Data) => b.id === booking)?.serviceName}</Txt>}
         <ErrorNotice message={messages.error} />
         {!messages.error && (messages.data.messages || []).map((m: Data) => <Card key={m.id}><Txt bold>{m.senderName}</Txt><Txt>{m.body}</Txt><Txt muted>{new Date(m.createdAt).toLocaleString()}</Txt></Card>)}
         {!messages.loading && !messages.error && !messages.data.messages?.length && <Txt muted>Start the conversation.</Txt>}
+        {outgoing.filter(m => m.booking === booking && m.eventId === eventId).map(m => <Card key={m.id}><Txt bold>You</Txt><Txt>{m.body}</Txt>{m.status === 'failed' && <><Pill>Not delivered</Pill><Txt>{m.warning}</Txt><Button title="Edit message" secondary disabled={!!text} onPress={() => { setText(m.body); setMessageKey(eventRequestKey()); setOutgoing(rows => rows.filter(row => row.id !== m.id)); }} /></>}</Card>)}
         {permissions.includes('message') && <>
-          <Field label="Message" multiline maxLength={2000} value={text} editable={!a.busy} onChangeText={value => { setText(value); setMessageKey(eventRequestKey()); }} />
-          <Button title="Send message" busy={a.busy} disabled={!text.trim()} onPress={() => a.run(async () => {
-            await external.call(`${base}/circle/messages`, 'POST', { body: text, bookingId: booking || null, idempotencyKey: messageKey }); setText(''); setMessageKey(eventRequestKey()); await messages.refresh();
-          })} />
+          <Field label="Message" multiline maxLength={2000} value={text} onChangeText={value => { setText(value); setMessageKey(eventRequestKey()); }} />
+          <Button title="Send message" disabled={!text.trim()} onPress={() => { void sendMessage(); }} />
         </>}
       </Card>
     </>}

@@ -172,6 +172,7 @@ export default function Quotes() {
       await externalApi.call(`/vendor/quotes/${editingQuote._id}/revise`, {
         method: 'POST',
         body: {
+          expectedCommercialVersion: editingQuote.commercialSnapshot?.version,
           pricingBreakdown: {
             basePrice: Number(form.basePrice || 0),
             travelFee: Number(form.travelFee || 0),

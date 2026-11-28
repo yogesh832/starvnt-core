@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptPortalSession, portalLoginUrl, portalPayload, PORTAL_SURFACE } from '../src/lib/portalAccess.js';
 import { readFileSync } from 'node:fs';
-const apiSource = readFileSync(new URL('../src/lib/api.js', import.meta.url), 'utf8').replaceAll('import.meta.env', '({ MODE: "test" })');
+const apiSource = readFileSync(new URL('../src/lib/api.js', import.meta.url), 'utf8')
+  .replace('"./portalAccess.js"', JSON.stringify(new URL('../src/lib/portalAccess.js', import.meta.url).href))
+  .replaceAll('import.meta.env', '({ MODE: "test" })');
 const { makeApi } = await import('data:text/javascript;base64,' + Buffer.from(apiSource).toString('base64'));
 
 for (const expected of ['CUSTOMER', 'VENDOR']) {

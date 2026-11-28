@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.jsx';
 // AuraActivity is vendor-only; removed from the customer chat.
 import MapLocationPicker from '../../components/MapLocationPicker.jsx';
 import { useExternalAuth } from '../../auth/ExternalAuthContext.jsx';
+import { useCurrentEvent } from './currentEvent.jsx';
 import { customerApi, errorText } from './customerApi.js';
 import UnderstandingCard from './UnderstandingCard.jsx';
 import AuraEventMenu from './AuraEventMenu.jsx';
@@ -358,10 +359,24 @@ const STATUS_MESSAGES = [
 
 export default function AuraChat({ firstName, eventId: embeddedEventId = null, embedded = false, onEventChanged }) {
   const { user } = useExternalAuth();
+  const { current: currentEvent, setCurrent: setCurrentEvent, loading: eventLoading } = useCurrentEvent();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const urlEventId = embedded ? null : params.get('event');
+  const urlNew = !embedded && params.get('new') === '1';
+  const urlAsk = !embedded && Boolean(params.get('ask'));
+  const [newEventMode, setNewEventMode] = useState(() => !embedded && (urlNew || (urlAsk && !urlEventId)));
+  useEffect(() => {
+    if (embedded) return;
+    if (urlNew) setNewEventMode(true);
+    else if (urlEventId) setNewEventMode(false);
+  }, [embedded, urlNew, urlEventId]);
   // Embedded (home workspace) chats are scoped by prop and never read or write the URL.
-  const scopedEventId = embedded ? embeddedEventId : params.get('event');
+  // On /customer/aura, use ?event=, or fall back to the header's Selected event unless explicitly starting a new event (?new=1).
+  const scopedEventId = embedded
+    ? embeddedEventId
+    : urlEventId || (newEventMode ? null : currentEvent?.id || null);
+  const waitingForCurrentEvent = !embedded && !urlEventId && !newEventMode && eventLoading;
   const requestedSession = embedded ? null : params.get('session');
   const key = sessionKey(user?.id, scopedEventId);
 
@@ -376,6 +391,7 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
   const [switchChoices, setSwitchChoices] = useState([]);
   const [vendorSuggestions, setVendorSuggestions] = useState([]), [vendorSearch, setVendorSearch] = useState(null);
   const [understanding, setUnderstanding] = useState(null);
+  const [cardDismissed, setCardDismissed] = useState(false);
   const [nextQ, setNextQ] = useState(null);
   const [input, setInput] = useState('');
   const [attachedUrl, setAttachedUrl] = useState('');
@@ -434,7 +450,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
     activeEventRef.current = s.activeEvent || null;
     const retain = (previous, next) => sameAuraValue(previous, next) ? previous : next;
     // activity is vendor-only; skip it in customer chat
-    setActiveEvent(previous => retain(previous, s.activeEvent || null));
+    setActiveEvent(previous => {
+      const next = s.activeEvent || null;
+      if (previous?.id !== next?.id) setCardDismissed(false);
+      return retain(previous, next);
+    });
     setUnderstanding(previous => retain(previous, s.understanding || null));
     setNextQ(previous => retain(previous, s.nextQuestion || null));
     setSwitchChoices(previous => retain(previous, s.eventChoices || []));
@@ -443,6 +463,7 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
 
   // Load (or start) the session for this event scope; history comes from the server.
   useEffect(() => {
+    if (waitingForCurrentEvent) return;
     let cancelled = false;
     const urlSession = requestedSession;
     let sid = urlSession || readSession(key);
@@ -488,7 +509,7 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
       window.removeEventListener('focus', visible); window.removeEventListener('online', visible); document.removeEventListener('visibilitychange', visible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, loadAttempt, requestedSession]);
+  }, [key, loadAttempt, requestedSession, waitingForCurrentEvent]);
 
   useEffect(() => {
     if (nearBottom.current) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -561,7 +582,7 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
                 cleanupTimers();
                 setShowThinkingStatus(false);
               }
-              accumulatedText += event.text || '';
+              accumulatedText += event.text ?? event.content ?? '';
               setMessages((prev) => {
                 const next = [...prev];
                 const last = next[next.length - 1];
@@ -597,7 +618,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
 
         if (donePayload) {
           applyState(donePayload);
-          if (donePayload.createdEventId) writeSession(sessionKey(user?.id, donePayload.createdEventId), sessionId);
+          if (donePayload.createdEventId) {
+            writeSession(sessionKey(user?.id, donePayload.createdEventId), sessionId);
+            setNewEventMode(false);
+            setCurrentEvent(donePayload.createdEventId);
+          }
           onEventChanged?.(donePayload);
         }
         return accumulatedText;
@@ -718,8 +743,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
       setMessages([]);
       applyState({});
       setLoadAttempt(value => value + 1);
-    } else if (scopedEventId) navigate('/customer/aura');
-    else {
+    } else if (scopedEventId) {
+      setNewEventMode(true);
+      navigate('/customer/aura?new=1');
+    } else {
+      setNewEventMode(true);
       const next = new URLSearchParams(params); next.delete('session'); next.delete('new'); setParams(next, { replace: true });
       setSessionId(sid);
       setMessages([]);
@@ -791,7 +819,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-5 space-y-4 max-w-3xl w-full mx-auto" onScroll={event => { const view = event.currentTarget; nearBottom.current = view.scrollHeight - view.scrollTop - view.clientHeight < 160; }}>
-        <Bubble from="model">Hi{firstName ? ` ${firstName}` : ''}! 👋 What are you planning? Tell me in your own words. I'll figure out the rest.</Bubble>
+        <Bubble from="model">
+          {activeEvent
+            ? `Hi${firstName ? ` ${firstName}` : ''}! 👋 We're looking at ${activeEvent.title || 'your event'}. Ask me anything about your plan, budget, or vendors.`
+            : `Hi${firstName ? ` ${firstName}` : ''}! 👋 What are you planning? Tell me in your own words. I'll figure out the rest.`}
+        </Bubble>
 
         {loading && <AuraLoadingState />}
         {messages.map((m, i) => {
@@ -802,11 +834,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
         {switchChoices.length > 0 && <div className="pl-10 space-y-2 aura-card-reveal"><div className="text-xs font-semibold text-navy dark:text-slate-100">Your events</div>{switchChoices.map(event => <button key={event.id} type="button" disabled={sending || loading} onClick={() => switchEvent(event)} className="block w-full max-w-xl text-left rounded-2xl border border-primary/25 p-3 text-primary dark:text-[#a5b4fc] hover:bg-primary/10 disabled:opacity-50"><span className="block text-xs font-semibold">{event.title}</span><span className="block text-[10px] mt-1">{[event.city, event.date || 'Date to be decided'].filter(Boolean).join(' · ')}</span></button>)}</div>}
 
         {/* AuraActivity removed – it is vendor-only and should not appear in the customer chat */}
-        {!!vendorSuggestions.length && <div className="pl-10"><AuraVendorResults key={`${activeEvent?.id || 'new'}-${vendorSearch?.query || 'catalog'}`} rows={vendorSuggestions} search={vendorSearch} eventId={activeEvent?.id} /></div>}
+        {!!vendorSuggestions.length && <div className="pl-10"><AuraVendorResults key={`${activeEvent?.id || 'new'}-${vendorSearch?.query || 'catalog'}`} rows={vendorSuggestions} search={vendorSearch} eventId={activeEvent?.id} onDismiss={() => { setVendorSuggestions([]); setVendorSearch(null); }} /></div>}
 
-        {understanding?.showUnderstandingCard && activeEvent && (
+        {understanding?.showUnderstandingCard && activeEvent && !cardDismissed && (
           <div className="pl-10 aura-card-reveal">
-            <UnderstandingCard key={activeEvent.id} understanding={understanding} event={activeEvent} onChanged={onCardChanged} onAsk={(t) => sendInteractive(t)} />
+            <UnderstandingCard key={activeEvent.id} understanding={understanding} event={activeEvent} onChanged={onCardChanged} onAsk={(t) => sendInteractive(t)} onDismiss={() => setCardDismissed(true)} />
           </div>
         )}
 
@@ -822,45 +854,55 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
           <div className="pl-10 text-[11px] text-red-500 dark:text-red-400">{displayError}</div>
         ) : null}
 
-        {showAnswerPanel && (
-          <div key={nextQ?.topic || 'ideas'} className="pl-10 space-y-2 aura-card-reveal">
-            {showChipQuestion && (
-              <div className="text-xs text-navy dark:text-slate-200">{nextQ.question}</div>
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Pinned active question / quick-reply / picker dock — always visible above composer without scrolling */}
+      {showAnswerPanel && (
+        <div key={nextQ?.topic || 'ideas'} className="shrink-0 border-t border-gray-100 dark:border-gray-800/80 bg-lavender/35 dark:bg-[#1a1e30]/95 backdrop-blur-sm">
+          <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-2.5 space-y-2">
+            {nextQ?.question && (
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex items-center rounded-full bg-primary/10 text-primary dark:text-[#a5b4fc] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0">
+                  Next
+                </span>
+                <p className="text-xs sm:text-sm font-semibold text-navy dark:text-slate-100 leading-snug">
+                  {nextQ.question}
+                </p>
+              </div>
             )}
             {chips.length > 0 && (
-              <>
-              <p className="text-[10px] text-muted dark:text-slate-400">{nextQ?.language === 'hi' ? 'चाहें तो यह देख लें — या अपना जवाब बोलें या लिखें।' : nextQ?.language === 'bn' ? 'চাইলে এগুলো দেখে নিন — অথবা নিজের উত্তর বলুন বা লিখুন।' : nextQ?.language === 'hinglish' ? 'Chahein to yeh dekh lein — ya apna jawab bolein ya likhein.' : 'A few ideas, if helpful. You can also speak or type your own answer.'}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-xl">
+              <div className="flex flex-wrap gap-1.5">
                 {chips.map((c) => (
                   <button
                     key={c.label}
+                    type="button"
                     onClick={() => onChip(c)}
-                    className="text-left text-xs font-semibold bg-white dark:bg-[#1e2235] border border-primary/25 text-primary dark:text-[#a5b4fc] hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white rounded-2xl px-4 py-2.5 transition shadow-xs"
+                    className="text-left text-xs font-semibold bg-white dark:bg-[#1e2235] border border-primary/25 text-primary dark:text-[#a5b4fc] hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white rounded-full px-3.5 py-1.5 transition shadow-2xs cursor-pointer"
                   >
                     {c.label}
                   </button>
                 ))}
               </div>
-              </>
             )}
             {showDatePicker && (
-              <div className="max-w-xl bg-white dark:bg-[#1e2235] border border-gray-100 dark:border-gray-700 rounded-2xl p-3 shadow-xs space-y-2">
-                <label className="text-[10px] font-bold text-muted dark:text-slate-400 uppercase tracking-wide">
-                  Select date
+              <div className="max-w-md bg-white dark:bg-[#1e2235] border border-gray-200/80 dark:border-gray-700 rounded-2xl p-2.5 shadow-xs flex flex-wrap items-end gap-2">
+                <label className="flex-1 min-w-[160px] text-[10px] font-bold text-muted dark:text-slate-400 uppercase tracking-wide">
+                  Select event date
                   <input
                     type="date"
                     min={todayDate()}
                     value={pickedDate}
                     onChange={(e) => setPickedDate(e.target.value)}
                     disabled={sending || loading}
-                    className="mt-1.5 w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#161926] px-3 py-2 text-sm font-semibold text-navy dark:text-white outline-none focus:border-primary"
+                    className="mt-1 w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#161926] px-3 py-1.5 text-sm font-semibold text-navy dark:text-white outline-none focus:border-primary"
                   />
                 </label>
                 <button
                   type="button"
                   onClick={sendPickedDate}
                   disabled={sending || loading || !pickedDate}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-xs font-bold px-3 py-2 hover:bg-primary-dark transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-xs font-bold px-3.5 py-2 hover:bg-primary-dark transition disabled:opacity-50 cursor-pointer"
                 >
                   <Icon name="calendar" size={13} />
                   Use this date
@@ -868,19 +910,19 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
               </div>
             )}
             {showLocationPicker && (
-              <div className="max-w-xl bg-white dark:bg-[#1e2235] border border-gray-100 dark:border-gray-700 rounded-2xl p-3 shadow-xs space-y-2">
+              <div className="max-w-xl bg-white dark:bg-[#1e2235] border border-gray-200/80 dark:border-gray-700 rounded-2xl p-3 shadow-xs space-y-2 max-h-[42vh] overflow-y-auto">
                 <div>
                   <div className="text-[10px] font-bold text-muted dark:text-slate-400 uppercase tracking-wide">Pin exact event area</div>
                   <p className="text-[11px] text-muted dark:text-slate-400 mt-0.5">Search the area or drop the pin so Aura can match nearby vendors more accurately.</p>
                 </div>
                 <MapLocationPicker
-                  height="260px"
+                  height="200px"
                   value={activeEvent?.location?.coordinates || pickedLocation || undefined}
                   onChange={setPickedLocation}
                   guidance="Drag or click pointer to pin the exact event area"
                 />
                 {pickedLocation && (
-                  <div className="rounded-xl bg-lavender/50 dark:bg-white/5 px-3 py-2 text-[11px] text-navy dark:text-white">
+                  <div className="rounded-xl bg-lavender/50 dark:bg-white/5 px-3 py-1.5 text-[11px] text-navy dark:text-white">
                     <div className="font-bold">Selected location</div>
                     <div className="text-muted dark:text-slate-400">{pickedLocation.address || `${pickedLocation.lat}, ${pickedLocation.lng}`}</div>
                   </div>
@@ -889,7 +931,7 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
                   type="button"
                   onClick={savePickedLocation}
                   disabled={sending || loading || savingStructured || !pickedLocation}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-xs font-bold px-3 py-2 hover:bg-primary-dark transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-xs font-bold px-3.5 py-2 hover:bg-primary-dark transition disabled:opacity-50 cursor-pointer"
                 >
                   <Icon name="mapPin" size={13} />
                   {savingStructured ? 'Saving...' : 'Save pinned location'}
@@ -897,9 +939,8 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
               </div>
             )}
           </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
+        </div>
+      )}
 
       <form
         onSubmit={(e) => {

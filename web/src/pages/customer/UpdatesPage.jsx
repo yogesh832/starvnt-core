@@ -1,5 +1,10 @@
+import CustomerConversation from './CustomerConversation.jsx';
+import { conversationContext, filterInboxThreads, inboxThreads, parseTextLinks } from './customerMessageState.js';
+import { CUSTOMER_INBOX_EVENT } from './useCustomerLiveUpdates.js';
+import './customerInbox.css';
+export { parseTextLinks } from './customerMessageState.js';
 import ProductFeedback from '../../components/ProductFeedback.jsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import { customerApi, errorText } from './customerApi.js';
@@ -13,48 +18,6 @@ const when = (t) => {
   const d = new Date(t);
   return isNaN(d.getTime()) ? '' : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 };
-
-export function parseTextLinks(text) {
-  if (typeof text !== 'string') return { cleanText: '', images: [], videos: [], pdfs: [], driveLinks: [], otherLinks: [] };
-  const urlRegex = /(https?:\/\/[^\s<]+)/gi;
-  const matches = text.match(urlRegex) || [];
-  const uniqueUrls = [...new Set(matches.map((u) => u.replace(/[.,;:!?)]+$/, '')))];
-
-  const images = [];
-  const videos = [];
-  const pdfs = [];
-  const driveLinks = [];
-  const otherLinks = [];
-  const mediaUrls = [];
-
-  uniqueUrls.forEach((url) => {
-    const lower = url.toLowerCase();
-    if (lower.includes('drive.google.com') || lower.includes('docs.google.com') || lower.includes('dropbox.com') || lower.includes('onedrive.live.com')) {
-      driveLinks.push(url);
-      mediaUrls.push(url);
-    } else if (lower.match(/\.(mp4|webm|mov|mkv|avi)$/i) || lower.includes('/video/upload/')) {
-      videos.push(url);
-      mediaUrls.push(url);
-    } else if (lower.match(/\.(png|jpg|jpeg|gif|webp|svg)$/i) || lower.includes('/image/upload/')) {
-      images.push(url);
-      mediaUrls.push(url);
-    } else if (lower.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|zip|rar|txt)$/i) || lower.includes('/raw/upload/')) {
-      pdfs.push(url);
-      mediaUrls.push(url);
-    } else {
-      otherLinks.push(url);
-    }
-  });
-
-  let cleanText = text;
-  cleanText = cleanText.replace(/(?:\[Attached Media\/Link\]:|📷\s*Attachment:|Attachment:|\[Media\]:|Chat attachment preview)/gi, '');
-  mediaUrls.forEach((url) => {
-    cleanText = cleanText.split(url).join('');
-  });
-  cleanText = cleanText.replace(/\n\s*\n/g, '\n').trim();
-
-  return { cleanText, images, videos, pdfs, driveLinks, otherLinks };
-}
 
 const TONE = {
   payment: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-800/40',
@@ -116,394 +79,8 @@ function getSafeNotificationLink(n) {
   return n.eventId ? `/customer/events/${n.eventId}/bookings` : '/customer/go/bookings';
 }
 
-/** Interactive live vendor chat modal overlay for instant messaging */
-function extractImageUrls(text) {
-  if (!text) return [];
-  const urlRegex = /(https?:\/\/[^\s]+(?:\.(?:png|jpg|jpeg|gif|webp|svg)|cloudinary\.com[^\s]+))/gi;
-  const matches = text.match(urlRegex) || [];
-  return [...new Set(matches)];
-}
-
-/** Interactive live vendor chat modal overlay for instant messaging */
-function VendorChatModal({ thread, onClose, onSent }) {
-  const directThreadId = thread.lastMessageText !== undefined ? thread.id : thread.threadId;
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [attachedUrl, setAttachedUrl] = useState('');
-  const [activeZoomImage, setActiveZoomImage] = useState(null);
-  const bottomRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const dialogRef = useRef(null), dismissRef = useRef(null);
-  dismissRef.current = { onClose, sending, uploading, activeZoomImage };
-  useEffect(() => {
-    const previous = document.activeElement;
-    dialogRef.current?.querySelector('[aria-label="Close chat"]')?.focus();
-    const keyboard = event => {
-      const state = dismissRef.current;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        if (state.activeZoomImage) setActiveZoomImage(null);
-        else if (!state.sending && !state.uploading) state.onClose();
-      }
-      if (event.key !== 'Tab') return;
-      const controls = [...(dialogRef.current?.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),[tabindex="0"]') || [])].filter(node => node.getClientRects().length);
-      const first = controls[0], last = controls.at(-1);
-      if (!first) { event.preventDefault(); dialogRef.current?.focus(); return; }
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', keyboard);
-    return () => { document.removeEventListener('keydown', keyboard); if (previous?.isConnected) previous.focus(); };
-  }, []);
-
-  const ctx = {
-    threadId: directThreadId,
-    bookingId: thread.bookingId,
-    requirementId: thread.serviceId || thread.requirementId,
-  };
-
-  const getTargetEventId = async () => {
-    if (thread.eventId && thread.eventId !== 'null' && thread.eventId !== 'undefined') {
-      return thread.eventId;
-    }
-    return null;
-  };
-
-  const loadMessages = useCallback(async () => {
-    setLoading(true);
-    try {
-      const targetEventId = directThreadId ? null : await getTargetEventId();
-      if (!directThreadId && !targetEventId) {
-        setError('This message has no linked service conversation. Open the relevant conversation from Messages.');
-        setLoading(false);
-        return;
-      }
-      const res = directThreadId ? await customerApi.threadMessages(directThreadId) : await customerApi.messages(targetEventId, ctx);
-      setMessages(res.messages || []);
-    } catch (err) {
-      setError(errorText(err, 'Could not load messages for this conversation.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [thread.eventId, thread.id, thread.bookingId, thread.serviceId, thread.requirementId, directThreadId]);
-
-  useEffect(() => {
-    loadMessages();
-  }, [loadMessages]);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, sending]);
-
-  const handleImageFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError('');
-    try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const res = await customerApi.uploadMedia(reader.result, file.name, file.type.startsWith('video/') ? 'VIDEO' : 'IMAGE');
-          if (res?.url) {
-            setAttachedUrl(res.url);
-          }
-        } catch (err) {
-          setError(errorText(err, 'Failed to upload image asset to Cloudinary.'));
-        } finally {
-          setUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      setUploading(false);
-    }
-  };
-
-  async function handleSend(e) {
-    e.preventDefault();
-    const rawMsg = text.trim();
-    if ((!rawMsg && !attachedUrl) || sending || uploading) return;
-    setSending(true);
-
-    let msg = rawMsg;
-    if (attachedUrl) {
-      msg = rawMsg ? `${rawMsg}\n📷 Attachment: ${attachedUrl}` : `📷 Attachment: ${attachedUrl}`;
-    }
-
-    setText('');
-    setAttachedUrl('');
-
-    const targetEventId = directThreadId ? null : await getTargetEventId();
-    if (!directThreadId && !targetEventId) {
-      setSending(false);
-      return;
-    }
-
-    const tempMsg = {
-      id: `temp-${Date.now()}`,
-      senderType: 'customer',
-      senderName: 'You',
-      body: msg,
-      createdAt: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, tempMsg]);
-
-    try {
-      if (directThreadId) await customerApi.postThreadMessage(directThreadId, msg);
-      else await customerApi.postMessage(targetEventId, { body: msg, ...ctx });
-      await loadMessages();
-      onSent?.();
-    } catch (err) {
-      setError(errorText(err, 'Failed to send message. Please try again.'));
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="customer-conversation-title" tabIndex={-1} className="w-full max-w-2xl bg-white dark:bg-[#161926] border border-gray-100 dark:border-gray-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[600px] max-h-[90vh]">
-        {/* Chat Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#1e2235]/60 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-[#9b6dff] text-white grid place-items-center font-extrabold text-sm shrink-0 shadow-xs">
-              {(thread.vendorName || 'V').slice(0, 2).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 id="customer-conversation-title" className="text-sm font-extrabold text-navy dark:text-white truncate">{thread.vendorName}</h3>
-                {thread.vendorCategory && (
-                  <span className="text-[10px] font-bold bg-primary-soft dark:bg-primary/20 text-primary dark:text-[#a5b4fc] px-2 py-0.5 rounded-full">
-                    {thread.vendorCategory}
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] text-muted dark:text-slate-400 truncate mt-0.5">{thread.eventName}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {thread.to && (
-              <Link
-                to={thread.to}
-                onClick={onClose}
-                className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-primary dark:text-[#a5b4fc] hover:underline px-2 py-1"
-              >
-                <span>Full Circle</span>
-                <Icon name="chevronRight" size={13} />
-              </Link>
-            )}
-            <button
-              onClick={onClose}
-              className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 text-muted dark:text-slate-300 hover:text-navy dark:hover:text-white grid place-items-center transition cursor-pointer"
-              aria-label="Close chat"
-            >
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-        </div>
-
-        {/* Chat Message List */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-lavender/30 dark:bg-[#0b0d14]/40">
-          {loading && (
-            <div className="space-y-3 py-4">
-              <div className="flex gap-2 items-center">
-                <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse" />
-                <div className="h-10 w-48 rounded-2xl bg-gray-100 dark:bg-gray-800 animate-pulse" />
-              </div>
-              <div className="flex justify-end gap-2 items-center">
-                <div className="h-10 w-56 rounded-2xl bg-primary/20 animate-pulse" />
-              </div>
-            </div>
-          )}
-
-          {error && <div className="text-xs text-red-500 dark:text-red-400 text-center py-2">{error}</div>}
-
-          {!loading && !error && messages.length === 0 && (
-            <div className="text-center py-12 space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-primary-soft dark:bg-primary/20 text-primary dark:text-[#a5b4fc] grid place-items-center mx-auto">
-                <Icon name="message" size={20} />
-              </div>
-              <div className="text-sm font-bold text-navy dark:text-white">Start the conversation</div>
-              <p className="text-xs text-muted dark:text-slate-400 max-w-xs mx-auto">
-                Send a message to {thread.vendorName} to discuss pricing, availability, or event details.
-              </p>
-            </div>
-          )}
-
-          {messages.map((m) => {
-            const mine = m.senderType === 'customer';
-            const senderLabel = mine ? 'You' : m.senderName || (m.senderType === 'vendor' ? thread.vendorName || 'Vendor' : 'STARVNT Team');
-            const parsed = parseTextLinks(m.body);
-
-            return (
-              <div key={m.id || m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                <div
-                  className={`max-w-[80%] rounded-3xl px-4 py-2.5 text-xs leading-relaxed ${
-                    mine
-                      ? 'bg-primary text-white rounded-br-xs shadow-xs'
-                      : 'bg-white dark:bg-[#1e2235] border border-gray-100 dark:border-gray-700 text-navy dark:text-slate-100 rounded-tl-xs shadow-xs'
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold mb-1 ${mine ? 'text-white/80' : 'text-primary dark:text-[#a5b4fc]'}`}>{senderLabel}</div>
-                  {Boolean(parsed.cleanText) && <div className="whitespace-pre-wrap">{parsed.cleanText}</div>}
-                  {!mine && isQuoteMessage(m) && (
-                    <Link to={quoteReviewLink({ ...m, eventId: thread.eventId })} onClick={onClose} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary text-white px-3 py-2 text-xs font-bold hover:bg-primary-dark transition">
-                      Review quote <Icon name="chevronRight" size={14} />
-                    </Link>
-                  )}
-
-                  {Boolean(parsed.images.length || parsed.videos.length || parsed.pdfs.length || parsed.driveLinks.length) && (
-                    <div className={`space-y-2 ${parsed.cleanText ? 'mt-2 pt-1 border-t border-white/10 dark:border-gray-700/50' : ''}`}>
-                      {parsed.images.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
-                          {parsed.images.map((imgUrl, i) => (
-                            <div
-                              key={i}
-                              onClick={() => setActiveZoomImage(imgUrl)}
-                              className="relative rounded-2xl overflow-hidden cursor-pointer border border-white/20 dark:border-gray-700/60 shadow-xs group"
-                            >
-                              <img src={imgUrl} alt="Chat attachment preview" className="w-full max-h-52 object-cover group-hover:scale-105 transition duration-300" />
-                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
-                                <span className="bg-black/70 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs flex items-center gap-1">
-                                  <Icon name="maximize" size={10} /> View image
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {parsed.videos.map((vidUrl, i) => (
-                        <div key={i} className="rounded-xl overflow-hidden bg-black border border-white/20 max-w-xs">
-                          <video src={vidUrl} controls className="w-full max-h-48 object-contain" />
-                        </div>
-                      ))}
-
-                      {parsed.pdfs.map((pdfUrl, i) => (
-                        <a
-                          key={i}
-                          href={pdfUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-2 p-2 px-3 rounded-xl bg-slate-900/80 text-white font-bold text-xs hover:bg-slate-900 transition border border-white/20 max-w-xs"
-                        >
-                          <span className="text-amber-400 font-extrabold text-sm">📄</span>
-                          <span className="truncate flex-1">View PDF / Document File</span>
-                          <span className="text-[10px] opacity-70">↗</span>
-                        </a>
-                      ))}
-
-                      {parsed.driveLinks.map((driveUrl, i) => (
-                        <a
-                          key={i}
-                          href={driveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-2 p-2 px-3 rounded-xl bg-blue-900/80 text-white font-bold text-xs hover:bg-blue-900 transition border border-blue-400/30 max-w-xs"
-                        >
-                          <span className="text-blue-300 font-extrabold text-sm">☁️</span>
-                          <span className="truncate flex-1">Google Drive / Cloud Link</span>
-                          <span className="text-[10px] opacity-70">↗</span>
-                        </a>
-                      ))}
-
-                      {parsed.otherLinks.map((linkUrl, i) => (
-                        <a
-                          key={i}
-                          href={linkUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-2 p-2 px-3 rounded-xl bg-white/15 text-current font-bold text-xs hover:bg-white/25 transition border border-current/20 max-w-xs truncate block"
-                        >
-                          <span className="text-xs">🔗</span>
-                          <span className="truncate flex-1">{linkUrl}</span>
-                          <span className="text-[10px] opacity-70">↗</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className={`text-[9px] mt-1.5 ${mine ? 'text-white/70' : 'text-muted dark:text-slate-400'}`}>{when(m.createdAt)}</div>
-                </div>
-              </div>
-            );
-          })}
-          <div ref={bottomRef} />
-        </div>
-
-        {/* Attached preview */}
-        {attachedUrl && (
-          <div className="px-4 py-2 bg-gray-50 dark:bg-[#1e2235] border-t border-gray-100 dark:border-gray-800 flex items-center gap-2">
-            <img src={attachedUrl} alt="Attached upload" className="w-9 h-9 rounded-xl object-cover border border-gray-200 dark:border-gray-700" />
-            <span className="text-xs text-navy dark:text-white font-semibold truncate max-w-xs">Attached Cloudinary Asset</span>
-            <button
-              type="button"
-              onClick={() => setAttachedUrl('')}
-              className="text-red-500 hover:text-red-700 text-xs font-bold ml-auto px-2 py-1"
-            >
-              Remove
-            </button>
-          </div>
-        )}
-
-        {/* Input Composer */}
-        <form onSubmit={handleSend} className="p-3 sm:p-4 bg-white dark:bg-[#161926] border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 shrink-0">
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleImageFileChange}
-            accept="image/*,video/*,application/pdf,.pdf,.doc,.docx,.zip"
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading || sending}
-            className="w-10 h-10 rounded-2xl bg-gray-100 dark:bg-gray-800 text-muted hover:text-primary dark:text-slate-300 dark:hover:text-white grid place-items-center transition cursor-pointer shrink-0 disabled:opacity-50"
-            title="Attach photo/video (Cloudinary)"
-          >
-            {uploading ? (
-              <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Icon name="image" size={18} />
-            )}
-          </button>
-          <input
-            value={text}
-            aria-label="Message to vendor"
-            onChange={(e) => setText(e.target.value)}
-            disabled={sending || uploading}
-            placeholder={uploading ? 'Uploading media to Cloudinary...' : `Type a message to ${thread.vendorName}...`}
-            className="flex-1 bg-gray-50 dark:bg-[#1e2235] border border-gray-200 dark:border-gray-700 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-navy dark:text-white placeholder:text-muted/70 dark:placeholder:text-slate-400 outline-none focus:border-primary transition"
-          />
-          <button
-            type="submit"
-            disabled={sending || uploading || (!text.trim() && !attachedUrl)}
-            className="rounded-2xl bg-primary text-white text-xs font-bold px-4 py-2.5 shadow-sm hover:bg-primary-dark transition disabled:opacity-50 shrink-0 flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>{sending ? 'Sending...' : 'Send'}</span>
-            <Icon name="send" size={13} />
-          </button>
-        </form>
-      </div>
-
-      {/* Image Lightbox */}
-      {activeZoomImage && (
-        <div className="fixed inset-0 z-60 bg-black/90 flex items-center justify-center p-4 cursor-pointer" onClick={() => setActiveZoomImage(null)}>
-          <img src={activeZoomImage} alt="Attachment zoom" className="max-w-full max-h-full rounded-2xl shadow-2xl object-contain" />
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** Messages & Updates Page: real-time notifications, vendor threads, and Aura+ chats. */
-export default function UpdatesPage({ onRead }) {
+export default function UpdatesPage({ onRead, liveStatus = 'connecting' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || 'all';
   const { data, error, loading, reload, setData } = useLoad(() => customerApi.updates(), []);
@@ -515,6 +92,10 @@ export default function UpdatesPage({ onRead }) {
   useEffect(() => { setActiveThread(null); }, [eventId]);
   const [markingRead, setMarkingRead] = useState(false);
   const [activeThread, setActiveThread] = useState(null);
+  const [query, setQuery] = useState(''), [unreadOnly, setUnreadOnly] = useState(false);
+  const draftStore = useRef(new Map());
+  const syncRef = useRef({ reload, onRead }); syncRef.current = { reload, onRead };
+  useEffect(() => { const refresh = () => syncRef.current.reload(); window.addEventListener(CUSTOMER_INBOX_EVENT, refresh); return () => window.removeEventListener(CUSTOMER_INBOX_EVENT, refresh); }, []);
   const openedQueryThread = useRef(null);
 
   useEffect(() => {
@@ -524,7 +105,7 @@ export default function UpdatesPage({ onRead }) {
     const match = data?.threads?.find((item) => item.id === id && belongsToEvent(item, eventId));
     if (match) {
       openedQueryThread.current = id;
-      setActiveThread(match);
+      setActiveThread(match); setTab('messages');
     }
   }, [searchParams, data?.threads, eventId]);
 
@@ -536,8 +117,8 @@ export default function UpdatesPage({ onRead }) {
   }, [searchParams]);
 
   const handleTabChange = (newTab) => {
-    setTab(newTab);
-    const next = new URLSearchParams(searchParams); next.set('tab', newTab); setSearchParams(next);
+    setTab(newTab); setActiveThread(null); openedQueryThread.current = null;
+    const next = new URLSearchParams(searchParams); next.set('tab', newTab); next.delete('thread'); setSearchParams(next);
   };
 
   const handleMarkAllRead = async () => {
@@ -609,7 +190,41 @@ export default function UpdatesPage({ onRead }) {
     (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
   );
 
-  const openThread = t => { setActiveThread(t); };
+  const markThreadNotificationsRead = (t) => {
+    const ctx = conversationContext(t);
+    const matching = (notifications || []).filter(
+      (n) => !n.read && n.id && !String(n.id).startsWith('msg:') && (
+        (ctx.threadId && n.threadId === ctx.threadId) ||
+        (n.type === 'message' && ctx.eventId && n.eventId === ctx.eventId)
+      )
+    );
+    if (!matching.length) return;
+    Promise.all(matching.map((n) => customerApi.readNotification(n.id).catch(() => null))).then(() => {
+      const readIds = new Set(matching.map((n) => n.id));
+      setData((previous) => ({
+        ...previous,
+        unread: Math.max(0, (previous.unread || 0) - matching.length),
+        notifications: (previous.notifications || []).map((row) =>
+          readIds.has(row.id) ? { ...row, read: true, readAt: new Date().toISOString() } : row
+        ),
+      }));
+      onRead?.();
+    });
+  };
+
+  const openThread = t => {
+    setActiveThread(t);
+    setTab('messages');
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', 'messages');
+    const id = conversationContext(t).threadId;
+    if (id) { next.set('thread', id); openedQueryThread.current = id; } else next.delete('thread');
+    setSearchParams(next);
+    markThreadNotificationsRead(t);
+  };
+  const closeThread = () => { setActiveThread(null); const next = new URLSearchParams(searchParams); next.delete('thread'); openedQueryThread.current = null; setSearchParams(next); reload(); onRead?.(); };
+  const conversations = inboxThreads(threads, vendorMessages);
+  const visibleThreads = filterInboxThreads(conversations, query, unreadOnly);
 
   const handleNotificationClick = async n => {
     if (n.read || !n.id || String(n.id).startsWith('msg:')) return;
@@ -676,7 +291,54 @@ export default function UpdatesPage({ onRead }) {
                 </div>
               </div>
               <div className="text-sm font-bold text-navy dark:text-white group-hover:text-primary dark:group-hover:text-[#a5b4fc] transition mt-2">{n.title}</div>
-              {n.body && <p className="text-xs text-ink/80 dark:text-slate-300 mt-1 leading-relaxed">{n.body}</p>}
+              {n.body && (() => {
+                const parsedBody = parseTextLinks(n.body);
+                const hasMedia = parsedBody.images.length || parsedBody.videos.length || parsedBody.pdfs.length || parsedBody.driveLinks.length || parsedBody.otherLinks.length;
+                return (
+                  <div className="mt-1 space-y-2">
+                    {parsedBody.cleanText && (
+                      <p className="text-xs text-ink/80 dark:text-slate-300 leading-relaxed">{parsedBody.cleanText}</p>
+                    )}
+                    {hasMedia > 0 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {parsedBody.images.slice(0, 4).map((imgUrl, imgIdx) => (
+                          <img
+                            key={`${imgUrl}-${imgIdx}`}
+                            src={imgUrl}
+                            alt="Message attachment"
+                            loading="lazy" decoding="async" className="w-14 h-14 rounded-xl object-cover border border-gray-200 dark:border-gray-700"
+                          />
+                        ))}
+                        {parsedBody.images.length > 4 && (
+                          <span className="text-[11px] font-bold text-primary bg-primary-soft px-2.5 py-1 rounded-xl">
+                            +{parsedBody.images.length - 4} more
+                          </span>
+                        )}
+                        {parsedBody.videos.length > 0 && (
+                          <span className="text-[11px] font-semibold text-navy dark:text-slate-200 bg-lavender/60 dark:bg-white/10 px-2.5 py-1 rounded-xl">
+                            🎬 {parsedBody.videos.length} video{parsedBody.videos.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                        {parsedBody.pdfs.length > 0 && (
+                          <span className="text-[11px] font-semibold text-navy dark:text-slate-200 bg-lavender/60 dark:bg-white/10 px-2.5 py-1 rounded-xl">
+                            📄 {parsedBody.pdfs.length} document{parsedBody.pdfs.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                        {parsedBody.driveLinks.length > 0 && (
+                          <span className="text-[11px] font-semibold text-navy dark:text-slate-200 bg-lavender/60 dark:bg-white/10 px-2.5 py-1 rounded-xl">
+                            📁 {parsedBody.driveLinks.length} link{parsedBody.driveLinks.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                        {parsedBody.otherLinks.length > 0 && (
+                          <span className="text-[11px] font-semibold text-navy dark:text-slate-200 bg-lavender/60 dark:bg-white/10 px-2.5 py-1 rounded-xl">
+                            {parsedBody.otherLinks.length} shared link{parsedBody.otherLinks.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-gray-50 dark:border-gray-800">
                 <span className="text-[11px] font-medium text-muted dark:text-slate-400 truncate">
                   {n.eventTitle ? `📍 ${n.eventTitle}` : 'Account update'}
@@ -687,7 +349,7 @@ export default function UpdatesPage({ onRead }) {
                 </span>
               </div>
             </ContentWrapper>
-            {notifications.some(row => row.id === n.id) && <div className="bg-white border rounded-xl p-3 mt-1"><ProductFeedback kind="NOTIFICATION" reference={n.id} /></div>}
+            {notifications.some(row => row.id === n.id) && <details className="customer-inbox-feedback"><summary>Feedback on this update</summary><ProductFeedback kind="NOTIFICATION" reference={n.id} /></details>}
             </div>
           );
         })}
@@ -695,148 +357,39 @@ export default function UpdatesPage({ onRead }) {
     );
 
   return (
-    <div className="customer-library space-y-4 max-w-3xl mx-auto">
-      {/* Header with Title and Quick Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
-        <div>
-          <h1 className="text-xl font-extrabold text-navy dark:text-white">Messages & updates</h1>
-          <p className="text-xs text-muted dark:text-slate-400 mt-0.5">Saved event activity, vendor conversations and Aura+ sessions. Refresh to check for updates.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {data?.unread > 0 && (
-            <button
-              onClick={handleMarkAllRead}
-              disabled={markingRead}
-              className="rounded-xl border border-primary/30 bg-primary-soft dark:bg-primary/20 hover:bg-primary hover:text-white text-primary dark:text-[#a5b4fc] px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer"
-            >
-              {markingRead ? 'Marking...' : 'Mark all account updates read'}
-            </button>
-          )}
-          <button
-            onClick={reload}
-            className="w-8 h-8 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#161926] text-muted dark:text-slate-300 hover:text-navy dark:hover:text-white grid place-items-center transition cursor-pointer"
-            title="Refresh updates"
-            aria-label="Refresh updates"
-          >
-            <Icon name="trend" size={14} />
-          </button>
-        </div>
-      </div>
-
+    <div className="customer-library customer-inbox">
+      <header className="customer-inbox-header">
+        <div><span className="customer-inbox-eyebrow">YOUR EVENT CONNECTIONS</span><h1>Messages & updates</h1><p>Keep every conversation and event detail in one place.</p></div>
+        <div className="customer-inbox-actions"><span className="customer-inbox-live" role="status"><i className={liveStatus === 'live' ? 'is-live' : ''} />{liveStatus === 'live' ? 'Live updates' : liveStatus === 'offline' ? 'Offline' : liveStatus === 'paused' ? 'Paused' : 'Connecting'}</span><button type="button" className="customer-inbox-refresh" aria-label="Refresh updates" onClick={reload}><Icon name="trend" size={18} /></button>{data?.unread > 0 && <button className="customer-inbox-read-all" disabled={markingRead} onClick={handleMarkAllRead}>{markingRead ? 'Marking…' : 'Mark all read'}</button>}</div>
+      </header>
       {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
-      <div className="grid sm:grid-cols-2 gap-3"><label className="block text-sm">Filter updates by event<select aria-label="Filter updates by event" className="block w-full rounded-xl border bg-white text-navy p-3 mt-1" value={eventId} onChange={event => { const next = new URLSearchParams(searchParams); event.target.value ? next.set('event', event.target.value) : next.delete('event'); next.delete('thread'); openedQueryThread.current = null; setSearchParams(next); }}><option value="">All events & account</option>{events.map(event => <option key={event.id} value={event.id}>{event.title || event.eventTypeLabel}</option>)}</select></label><label className="block text-sm">Activity category (All & Important)<select aria-label="Activity category (All & Important)" className="block w-full rounded-xl border bg-white text-navy p-3 mt-1" value={category} onChange={event => setCategory(event.target.value)}><option value="">All categories</option>{['Transactional', 'Operational', 'Aura+', 'Promotional'].map(value => <option key={value}>{value}</option>)}</select></label></div>
+      <div className="customer-inbox-filters"><label className="block text-sm">Filter updates by event<select aria-label="Filter updates by event" className="block w-full rounded-xl border bg-white text-navy p-3 mt-1" value={eventId} onChange={event => { const next = new URLSearchParams(searchParams); event.target.value ? next.set('event', event.target.value) : next.delete('event'); next.delete('thread'); openedQueryThread.current = null; setSearchParams(next); }}><option value="">All events & account</option>{events.map(event => <option key={event.id} value={event.id}>{event.title || event.eventTypeLabel}</option>)}</select></label><label className="block text-sm">Activity category (All & Important)<select aria-label="Activity category (All & Important)" className="block w-full rounded-xl border bg-white text-navy p-3 mt-1" value={category} onChange={event => setCategory(event.target.value)}><option value="">All categories</option>{['Transactional', 'Operational', 'Aura+', 'Promotional'].map(value => <option key={value}>{value}</option>)}</select></label></div>
       <Link className="customer-secondary-action" to="/customer/settings/notifications">Notification settings</Link>
       {/* Filter Tabs */}
-      <Tabs
+      <div className="customer-inbox-tabs"><Tabs
         value={tab}
         onChange={handleTabChange}
         tabs={[
           { key: 'all', label: 'All', count: allItems.length },
-          { key: 'messages', label: 'Messages', count: threads.length || vendorMessages.length },
+          { key: 'messages', label: 'Messages', count: conversations.length },
           { key: 'aura', label: 'Aura+', count: auraConversations.length },
           { key: 'important', label: 'Important', count: important.length },
         ]}
-      />
+      /></div>
 
       {/* Tab Contents */}
       {tab === 'all' && renderNotificationList(allItems)}
       {tab === 'important' && renderNotificationList(important)}
 
-      {/* Messages Tab: active conversation threads with vendor partners */}
-      {tab === 'messages' && (
-        <div className="space-y-3">
-          {threads.length === 0 && vendorMessages.length === 0 ? (
-            <Empty title="No messages yet">
-              Messages with your vendors and Event Circle discussions will appear here.
-            </Empty>
-          ) : threads.length > 0 ? (
-            <div className="space-y-2.5">
-              {threads.map((t) => (
-                <div
-                  key={t.id}
-                  role="button" tabIndex={0} onKeyDown={event => { if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); openThread(t); } }}
-                  onClick={() => openThread(t)}
-                  className={`bg-white dark:bg-[#161926] rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-primary/40 dark:hover:border-primary/50 shadow-xs hover:shadow-md p-4 transition group cursor-pointer ${
-                    t.unreadCount > 0 ? 'ring-1 ring-primary/40' : ''
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-2xl bg-primary-soft dark:bg-primary/20 text-primary dark:text-[#a5b4fc] grid place-items-center shrink-0 font-extrabold text-sm shadow-xs">
-                        {(t.vendorName || 'V').slice(0, 2).toUpperCase()}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-extrabold text-navy dark:text-white group-hover:text-primary dark:group-hover:text-[#a5b4fc] transition">
-                            {t.vendorName}
-                          </span>
-                          {t.vendorCategory && (
-                            <span className="text-[10px] font-bold bg-lavender dark:bg-white/10 text-navy dark:text-slate-200 px-2 py-0.5 rounded-full">
-                              {t.vendorCategory}
-                            </span>
-                          )}
-                          {t.unreadCount > 0 && (
-                            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                          )}
-                        </div>
-                        {t.lastMessageText && (
-                          <p className="text-xs text-ink/80 dark:text-slate-300 mt-1.5 line-clamp-2 leading-relaxed">
-                            {t.lastMessageText}
-                          </p>
-                        )}
-                        {isQuoteMessage(t) && (
-                          <Link to={quoteReviewLink(t)} onClick={(e) => e.stopPropagation()} className="mt-2 inline-flex items-center gap-1 rounded-xl bg-primary text-white px-3 py-2 text-xs font-bold hover:bg-primary-dark transition">
-                            Review quote <Icon name="chevronRight" size={13} />
-                          </Link>
-                        )}
-                        <div className="flex items-center gap-2 text-[10px] text-muted dark:text-slate-400 mt-2">
-                          <span className="font-semibold">{t.eventName}</span>
-                          <span>·</span>
-                          <span>{when(t.lastMessageAt)}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openThread(t);
-                      }}
-                      className="text-xs font-bold text-primary dark:text-[#a5b4fc] bg-primary-soft/60 dark:bg-primary/20 hover:bg-primary hover:text-white transition px-3 py-1.5 rounded-xl shrink-0 self-center flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Chat</span>
-                      <Icon name="chevronRight" size={13} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {vendorMessages.map((m) => (
-                <div
-                  key={m.id}
-                  onClick={() => openThread({ id: m.id, eventId: m.eventId, vendorName: m.senderName || 'Vendor', eventName: m.eventTitle || 'Event' })}
-                  className="bg-white dark:bg-[#161926] rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-primary/40 dark:hover:border-primary/50 shadow-xs p-4 transition group cursor-pointer"
-                >
-                  <div className="flex justify-between items-center text-[10px] text-muted dark:text-slate-400 mb-1">
-                    <span className="font-semibold text-primary dark:text-[#a5b4fc]">{m.eventTitle || 'Event Message'}</span>
-                    <span>{when(m.createdAt)}</span>
-                  </div>
-                  <div className="text-sm font-bold text-navy dark:text-white group-hover:text-primary dark:group-hover:text-[#a5b4fc] transition">
-                    {m.senderType === 'customer' ? 'You' : m.senderName}
-                  </div>
-                  <p className="text-xs text-ink/80 dark:text-slate-300 mt-1">{m.body}</p>
-                  {isQuoteMessage(m) && (
-                    <Link to={quoteReviewLink(m)} onClick={(e) => e.stopPropagation()} className="mt-3 inline-flex items-center gap-1 rounded-xl bg-primary text-white px-3 py-2 text-xs font-bold hover:bg-primary-dark transition">
-                      Review quote <Icon name="chevronRight" size={13} />
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {tab === 'messages' && <div className={`customer-inbox-workspace ${activeThread ? 'has-conversation' : ''}`}>
+        <aside className="customer-inbox-list" aria-label="Vendor conversations">
+          <div className="customer-inbox-list-head"><div><h2>Inbox <span>{conversations.length}</span></h2><p>Conversations with your event team</p></div><label className="customer-inbox-search"><Icon name="search" size={18} /><input aria-label="Search conversations" placeholder="Search vendor or event…" value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" aria-label="Clear conversation search" onClick={() => setQuery('')}><Icon name="close" size={14} /></button>}</label><div className="customer-inbox-chips"><button type="button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All conversations</button><button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread <span>{conversations.filter(t => t.unreadCount > 0).length}</span></button></div></div>
+          <div className="customer-inbox-thread-list">{visibleThreads.map(t => { const selected = activeThread && conversationContext(activeThread).key === conversationContext(t).key; const preview = parseTextLinks(t.lastMessageText); return <button type="button" key={conversationContext(t).key} aria-pressed={Boolean(selected)} className={`customer-inbox-thread ${selected ? 'is-selected' : ''} ${t.unreadCount > 0 ? 'is-unread' : ''}`} onClick={() => openThread(t)}><span className="customer-inbox-avatar" aria-hidden="true">{(t.vendorName || 'VP').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span><span className="customer-inbox-thread-copy"><span className="customer-inbox-thread-top"><strong>{t.vendorName || 'Vendor partner'}</strong><time dateTime={t.lastMessageAt}>{t.lastMessageAt ? new Date(t.lastMessageAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''}</time></span><span className="customer-inbox-thread-event">{t.eventName || t.eventTitle || 'Your event'}{t.vendorCategory ? ` · ${t.vendorCategory}` : ''}</span><span className="customer-inbox-thread-preview">{preview.cleanText || (preview.images.length ? 'Photo attachment' : preview.videos.length ? 'Video attachment' : preview.pdfs.length ? 'Document attachment' : preview.driveLinks.length || preview.otherLinks.length ? 'Shared link' : 'Start a conversation')}</span></span>{t.unreadCount > 0 && <span className="customer-inbox-unread" aria-label={`${t.unreadCount} unread messages`}>{t.unreadCount > 99 ? '99+' : t.unreadCount}</span>}</button>; })}
+            {!visibleThreads.length && <div className="customer-inbox-list-empty"><Icon name="message" size={28} /><h3>{query ? 'No matching conversations' : unreadOnly ? 'You’re all caught up' : 'Your inbox starts here'}</h3><p>{query ? 'Try another vendor name or event.' : unreadOnly ? 'Choose All conversations to see your message history.' : 'Your vendor conversations will appear here when you discuss a service or booking.'}</p>{(query || unreadOnly) && <button type="button" onClick={() => { setQuery(''); setUnreadOnly(false); }}>Show all conversations</button>}</div>}
+          </div>
+        </aside>
+        <div className="customer-inbox-conversation-pane">{activeThread ? <CustomerConversation key={conversationContext(activeThread).key} thread={activeThread} draftStore={draftStore} liveStatus={liveStatus} onClose={closeThread} onSync={() => { reload(); onRead?.(); }} /> : <div className="customer-inbox-welcome"><span className="customer-inbox-welcome-art"><Icon name="message" size={38} /></span><h2>A little clarity, one message away.</h2><p>Select a conversation to discuss the details, share inspiration, and keep your event moving.</p><div><Icon name="image" size={17} /> Share photos & files <span>·</span><Icon name="calendar" size={17} /> Keep event context</div></div>}</div>
+      </div>}
 
       {/* Aura+ Planning Conversations Tab */}
       {tab === 'aura' && (
@@ -888,14 +441,6 @@ export default function UpdatesPage({ onRead }) {
         </div>
       )}
 
-      {/* Active Live Vendor Chat Modal */}
-      {activeThread && (
-        <VendorChatModal
-          thread={activeThread}
-          onClose={() => { setActiveThread(null); reload(); onRead?.(); }}
-          onSent={() => reload()}
-        />
-      )}
     </div>
   );
 }

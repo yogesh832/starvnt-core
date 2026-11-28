@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import { EVENT_STATUS_LABEL, budgetText, formatDate } from './format.js';
@@ -204,6 +204,7 @@ export function StepTracker({ steps = [] }) {
             {s.state === 'done' ? <Icon name="check" size={11} /> : i + 1}
           </span>
           <span className={`customer-step-label text-[9px] sm:text-[10px] mt-1 font-semibold truncate max-w-full ${s.state === 'upcoming' ? 'text-muted dark:text-slate-400' : 'text-navy dark:text-white'}`}>{s.label}</span>
+          {s.detail && <span className="text-[9px] font-bold text-primary dark:text-[#a5b4fc] leading-tight mt-0.5 truncate max-w-full">{s.detail}</span>}
         </li>
       ))}
     </ol>
@@ -476,13 +477,16 @@ export function CustomerErrorScreen({
 }
 
 /** Tiny fetch hook: { data, error, loading, reload, setData }. */
-export function useLoad(loader, deps) {
+export function useLoad(loader, deps, { autoRefreshMs = 15000 } = {}) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const [tick, setTick] = useState(0);
+  const loaderRef = useRef(loader);
+  loaderRef.current = loader;
+
   useEffect(() => {
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: null }));
-    loader()
+    setState((s) => ({ ...s, loading: s.data === null, error: null }));
+    loaderRef.current()
       .then((data) => !cancelled && setState({ data, error: null, loading: false }))
       .catch((error) => !cancelled && setState((s) => ({ ...s, error, loading: false })));
     return () => {
@@ -490,5 +494,34 @@ export function useLoad(loader, deps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick]);
-  return { ...state, reload: () => setTick((t) => t + 1), setData: (data) => setState((s) => ({ ...s, data: typeof data === 'function' ? data(s.data) : data })) };
+
+  useEffect(() => {
+    if (!autoRefreshMs || autoRefreshMs <= 0) return;
+    let cancelled = false;
+    const refreshSilently = () => {
+      if (cancelled || document.visibilityState === 'hidden') return;
+      loaderRef.current()
+        .then((data) => !cancelled && setState((s) => ({ ...s, data, error: null, loading: false })))
+        .catch(() => {});
+    };
+    const timer = setInterval(refreshSilently, autoRefreshMs);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshSilently();
+    };
+    window.addEventListener('focus', refreshSilently);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener('focus', refreshSilently);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, autoRefreshMs]);
+
+  return {
+    ...state,
+    reload: () => setTick((t) => t + 1),
+    setData: (data) => setState((s) => ({ ...s, data: typeof data === 'function' ? data(s.data) : data })),
+  };
 }

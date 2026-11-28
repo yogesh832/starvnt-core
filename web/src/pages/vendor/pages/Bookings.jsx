@@ -246,7 +246,7 @@ export default function Bookings() {
             deliverablesUrl: deliverablesUrl.trim() || photos[0] || videos[0] || '',
             photos,
             videos,
-            files: uploadedMedia,
+            files: uploadedMedia.map((m) => ({ url: m.url, note: m.name })),
             notes: notes.trim(),
             checklist: checklistState,
           },

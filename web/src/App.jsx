@@ -22,7 +22,7 @@ const PublicPolicyPage = lazy(() => import('./pages/PublicPolicyPage.jsx'));
 const PublicVendorProfile = lazy(() => import('./pages/PublicVendorProfile.jsx'));
 const PublicEventContent = lazy(() => import('./pages/customer/EventMediaPage.jsx').then(module => ({ default: module.PublicEventContent })));
 
-const DEV_TOOLS_ENABLED = true;
+const DEV_TOOLS_ENABLED = import.meta.env.DEV || (typeof window !== 'undefined' && (['localhost', '127.0.0.1', 'starvnt-core-sp5l.vercel.app'].includes(window.location.hostname)));
 
 class ErrorBoundary extends React.Component {
   state = { error: null };

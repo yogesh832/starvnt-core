@@ -48,6 +48,8 @@ export const customerApi = {
     externalApi.call(`/customer/events/${id}/reservations/${reservationId}/coupon-preview`, { method: 'POST', body: { couponCode } }),
   pay: (id, reservationId, couponCode = '') =>
     externalApi.call(`/customer/events/${id}/reservations/${reservationId}/pay`, { method: 'POST', body: { couponCode } }),
+  devSuccessPayment: (id, reservationId) =>
+    externalApi.call(`/customer/events/${id}/reservations/${reservationId}/dev-success-payment`, { method: 'POST' }),
   checkoutComplete: (id, paymentId, body) =>
     externalApi.call(`/customer/events/${id}/payments/${paymentId}/checkout-complete`, { method: 'POST', body }),
   reconcilePayment: (id, paymentId) => externalApi.call(`/customer/events/${id}/payments/${paymentId}/reconcile`, { method: 'POST' }),
@@ -93,6 +95,8 @@ export const customerApi = {
   vendorQuotes: (eventId) => externalApi.call(`/customer/vendor-quotes${eventId ? `?eventId=${encodeURIComponent(eventId)}` : ''}`),
   acceptVendorQuote: (quoteId, eventId, expectedCommercialVersion) =>
     externalApi.call(`/customer/vendor-quotes/${quoteId}/accept`, { method: 'POST', body: { eventId, expectedCommercialVersion } }),
+  draftVendorQuoteNegotiation: (quoteId, instructions, counterBudget) =>
+    externalApi.call(`/customer/vendor-quotes/${quoteId}/draft-negotiation`, { method: 'POST', body: { instructions, counterBudget } }),
   negotiateVendorQuote: (quoteId, message, counterBudget) =>
     externalApi.call(`/customer/vendor-quotes/${quoteId}/negotiate`, { method: 'POST', body: { message, counterBudget } }),
   payVendorQuoteAdvance: (quoteId, couponCode = '', expectedCommercialVersion) =>

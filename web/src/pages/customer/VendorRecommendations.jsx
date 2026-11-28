@@ -96,23 +96,23 @@ export function CompareModal({ onClose, onSelectVendor }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full p-6 sm:p-8 overflow-hidden animate-[pop_.18s_ease-out]">
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy/60 backdrop-blur-xs" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-[#161926] rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-[pop_.18s_ease-out]">
+        <div className="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <div>
-            <h2 className="text-xl font-extrabold text-navy">Compare Options</h2>
-            <p className="text-xs text-muted mt-0.5">Photography options matched to your date & venue</p>
+            <h2 className="text-xl font-extrabold text-navy dark:text-white">Compare Options</h2>
+            <p className="text-xs text-muted dark:text-slate-400 mt-0.5">Photography options matched to your date & venue</p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full bg-lavender text-ink/70 hover:text-ink grid place-items-center font-bold"
+            className="w-8 h-8 rounded-full bg-lavender text-ink/70 hover:text-ink grid place-items-center font-bold cursor-pointer"
           >
             <Icon name="close" size={14} />
           </button>
         </div>
 
-        <div className="overflow-x-auto mt-4">
+        <div className="overflow-y-auto overflow-x-auto flex-1 px-5 sm:px-8 py-4">
           <table className="w-full text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left">

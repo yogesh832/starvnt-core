@@ -5,6 +5,8 @@ import { errorText } from './customerApi.js';
 import { BackLink, useLoad } from './customerUi.jsx';
 import useCustomerRefresh from './useCustomerRefresh.js';
 import ConfirmActionButton from '../../components/ConfirmActionButton.jsx';
+import ChatPolicyBanner from '../../components/ChatPolicyBanner.jsx';
+import { queueChatDelivery } from '../../../../shared/chatDelivery.ts';
 
 const button = 'customer-primary-action min-h-11 rounded-xl bg-primary px-4 py-2 font-semibold text-white disabled:opacity-50';
 const field = 'block w-full min-h-11 rounded-xl border bg-white p-3 text-base';
@@ -20,6 +22,14 @@ export default function EventCollaborationPage() {
   const [email, setEmail] = useState(''), [role, setRole] = useState('PARTICIPANT'), [text, setText] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [messageKey, setMessageKey] = useState(() => crypto.randomUUID());
+  const [localMessages, setLocalMessages] = useState([]);
+  async function sendMessage(e) {
+    e.preventDefault(); if (!text.trim()) return;
+    const outgoing = { id: messageKey, body: text, bookingId, status: 'submitted' };
+    setLocalMessages(rows => [...rows, outgoing]); setText(''); setMessageKey(crypto.randomUUID());
+    try { await queueChatDelivery(`circle:${id}:${outgoing.bookingId}`, () => externalApi.call(`${base}/circle/messages`, { method: 'POST', body: { body: outgoing.body, bookingId: outgoing.bookingId || null, idempotencyKey: outgoing.id } })); setLocalMessages(rows => rows.filter(row => row.id !== outgoing.id)); messages.reload(); }
+    catch (err) { setLocalMessages(rows => rows.map(row => row.id === outgoing.id ? { ...row, status: 'failed', warning: errorText(err) } : row)); }
+  }
   const [inviteKey, setInviteKey] = useState(() => crypto.randomUUID());
   async function act(work) {
     if (busy) return;
@@ -56,17 +66,16 @@ export default function EventCollaborationPage() {
       </section>}
       <section className="space-y-4 rounded-2xl border bg-white p-5">
         <h2 className="text-lg font-bold">Conversations</h2>
+        <ChatPolicyBanner />
         <label className="block">Conversation<select className={field} value={bookingId} onChange={e => setBookingId(e.target.value)}><option value="">Family & participants</option>{bookings.map(b => <option key={b.id} value={b.id}>{b.serviceName} · {b.vendorName}</option>)}</select></label>
         {messages.error && <p role="alert">{errorText(messages.error)} <button onClick={messages.reload}>Try again</button></p>}
         {messages.loading && !messages.data && <p role="status">Loading messages…</p>}
         {!messages.error && <ol className="space-y-3">{(messages.data?.messages || []).map(m => <li key={m.id} className="rounded-xl bg-blue-50 p-3"><p className="text-xs font-bold">{m.senderName} · {new Date(m.createdAt).toLocaleString()}</p><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p></li>)}</ol>}
         {!messages.loading && !messages.error && !messages.data?.messages?.length && <p className="text-sm text-muted">Start the conversation.</p>}
-        {permissions.includes('message') && <form onSubmit={e => { e.preventDefault(); act(async () => {
-          await externalApi.call(`${base}/circle/messages`, { method: 'POST', body: { body: text, bookingId: bookingId || null, idempotencyKey: messageKey } });
-          setText(''); setMessageKey(crypto.randomUUID());
-        }); }} className="space-y-3">
-          <label className="block">Message<textarea className={field} maxLength={2000} required disabled={busy} value={text} onChange={e => { setText(e.target.value); setMessageKey(crypto.randomUUID()); }} /></label>
-          <button disabled={busy || !text.trim()} className={button}>Send message</button>
+        {localMessages.filter(m => m.bookingId === bookingId).map(m => <div key={m.id} className="ml-auto max-w-[85%] rounded-xl bg-blue-50 p-3 text-sm"><p className="whitespace-pre-wrap break-words">{m.body}</p>{m.status === 'failed' && <div role="alert" className="mt-2 rounded-lg bg-amber-50 p-2 text-amber-950"><strong>Not delivered</strong><p>{m.warning.replace(/^Not delivered\.?\s*/i, '')}</p><button type="button" className="min-h-8 underline" onClick={() => { if (text) return; setText(m.body); setMessageKey(crypto.randomUUID()); setLocalMessages(rows => rows.filter(row => row.id !== m.id)); }}>Edit message</button></div>}</div>)}
+        {permissions.includes('message') && <form onSubmit={sendMessage} className="space-y-3">
+          <label className="block">Message<textarea className={field} maxLength={2000} required value={text} onChange={e => { setText(e.target.value); setMessageKey(crypto.randomUUID()); }} /></label>
+          <button disabled={!text.trim()} className={button}>Send message</button>
         </form>}
       </section>
     </>}

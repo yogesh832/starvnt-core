@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { queueChatDelivery } from '../../../shared/chatDelivery.ts';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppState, Image, Linking, View } from "react-native";
 import { createAuraLive, sameAuraValue } from '../auraLive';
@@ -281,6 +282,7 @@ function ConversationScreen({ route, navigation }: any) {
     if (kind === "aura" && !vendor && prompt) setPrompt("");
   }, []);
   const [local, setLocal] = useState<Data[]>([]);
+  const [chatOutgoing, setChatOutgoing] = useState<Data[]>([]);
   const [outgoing, setOutgoing] = useState('');
   const [voiceBusy, setVoiceBusy] = useState(false);
   const live = useRef<ReturnType<typeof createAuraLive<Data>> | null>(null);
@@ -340,7 +342,7 @@ function ConversationScreen({ route, navigation }: any) {
     const app = AppState.addEventListener('change', state => { if (state === 'active') sync.start(); else sync.stop(); });
     return () => { sync.stop(); app.remove(); if (live.current === sync) live.current = null; };
   }, [kind, readPath]));
-  const messages = kind === "aura" ? local : stored;
+  const messages = kind === "aura" ? local : [...stored, ...chatOutgoing.filter(m => m.scope === readPath)];
   async function send(override?: string, confirmation?: boolean, choiceBody: Data = {}) {
     if (sending.current) throw new Error('Aura is still replying. Please wait a moment.');
     sending.current = true;
@@ -406,26 +408,32 @@ function ConversationScreen({ route, navigation }: any) {
         },
       ]);
     } else {
+      const outgoing = { id: `local-${Date.now()}-${Math.random()}`, scope: readPath, sender: vendor ? 'VENDOR' : 'CLIENT', senderName: 'You', body: message, draft: text, attachment, deliveryStatus: 'submitted' };
+      setChatOutgoing(rows => [...rows, outgoing]); setText(''); setAttachment(null);
       const path =
         kind === "thread"
           ? vendor
             ? `/vendor/messages/threads/${encodeURIComponent(threadId)}`
             : `/customer/messages/threads/${encodeURIComponent(threadId)}`
           : `/customer/events/${encodeURIComponent(eventId)}/messages`;
-      await external.call(
+      try { await queueChatDelivery(outgoing.scope, () => external.call(
         path,
         "POST",
         vendor
           ? { text: message }
           : { body: message, ...conversationContext(bookingId, requirementId) },
-      );
-      r.refresh();
+      ));
+      setChatOutgoing(rows => rows.filter(row => row.id !== outgoing.id));
+      void r.refresh();
+      } catch (error: any) { setChatOutgoing(rows => rows.map(row => row.id === outgoing.id ? { ...row, deliveryStatus: 'failed', deliveryWarning: error?.data?.message || error?.message || 'Not delivered. Please retry.' } : row)); }
+      return '';
     }
     setText("");
     setAttachment(null);
     return spokenAnswer;
   }
   function sendFromUi(message?: string, body: Data = {}) {
+    if (kind !== 'aura') { void performSend(message, undefined, body); return; }
     if (voiceController.current) { void voiceController.current(message || (attachment ? attachedMessage(text, attachment.url) : text), body); }
     else void a.run(() => send(message, undefined, body));
   }
@@ -514,6 +522,7 @@ function ConversationScreen({ route, navigation }: any) {
           />
         </>
       )}
+      {kind !== 'aura' && <Card><Txt muted size={11}>All messages are covered by STARVNT’s messaging policy. Keep conversations and payments on STARVNT.</Txt></Card>}
       {!messages.length && (
         <Card>
           <Pill>
@@ -609,6 +618,7 @@ function ConversationScreen({ route, navigation }: any) {
                 </View>
               ),
             )}
+            {m.deliveryStatus === 'failed' && <Card><Pill>Not delivered</Pill><Txt>{m.deliveryWarning}</Txt><Button title="Edit message" secondary disabled={!!text || !!attachment} onPress={() => { setText(m.draft || m.body); setAttachment(m.attachment || null); setChatOutgoing(rows => rows.filter(row => row.id !== m.id)); }} /></Card>}
             {kind === "aura" &&
               vendor &&
               !mine &&

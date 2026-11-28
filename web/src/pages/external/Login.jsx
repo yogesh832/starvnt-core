@@ -10,6 +10,8 @@ import PublicFooter from "../../components/PublicFooter.jsx";
 import { LogoWord } from "../../components/ui.jsx";
 import { useSignupDocuments } from "../../lib/useSignupDocuments.js";
 
+const DEMO_AUTH_ENABLED = import.meta.env.DEV || (typeof window !== 'undefined' && ['localhost', '127.0.0.1', 'starvnt-core-sp5l.vercel.app'].includes(window.location.hostname));
+
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
   "1009726530856-34nc725qvptbshmfbrtpjcis8j3pu1iq.apps.googleusercontent.com";
@@ -901,7 +903,7 @@ export default function ExternalLogin() {
                         {busy ? "Sending OTP..." : "Send OTP to Email"}
                       </button>
 
-                      {mode === "login" && (
+                      {DEMO_AUTH_ENABLED && mode === "login" && (
                         <div className="mt-4 pt-3 border-t border-gray-100">
                           <div className="flex items-center justify-between text-[11px] mb-2">
                             <span className="font-bold text-muted">Quick-Fill Demo Account:</span>
@@ -1043,7 +1045,7 @@ export default function ExternalLogin() {
                             : "Create Account"}
                       </button>
 
-                      {mode === "login" && (
+                      {DEMO_AUTH_ENABLED && mode === "login" && (
                         <div className="mt-4 pt-3 border-t border-gray-100">
                           <div className="flex items-center justify-between text-[11px] mb-2">
                             <span className="font-bold text-muted">Quick-Fill Demo Account:</span>
@@ -1351,7 +1353,7 @@ export default function ExternalLogin() {
                   </button>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted">
-                  <Link to="/test-auth" className="text-primary hover:underline font-bold inline-flex items-center gap-1">
+                  {DEMO_AUTH_ENABLED && <Link to="/test-auth" className="text-primary hover:underline font-bold inline-flex items-center gap-1">
                     <span>⚡ Quick Dev Auth</span>
                   </Link>
                   <span>·</span>

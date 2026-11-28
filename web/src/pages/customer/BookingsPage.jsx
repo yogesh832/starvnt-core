@@ -5,7 +5,7 @@ import { customerApi, errorText } from './customerApi.js';
 import { BackLink, DemoBadge, Empty, PageSkeleton, useLoad } from './customerUi.jsx';
 import { formatDate, formatINR } from './format.js';
 import { openCheckout } from './razorpay.js';
-import { bookingLabel, reservationPayment, reservationCanPay, proposalLink } from './transactionState.js';
+import { bookingLabel, bookingStatusGuide, reservationPayment, reservationCanPay, proposalLink } from './transactionState.js';
 
 const PAYMENT_STATUS = {
   pending: 'Started',
@@ -56,6 +56,22 @@ function PaySheet({ event, reservation, onClose, onPaid }) {
     }
   }
 
+  const isLocalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+  async function payLocalSuccess() {
+    if (!canPay || !isLocalHost) return;
+    setBusy(true);
+    setError('');
+    try {
+      await customerApi.devSuccessPayment(event.id, reservation.id);
+      onPaid();
+    } catch (err) {
+      setError(errorText(err, 'Local test payment failed.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function applyCoupon() {
     if (!couponCode.trim()) return;
     setCouponBusy(true);
@@ -95,10 +111,24 @@ function PaySheet({ event, reservation, onClose, onPaid }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-navy/50" onClick={busy ? undefined : onClose} />
-      <div className="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-        <div className="text-lg font-extrabold text-navy">You're almost done.</div>
-        <div className="text-xs text-muted mt-0.5">Review and pay to request your booking.</div>
-        {reservation.isDemo && <div className="mt-2"><DemoBadge /></div>}
+      <div className="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100 shrink-0">
+          <div>
+            <div className="text-lg font-extrabold text-navy">You're almost done.</div>
+            <div className="text-xs text-muted mt-0.5">Review and pay to request your booking.</div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            aria-label="Close payment modal"
+            className="w-8 h-8 rounded-xl bg-gray-100 text-muted hover:text-navy grid place-items-center shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <Icon name="close" size={15} />
+          </button>
+        </div>
+        <div className="p-5 overflow-y-auto flex-1">
+        {reservation.isDemo && <div className="mb-2"><DemoBadge /></div>}
         <div className="mt-4 divide-y divide-gray-50">
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 py-2 text-xs">
@@ -177,9 +207,20 @@ function PaySheet({ event, reservation, onClose, onPaid }) {
         <button onClick={pay} disabled={!canPay} className="mt-4 w-full rounded-2xl bg-primary text-white text-sm font-extrabold py-3 disabled:opacity-60">
           {busy ? 'Opening payment...' : couponBusy ? 'Checking coupon...' : `Confirm & Pay Advance ${formatINR(payableAdvance)}`}
         </button>
+        {isLocalHost && (
+          <button
+            type="button"
+            onClick={payLocalSuccess}
+            disabled={!canPay}
+            className="mt-2 w-full rounded-2xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold py-2.5 transition disabled:opacity-60 cursor-pointer"
+          >
+            {busy ? 'Processing...' : '⚡ Simulate Payment Success (Local Only)'}
+          </button>
+        )}
         <div className="text-[11px] text-center text-muted mt-2">Payment confirmation is based on provider verification.</div>
         <div className="text-[10px] text-center text-muted mt-1">Your booking is confirmed only after STARVNT verifies the payment.</div>
-        <button onClick={onClose} disabled={busy} className="mt-3 w-full text-xs font-bold text-muted">Not now</button>
+        <button onClick={onClose} disabled={busy} className="mt-3 w-full text-xs font-bold text-muted cursor-pointer">Not now</button>
+        </div>
       </div>
     </div>
   );
@@ -237,6 +278,10 @@ function BookingCard({ b, eventId, onVerify, verifying, onPay, onCancel, cancell
             <div className="text-[11px] text-muted dark:text-slate-400 mt-1 font-medium flex items-center gap-1.5 flex-wrap">
               <span>Booking #{b.reference} · Total <b className="text-navy dark:text-slate-200">{formatINR(b.packageTotal || b.amount)}</b> · Paid advance {formatINR(b.paidAmount ?? 0)}</span>
               {b.balanceAmount > 0 && <span className="text-amber-700 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md border border-amber-200/60 dark:border-amber-800/40">Balance {formatINR(b.balanceAmount)}</span>}
+            </div>
+            <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-lavender/60 dark:bg-white/5 px-2.5 py-1 text-[11px] text-navy/80 dark:text-slate-300">
+              <span className="font-bold text-primary dark:text-[#a5b4fc]">What happens next:</span>
+              <span>{bookingStatusGuide(b)}</span>
             </div>
           </div>
         </div>
@@ -468,8 +513,8 @@ function EvidenceInspectionModal({ booking, onClose, onConfirm, verifying }) {
                 </div>
               )}
 
-              {/* General Deliverables URL fallback */}
-              {evidence.deliverablesUrl && evidence.driveLinks.length === 0 && (
+              {/* General Deliverables URL fallback (hide if already rendered in photos/videos) */}
+              {evidence.deliverablesUrl && evidence.driveLinks.length === 0 && !evidence.photos.includes(evidence.deliverablesUrl) && !evidence.videos.includes(evidence.deliverablesUrl) && (
                 <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <div className="text-xs font-bold text-blue-900 dark:text-blue-300">Deliverables & Evidence Link</div>
@@ -519,12 +564,16 @@ function EvidenceInspectionModal({ booking, onClose, onConfirm, verifying }) {
                 <div>
                   <div className="text-xs font-bold text-navy dark:text-white uppercase tracking-wider mb-2">Completed Tasks Checklist</div>
                   <div className="grid sm:grid-cols-2 gap-2">
-                    {evidence.checklist.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-2 bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-800/40 rounded-xl px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
-                        <Icon name="check" size={14} className="text-emerald-600 shrink-0" />
-                        <span className="truncate">{typeof item === 'string' ? item : item.label || item.text}</span>
-                      </div>
-                    ))}
+                    {evidence.checklist.map((entry, idx) => {
+                      const text = typeof entry === 'string' ? entry : entry.item || entry.label || entry.text || entry.title || 'Completed item';
+                      const checked = typeof entry === 'string' ? true : entry.checked !== false;
+                      return (
+                        <div key={idx} className="flex items-start gap-2 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 rounded-xl px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200 font-semibold">
+                          <Icon name={checked ? 'check' : 'clock'} size={14} className={`${checked ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'} shrink-0 mt-0.5`} />
+                          <span className="leading-snug">{text}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -695,7 +744,10 @@ function EventBookings({ id }) {
 
       {awaiting.length > 0 && (
         <section className="bg-white rounded-2xl shadow-sm p-4">
-          <div className="text-sm font-bold text-navy">Reserved – awaiting payment</div>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="text-sm font-bold text-navy">Reserved – awaiting payment</div>
+            <span className="rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 px-2.5 py-0.5 text-[10px] font-bold">48h hold · Pay advance to confirm vendor</span>
+          </div>
           {!paymentsConfigured && <p className="text-[11px] text-amber-700 bg-amber-50 rounded-xl px-3 py-2 mt-2">Online payment is not set up yet.</p>}
           <ul className="mt-2 divide-y divide-gray-50">
             {awaiting.map((r) => {

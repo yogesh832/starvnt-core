@@ -8,7 +8,7 @@ import { externalApi, adminApi } from '../lib/api.js';
 
 const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/$/, '');
-  return import.meta.env.MODE === 'production' ? '' : 'http://localhost:4000';
+  return '';
 };
 
 // ── 15 Pre-Seeded Vendors Across Categories & States ────────────────────────
@@ -56,10 +56,10 @@ const SEEDED_VENDORS = [
     owner: 'Chef Sanjeev Verma',
     email: 'catering@starvnt.com',
     location: 'Kapkote, Uttarakhand',
-    badge: null,
-    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+    badge: 'Verified 100% Live',
+    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
     icon: 'services',
-    pricing: null,
+    pricing: '₹850 / plate',
   },
   {
     id: 'v5',
@@ -348,13 +348,14 @@ export default function DevSingleClickAuth() {
           window.location.href = redirectUrl;
         }
       } else {
+        const surface = accountType === 'VENDOR' ? 'VENDOR' : 'CUSTOMER';
         let userToken = null;
         let redirectUrl = accountType === 'VENDOR' ? '/vendor' : '/customer';
         const res = await fetch(`${apiBase}/api/auth/dev-auth`, {
           method: 'POST',
           credentials: 'include',
           signal: AbortSignal.timeout(10000),
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Starvnt-Surface': surface },
           body: JSON.stringify({ accountType, email, blankProfile }),
         }).catch(() => null);
 
@@ -368,16 +369,16 @@ export default function DevSingleClickAuth() {
             method: 'POST',
             credentials: 'include',
             signal: AbortSignal.timeout(10000),
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password: 'Password123' }),
+            headers: { 'Content-Type': 'application/json', 'X-Starvnt-Surface': surface },
+            body: JSON.stringify({ email, password: 'Password123', accountType: surface }),
           });
           if (fbRes.status === 401) {
             fbRes = await fetch(`${apiBase}/api/auth/login`, {
               method: 'POST',
               credentials: 'include',
               signal: AbortSignal.timeout(10000),
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email, password: 'Password123!' }),
+              headers: { 'Content-Type': 'application/json', 'X-Starvnt-Surface': surface },
+              body: JSON.stringify({ email, password: 'Password123!', accountType: surface }),
             });
           }
           if (!fbRes.ok) {

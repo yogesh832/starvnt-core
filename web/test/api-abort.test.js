@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 // Supply Vite's compile-time env when exercising the actual browser API in Node.
-const source = (await readFile(new URL('../src/lib/api.js', import.meta.url), 'utf8')).replaceAll('import.meta.env', '({MODE:"development"})');
+const source = (await readFile(new URL('../src/lib/api.js', import.meta.url), 'utf8'))
+  .replace('"./portalAccess.js"', JSON.stringify(new URL('../src/lib/portalAccess.js', import.meta.url).href))
+  .replaceAll('import.meta.env', '({MODE:"development"})');
 const { makeApi } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 test('stopping ElevenLabs playback aborts the underlying web API request', async t => {

@@ -13,6 +13,7 @@ import EventSwitcher from './EventSwitcher.jsx';
 
 import { CurrentEventProvider, GoToSection, useCurrentEvent } from './currentEvent.jsx';
 import { customerApi } from './customerApi.js';
+import { CUSTOMER_INBOX_EVENT, useCustomerLiveUpdates } from './useCustomerLiveUpdates.js';
 import { CustomerErrorScreen } from './customerUi.jsx';
 import { takePendingPrompt } from './pendingPrompt.js';
 
@@ -121,7 +122,26 @@ function Avatar({ user, firstName, size = 'w-8 h-8' }) {
   );
 }
 
-/** Top bar: Ask STARVNT, event switcher, updates bell, profile menu. */
+/** Accessible Light/Dark theme switcher button for desktop and mobile headers. */
+function ThemeToggleButton({ showLabel = false, className = '' }) {
+  const { dark, toggle: toggleTheme } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200/80 dark:border-gray-700/80 bg-lavender/70 dark:bg-[#1f2336] hover:bg-lavender dark:hover:bg-white/10 text-navy dark:text-slate-200 transition shrink-0 cursor-pointer ${
+        showLabel ? 'h-9 px-2.5 text-xs font-semibold' : 'h-9 w-9'
+      } ${className}`}
+    >
+      <Icon name={dark ? 'sun' : 'moon'} size={16} className={dark ? 'text-amber-400' : 'text-indigo-500'} />
+      {showLabel && <span className="hidden lg:inline">{dark ? 'Light' : 'Dark'}</span>}
+    </button>
+  );
+}
+
+/** Top bar: Ask STARVNT, event switcher, theme toggle, updates bell, profile menu. */
 function TopBar({ user, firstName, unread, logout }) {
   const navigate = useNavigate();
   const isProfile = useLocation().pathname === '/customer/me';
@@ -154,6 +174,7 @@ function TopBar({ user, firstName, unread, logout }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask STARVNT anything…" className="flex-1 bg-transparent outline-none text-sm text-navy dark:text-white placeholder:text-muted/70 dark:placeholder:text-slate-400 font-medium" />
       </form>
       {!isProfile && <EventSwitcher />}
+      <ThemeToggleButton showLabel />
       <button onClick={() => navigate('/customer/updates')} className="relative w-9 h-9 grid place-items-center rounded-xl hover:bg-lavender dark:hover:bg-white/10 text-muted dark:text-slate-300 transition" aria-label="Updates">
         <Icon name="bell" size={18} />
         <span className="absolute -top-0.5 -right-0.5"><Badge n={unread} /></span>
@@ -235,6 +256,8 @@ function Shell() {
   const refreshUnread = useCallback(() => {
     customerApi.home().then((h) => setUnread(h.unreadUpdates || 0)).catch(() => {});
   }, []);
+  const liveStatus = useCustomerLiveUpdates();
+  useEffect(() => { window.addEventListener(CUSTOMER_INBOX_EVENT, refreshUnread); return () => window.removeEventListener(CUSTOMER_INBOX_EVENT, refreshUnread); }, [refreshUnread]);
 
   // What a visitor typed on the landing page before signing in.
   useEffect(() => {
@@ -324,10 +347,13 @@ function Shell() {
         <header className="md:hidden bg-white dark:bg-[#161926] border-b border-gray-100 dark:border-gray-800 px-3 py-2 flex items-center gap-2 shrink-0">
           <button ref={menuButtonRef} type="button" onClick={() => setMenuOpen(true)} aria-label="Open customer navigation" aria-expanded={menuOpen} aria-controls="customer-navigation" aria-haspopup="dialog" className="h-10 w-10 shrink-0 grid place-items-center rounded-xl text-muted dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/10"><Icon name="menu" size={21} /></button>
           <LogoWord size="text-base" markSize={28} />
-          <button onClick={() => navigate('/customer/updates')} className="ml-auto h-10 w-10 shrink-0 grid place-items-center text-muted relative" aria-label="Updates">
-            <Icon name="bell" size={18} />
-            <span className="absolute -top-1.5 -right-2"><Badge n={unread} /></span>
-          </button>
+          <div className="ml-auto flex items-center gap-1.5 shrink-0">
+            <ThemeToggleButton />
+            <button onClick={() => navigate('/customer/updates')} className="h-10 w-10 shrink-0 grid place-items-center text-muted dark:text-slate-300 relative" aria-label="Updates">
+              <Icon name="bell" size={18} />
+              <span className="absolute -top-1.5 -right-2"><Badge n={unread} /></span>
+            </button>
+          </div>
           <button onClick={() => navigate('/customer/me')} className="h-10 w-10 shrink-0 grid place-items-center" aria-label="Profile"><Avatar user={user} firstName={firstName} /></button>
         </header>
 
@@ -371,7 +397,7 @@ function Shell() {
               <Route path="invitations" element={<CircleInvitationsPage />} />
               <Route path="events/:id/budget" element={<BudgetPage />} />
               <Route path="go/:section" element={<GoToSection />} />
-              <Route path="updates" element={<UpdatesPage onRead={refreshUnread} />} />
+              <Route path="updates" element={<UpdatesPage onRead={refreshUnread} liveStatus={liveStatus} />} />
               <Route path="documents" element={<DocumentsPage />} />
               <Route path="proposals" element={<ProposalPage />} />
               <Route path="proposals/:id" element={<ProposalPage />} />

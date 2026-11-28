@@ -1,3 +1,5 @@
+import { activePortalSurface } from "./portalAccess.js";
+
 /**
  * Authenticated fetch helpers. Access tokens live in memory (per domain
  * context); refresh happens via HttpOnly cookie scoped to each domain's
@@ -194,12 +196,7 @@ export const externalApi = makeApi(
   {
     storageKey: "starvnt_external_access_token",
     loginRedirectPath: "/login",
-    surface: () => {
-      if (typeof window === 'undefined' || window.location.hostname !== 'starvnt-core-sp5l.vercel.app') return 'CUSTOMER';
-      const path = window.location.pathname;
-      if (/^\/(?:auth-test|test-auth|testAuth|auth\/test)$/.test(path)) return null;
-      return path === '/vendor' || path.startsWith('/vendor/') ? 'VENDOR' : 'CUSTOMER';
-    },
+    surface: () => activePortalSurface(),
   },
 );
 export const adminApi = makeApi(

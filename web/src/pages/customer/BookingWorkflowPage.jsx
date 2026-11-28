@@ -82,25 +82,122 @@ function ReplacementOptions({ booking, onChanged }) {
   </section>;
 }
 
+const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|svg)(?:$|\?)/i.test(url) || url.includes('/image/upload/');
+const isVideoUrl = (url = '') => /\.(mp4|webm|mov|mkv)(?:$|\?)/i.test(url) || url.includes('/video/upload/');
+
+function workflowNextStep(booking) {
+  if (booking.executionStatus === 'COMPLETION_VERIFIED') {
+    return booking.payment?.balanceAmount > 0
+      ? 'Service completion is verified by STARVNT. You can pay the remaining balance on Bookings & payments.'
+      : 'Service completion is verified and all payments are settled.';
+  }
+  if (booking.executionStatus === 'COMPLETION_SUBMITTED') {
+    return booking.execution?.customerAcknowledgement?.at
+      ? 'Your acknowledgement is recorded. STARVNT is reviewing the completion evidence.'
+      : 'Vendor submitted completion evidence below. Review the photos/notes and click "Acknowledge received service" if everything looks good.';
+  }
+  if (booking.executionStatus === 'SERVICE_STARTED') return 'The vendor has started your service. Completion evidence will appear here once finished.';
+  if (booking.executionStatus === 'VENDOR_CHECKED_IN') return 'The vendor has checked in at your event.';
+  return 'Your booking is confirmed. Check-in, work start, and completion evidence will appear here.';
+}
+
 export default function BookingWorkflowPage() {
   const { id: eventId, bookingId } = useParams();
   const source = useLoad(() => externalApi.call(`/customer/bookings/${bookingId}/workflow?eventId=${eventId}`), [eventId, bookingId]);
   useCustomerRefresh(source.reload, bookingId);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [zoomImage, setZoomImage] = useState(null);
   const [ackKey] = useState(() => crypto.randomUUID());
   if (!source.data || [401, 403, 404].includes(source.error?.status)) return <div role={source.error ? 'alert' : 'status'}>{source.error ? errorText(source.error) : 'Loading your booked service…'}{source.error && <button onClick={source.reload}>Retry</button>}</div>;
   const { booking } = source.data;
   return <div className="mx-auto max-w-3xl space-y-4">
     <BackLink to={`/customer/events/${eventId}/bookings`}>Bookings & payments</BackLink>
-    <h1 className="text-2xl font-extrabold">{booking.serviceName}</h1><p>{booking.vendorName}</p>
+    <div className="rounded-3xl border bg-white p-5 shadow-xs space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-navy">{booking.serviceName}</h1>
+          <p className="text-sm font-semibold text-muted">{booking.vendorName}</p>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-xs font-bold border ${booking.executionStatus === 'COMPLETION_VERIFIED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : booking.executionStatus === 'COMPLETION_SUBMITTED' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-primary-soft text-primary border-primary/20'}`}>
+          {human(booking.executionStatus)}
+        </span>
+      </div>
+      <div className="rounded-2xl bg-lavender/60 px-3.5 py-2.5 text-xs text-navy">
+        <span className="font-extrabold text-primary">What happens next: </span>{workflowNextStep(booking)}
+      </div>
+    </div>
     {source.error && <p role="alert">Updates are unavailable. <button onClick={source.reload}>Refresh booking</button></p>}
-    {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="text-red-700">{error}</p>}
-    <dl className="grid gap-4 rounded-2xl border bg-white p-5 sm:grid-cols-2">{[['Booking', human(booking.bookingStatus)], ['Payment', human(booking.paymentStatus)], ['Service progress', human(booking.executionStatus)], ['Customer acknowledgement', booking.execution.customerAcknowledgement?.at ? 'Received' : 'Awaiting acknowledgement'], ['Completion review', booking.executionStatus === 'COMPLETION_VERIFIED' ? 'Verified by STARVNT' : 'Awaiting STARVNT review'], ['Protection', human(booking.protectionStatus)]].map(([label, value]) => <div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="font-semibold">{value}</dd></div>)}</dl>
+    {notice && <p role="status" className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-semibold text-emerald-800">{notice}</p>}
+    {error && <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs font-semibold text-red-700">{error}</p>}
+    <dl className="grid gap-3 rounded-2xl border bg-white p-5 sm:grid-cols-3">
+      {[
+        ['Booking', human(booking.bookingStatus)],
+        ['Payment', human(booking.paymentStatus)],
+        ['Service progress', human(booking.executionStatus)],
+        ['Customer acknowledgement', booking.execution.customerAcknowledgement?.at ? '✓ Received' : 'Awaiting acknowledgement'],
+        ['Completion review', booking.executionStatus === 'COMPLETION_VERIFIED' ? '✓ Verified by STARVNT' : 'Awaiting STARVNT review'],
+        ['Protection', human(booking.protectionStatus)],
+      ].map(([label, value]) => (
+        <div key={label} className="rounded-xl bg-lavender/40 border border-gray-100 p-3">
+          <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{label}</dt>
+          <dd className="text-xs font-extrabold text-navy mt-1 capitalize">{value}</dd>
+        </div>
+      ))}
+    </dl>
     <section className="space-y-2 rounded-2xl border bg-white p-5"><h2 className="font-bold">Booked price & payments</h2><p>Final booked amount · {formatINR(booking.pricing.finalPayable)}</p><p>Verified payment · {formatINR(booking.payment.verifiedAmount)}</p><p>Recorded balance · {booking.payment.balanceAmount == null ? 'Awaiting confirmation' : formatINR(booking.payment.balanceAmount)}</p><p className="text-sm text-muted">Base · {formatINR(booking.pricing.base)} · Travel · {formatINR(booking.pricing.travel)} · Equipment · {formatINR(booking.pricing.equipment)} · Setup · {formatINR(booking.pricing.setup)} · Other · {formatINR(booking.pricing.additional)}</p></section>
     <section className="space-y-3 rounded-2xl border bg-white p-5"><h2 className="font-bold">Execution & completion evidence</h2>
-      <p>Check-in · {booking.execution.checkedInAt ? new Date(booking.execution.checkedInAt).toLocaleString() : 'No recorded check-in'}</p><p>Started · {booking.execution.startedAt ? new Date(booking.execution.startedAt).toLocaleString() : 'No recorded start'}</p>
-      {booking.execution.milestones.map(m => <p key={m.key} className="text-sm">{human(m.key)} · {m.detail} · {new Date(m.at).toLocaleString()}</p>)}
-      {booking.completionEvidence.map((e, index) => <div key={index} className="space-y-2 border-t pt-3"><p>{e.notes}</p>{e.files.map((file, i) => file.assetId ? <PrivateEvidenceLink key={i} assetId={file.assetId} label={file.note || `Evidence ${i + 1}`} /> : file.url ? <a key={i} className="block text-primary underline" href={file.url} target="_blank" rel="noreferrer">Existing evidence file</a> : null)}<ul>{e.checklist.map((item, i) => <li key={i}>{item.checked ? '✓' : '○'} {item.item}</li>)}</ul></div>)}
+      <div className="grid sm:grid-cols-2 gap-2 text-xs">
+        <div className="rounded-xl bg-gray-50 px-3 py-2"><span className="font-bold text-navy">Check-in:</span> {booking.execution.checkedInAt ? new Date(booking.execution.checkedInAt).toLocaleString() : 'No recorded check-in'}</div>
+        <div className="rounded-xl bg-gray-50 px-3 py-2"><span className="font-bold text-navy">Started:</span> {booking.execution.startedAt ? new Date(booking.execution.startedAt).toLocaleString() : 'No recorded start'}</div>
+      </div>
+      {booking.execution.milestones.map(m => <p key={m.key} className="text-xs text-muted">{human(m.key)} · {m.detail} · {new Date(m.at).toLocaleString()}</p>)}
+      {booking.completionEvidence.map((e, index) => {
+        const mediaFiles = (e.files || []).filter(f => f.url && !f.assetId);
+        const privateFiles = (e.files || []).filter(f => f.assetId);
+        const images = mediaFiles.filter(f => isImageUrl(f.url));
+        const videos = mediaFiles.filter(f => isVideoUrl(f.url));
+        const docs = mediaFiles.filter(f => !isImageUrl(f.url) && !isVideoUrl(f.url));
+        return (
+          <div key={index} className="space-y-3 border-t pt-3">
+            {e.notes && <p className="text-xs sm:text-sm text-navy whitespace-pre-wrap">{e.notes}</p>}
+            {images.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {images.map((file, i) => (
+                  <button
+                    key={`${file.url}-${i}`}
+                    type="button"
+                    onClick={() => setZoomImage(file.url)}
+                    className="group relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 aspect-[4/3] cursor-pointer text-left"
+                  >
+                    <img src={file.url} alt={file.note || `Completion photo ${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+                    <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 opacity-0 group-hover:opacity-100 transition">
+                      Zoom ↗
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {videos.length > 0 && (
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {videos.map((file, i) => (
+                  <video key={`${file.url}-${i}`} src={file.url} controls className="w-full max-h-56 rounded-2xl bg-black border border-gray-200 object-contain" />
+                ))}
+              </div>
+            )}
+            {docs.map((file, i) => (
+              <a key={`${file.url}-${i}`} className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary-soft/50 px-3 py-2 text-xs font-bold text-primary hover:bg-primary-soft" href={file.url} target="_blank" rel="noreferrer">
+                <span>📄 {file.note || `Evidence file ${i + 1}`}</span><span>↗</span>
+              </a>
+            ))}
+            {privateFiles.map((file, i) => <PrivateEvidenceLink key={i} assetId={file.assetId} label={file.note || `Evidence ${i + 1}`} />)}
+            {e.checklist?.length > 0 && (
+              <ul className="space-y-1 text-xs text-ink/80">
+                {e.checklist.map((item, i) => <li key={i}>{item.checked ? '✓' : '○'} {item.item}</li>)}
+              </ul>
+            )}
+          </div>
+        );
+      })}
       {booking.execution.reviewNotes && <p className="text-sm">Review update · {booking.execution.reviewNotes}</p>}
       {!booking.completionPolicyAvailable && <p className="text-sm">STARVNT is reviewing the service completion requirements.</p>}
       {booking.allowedActions.acknowledge && <ConfirmActionButton className={button} disabled={busy} confirmation="Record that you have reviewed the evidence and received this service. STARVNT will separately review completion under the service policy." onConfirm={async () => {
@@ -110,6 +207,14 @@ export default function BookingWorkflowPage() {
         finally { setBusy(false); }
       }}>Acknowledge received service</ConfirmActionButton>}
     </section>
+    {zoomImage && (
+      <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setZoomImage(null)}>
+        <div className="relative max-w-4xl max-h-[90vh]" onClick={e => e.stopPropagation()}>
+          <img src={zoomImage} alt="Evidence preview" className="max-w-full max-h-[85vh] rounded-2xl object-contain" />
+          <button type="button" onClick={() => setZoomImage(null)} className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white font-bold grid place-items-center cursor-pointer">✕</button>
+        </div>
+      </div>
+    )}
     <section className="space-y-3 rounded-2xl border bg-white p-5"><h2 className="font-bold">Refund progress</h2><p>Confirmed refunded · {formatINR(booking.refund.confirmedAmount)}</p><p>Remaining paid amount · {formatINR(booking.refund.remainingPaidAmount)}</p>{booking.refund.decisions.map(d => <p key={d.caseId}>Resolution decision · {human(d.decision)} · {formatINR(d.amount)}</p>)}{booking.refund.operations.map(op => <p key={op.id}>{human(op.status)} · {formatINR(op.amount)}{op.failureReason ? ` · ${op.failureReason}` : ''}</p>)}{!booking.refund.operations.length && <p className="text-sm text-muted">No refund transfer is recorded.</p>}</section>
     {booking.protection.cases.map(c => <section key={c.id} className="space-y-3 rounded-2xl border bg-white p-5"><h2 className="font-bold">Your issue · {human(c.status)}</h2><p>{c.description}</p>{c.requests.map((item, index) => <p key={index} className="rounded-xl bg-amber-50 p-3">More information requested · {item.message}</p>)}{c.response && <p>Vendor response · {c.response.notes}</p>}{c.proposal && <p>Proposed resolution · {human(c.proposal.decision)} · {c.proposal.notes}</p>}{c.resolution && <p>Confirmed resolution · {human(c.resolution.decision)} · {c.resolution.notes}</p>}{c.evidence.flatMap(e => e.files).map((file, index) => file.assetId && <PrivateEvidenceLink key={index} assetId={file.assetId} />)}{c.status !== 'RESOLVED' && <IssueForm booking={booking} caseId={c.id} onSaved={source.reload} />}</section>)}
     <IssueForm booking={booking} onSaved={source.reload} />

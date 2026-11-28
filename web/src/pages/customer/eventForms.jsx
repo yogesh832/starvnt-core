@@ -117,9 +117,9 @@ function LocationMapModal({ currentLocation, onConfirm, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#161926] rounded-3xl shadow-2xl max-w-xl w-full p-5 space-y-4 border border-gray-100 dark:border-gray-800 animate-[pop_.18s_ease-out]">
-        <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy/60 backdrop-blur-xs" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-[#161926] rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-100 dark:border-gray-800 animate-[pop_.18s_ease-out]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-8 h-8 rounded-xl bg-primary-soft dark:bg-primary/20 text-primary dark:text-[#a5b4fc] grid place-items-center">
               <Icon name="mapPin" size={16} />
@@ -129,10 +129,12 @@ function LocationMapModal({ currentLocation, onConfirm, onClose }) {
               <p className="text-[11px] text-muted dark:text-slate-400">Select city, locality & pin exact venue coordinates</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-muted hover:text-navy dark:hover:text-white cursor-pointer">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-muted hover:text-navy dark:hover:text-white cursor-pointer">
             <Icon name="close" size={18} />
           </button>
         </div>
+
+        <div className="p-5 space-y-4 overflow-y-auto flex-1">
 
         <div>
           <div className="text-[10px] font-extrabold uppercase tracking-wide text-muted dark:text-slate-400 mb-1.5">Quick Location Presets</div>
@@ -205,8 +207,10 @@ function LocationMapModal({ currentLocation, onConfirm, onClose }) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-muted hover:bg-gray-100 dark:hover:bg-gray-800">
+        </div>
+
+        <div className="flex justify-end gap-2 px-5 py-3.5 border-t border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-[#161926] shrink-0">
+          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-muted hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer">
             Cancel
           </button>
           <button

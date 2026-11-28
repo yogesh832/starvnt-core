@@ -3,11 +3,24 @@ import { Link } from 'react-router-dom';
 
 const money = value => `₹${Number(value).toLocaleString('en-IN')}`;
 const availability = { no_event_date: 'Date needed to check availability', unconfirmed: 'Not confirmed by vendor', blocked: 'Blocked on this date', booked: 'Booked on this date', requires_vendor_confirmation: 'Extended coverage · vendor confirmation needed' };
-export default function AuraVendorResults({ rows, search, eventId }) {
+export default function AuraVendorResults({ rows, search, eventId, onDismiss }) {
   const [all, setAll] = useState(false);
   if (!rows?.length) return null;
   return <section aria-label="Matching vendor services" className="space-y-2 aura-card-reveal">
-    <h3 className="text-sm font-bold text-navy dark:text-slate-100">{rows.length} matching services</h3>
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="text-sm font-bold text-navy dark:text-slate-100">{rows.length} matching services</h3>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss matching services"
+          title="Close vendor suggestions"
+          className="w-7 h-7 rounded-lg grid place-items-center text-muted hover:text-navy dark:text-slate-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition cursor-pointer"
+        >
+          ✕
+        </button>
+      )}
+    </div>
     {eventId && search?.scopeMatchesEvent === false && <p className="text-[11px] text-muted dark:text-slate-400">These results use your search details. Update your event before requesting a quote.</p>}
     <p className="text-[11px] text-muted dark:text-slate-400">From the current vendor catalogue{search?.city ? ` · ${search.city}` : ' · choose a city to check coverage'}</p>
     {(all ? rows : rows.slice(0, 3)).map(row => <article key={row.id} className="rounded-2xl border border-primary/20 bg-white dark:bg-[#1e2235] p-4 space-y-2">

@@ -4,6 +4,7 @@ import * as circleRepo from '../repositories/circle.repo.js';
 import * as commerceRepo from '../repositories/commerce.repo.js';
 import * as reqRepo from '../repositories/requirements.repo.js';
 import * as eventsRepo from '../repositories/events.repo.js';
+import { assertChatContactPolicy } from '../../common/chatContactPolicy.js';
 import * as auraRepo from '../repositories/aura.repo.js';
 import * as catalog from './catalog.service.js';
 import { VendorMessageThread } from '../../external/models/VendorMessageThread.js';
@@ -461,6 +462,7 @@ export async function postMessage(customerId, eventId, body = {}) {
     requirementId: body.requirementId || body.service || body.requirement,
   });
   if ((body.bookingId || body.booking || body.requirementId || body.service || body.requirement) && !ctx.bookingId && !ctx.requirementId) throw notFound('Service conversation not found');
+  await assertChatContactPolicy(text, { history: await circleRepo.recentMessages(event._id, ctx) });
   const m = await circleRepo.addMessage({
     event: event._id,
     booking: ctx.bookingId || null,

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
+import ChatPolicyBanner from '../../components/ChatPolicyBanner.jsx';
+import { queueChatDelivery } from '../../../../shared/chatDelivery.ts';
 import { customerApi, errorText } from './customerApi.js';
 import { BackLink, PageSkeleton, useLoad } from './customerUi.jsx';
 import { isQuoteMessage, quoteReviewLink } from './quoteMessageActions.js';
@@ -57,7 +59,7 @@ export default function CirclePage() {
   const ctx = bookingId ? { bookingId } : requirementId ? { requirementId } : {};
   const thread = useLoad(() => customerApi.messages(id, ctx), [id, bookingId, requirementId]);
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [localMessages, setLocalMessages] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [attachedUrl, setAttachedUrl] = useState('');
   const [sendError, setSendError] = useState('');
@@ -89,18 +91,17 @@ export default function CirclePage() {
     e.preventDefault();
     const body = attachedUrl ? `${text.trim()}\n${attachedUrl}`.trim() : text.trim();
     if (!body) return;
-    setBusy(true);
+    const key = `${id}:${bookingId || ''}:${requirementId || ''}`;
+    const outgoing = { id: crypto.randomUUID(), key, body, draft: text, attachment: attachedUrl, status: 'submitted' };
+    setLocalMessages(rows => [...rows, outgoing]); setText(''); setAttachedUrl('');
     setSendError('');
     try {
-      await customerApi.postMessage(id, { body, ...ctx });
-      setText('');
-      setAttachedUrl('');
+      await queueChatDelivery(`event:${key}`, () => customerApi.postMessage(id, { body, ...ctx }));
+      setLocalMessages(rows => rows.filter(row => row.id !== outgoing.id));
       thread.reload();
       reload();
     } catch (err) {
-      setSendError(errorText(err));
-    } finally {
-      setBusy(false);
+      setLocalMessages(rows => rows.map(row => row.id === outgoing.id ? { ...row, status: 'failed', warning: errorText(err) } : row));
     }
   }
 
@@ -153,6 +154,7 @@ export default function CirclePage() {
       </div>
 
       <div className="bg-white dark:bg-[#161926] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-4 space-y-3 min-h-[240px]">
+        <ChatPolicyBanner />
         {thread.loading && !thread.data && (
           <div className="space-y-3 py-2">
             <div className="flex gap-2 items-center">
@@ -279,6 +281,7 @@ export default function CirclePage() {
             </div>
           );
         })}
+        {localMessages.filter(m => m.key === `${id}:${bookingId || ''}:${requirementId || ''}`).map(m => <div key={m.id} className="ml-auto max-w-[85%] rounded-2xl bg-primary p-3 text-sm text-white"><p className="whitespace-pre-wrap break-words">{m.body}</p>{m.status === 'failed' && <div role="alert" className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-950"><strong>Not delivered</strong><p>{m.warning.replace(/^Not delivered\.?\s*/i, '')}</p><button type="button" className="min-h-8 font-bold underline" onClick={() => { if (text || attachedUrl) return; setText(m.draft); setAttachedUrl(m.attachment); setLocalMessages(rows => rows.filter(row => row.id !== m.id)); }}>Edit message</button></div>}</div>)}
         <div ref={bottom} />
       </div>
 
@@ -307,7 +310,7 @@ export default function CirclePage() {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          disabled={uploading || busy}
+          disabled={uploading}
           className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 text-muted hover:text-primary dark:text-slate-300 dark:hover:text-white grid place-items-center transition cursor-pointer shrink-0 disabled:opacity-50"
           title="Attach reference photo/video"
         >
@@ -323,7 +326,7 @@ export default function CirclePage() {
           placeholder={uploading ? "Uploading media to Cloudinary..." : "Write a message…"}
           className="flex-1 outline-none text-sm bg-transparent text-navy dark:text-white placeholder:text-muted/70 dark:placeholder:text-slate-400"
         />
-        <button disabled={busy || uploading || (!text.trim() && !attachedUrl)} className="rounded-xl bg-primary text-white text-xs font-bold px-4 py-2 disabled:opacity-50 hover:bg-primary-dark transition cursor-pointer">Send</button>
+        <button disabled={uploading || (!text.trim() && !attachedUrl)} className="rounded-xl bg-primary text-white text-xs font-bold px-4 py-2 disabled:opacity-50 hover:bg-primary-dark transition cursor-pointer">Send</button>
       </form>
       {sendError && <div className="text-xs text-red-500 dark:text-red-400">{sendError}</div>}
 

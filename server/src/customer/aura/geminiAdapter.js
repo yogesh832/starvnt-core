@@ -11,6 +11,7 @@ const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     reply: { type: Type.STRING },
+    showVendorCards: { type: Type.BOOLEAN, nullable: true },
     extracted: {
       type: Type.OBJECT,
       nullable: true,
@@ -159,6 +160,7 @@ export function createGeminiAdapter() {
               return {
                 text: String(parsed.reply || '').trim(),
                 extracted: parsed.extracted || {},
+                showVendorCards: typeof parsed.showVendorCards === 'boolean' ? parsed.showVendorCards : null,
                 model: candidateModel,
                 thinkingLevel: candidateThinking,
               };
@@ -173,6 +175,7 @@ export function createGeminiAdapter() {
             return {
               text: String(parsed.reply || '').trim(),
               extracted: parsed.extracted || {},
+              showVendorCards: typeof parsed.showVendorCards === 'boolean' ? parsed.showVendorCards : null,
               model: candidateModel,
               thinkingLevel: candidateThinking,
             };

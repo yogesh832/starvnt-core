@@ -144,7 +144,7 @@ export function EditForm({ event, onCancel, onSaved }) {
  * ✓ known · amber "assumed – please check" · "Not specified", plus what is
  * still missing and what Aura+ only suggests.
  */
-export default function UnderstandingCard({ understanding, event, onChanged, onAsk, initialEditing = false, editing: controlledEditing, onEditingChange }) {
+export default function UnderstandingCard({ understanding, event, onChanged, onAsk, onDismiss, initialEditing = false, editing: controlledEditing, onEditingChange }) {
   const [localEditing, setLocalEditing] = useState(initialEditing);
   const editing = controlledEditing ?? localEditing;
   const setEditing = value => { const next = typeof value === 'function' ? value(editing) : value; if (onEditingChange) onEditingChange(next); else setLocalEditing(next); };
@@ -156,15 +156,26 @@ export default function UnderstandingCard({ understanding, event, onChanged, onA
 
   if (understanding.confirmed) {
     return (
-      <div className="bg-white border border-emerald-100 rounded-3xl p-4 shadow-sm w-full max-w-xl flex items-center gap-3">
-        <span className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center shrink-0"><Icon name="check" size={16} /></span>
+      <div className="bg-white dark:bg-[#1e2235] border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-3.5 shadow-xs w-full max-w-xl flex items-center gap-3">
+        <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 grid place-items-center shrink-0"><Icon name="check" size={15} /></span>
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-extrabold text-navy">Your event plan is ready</div>
-          <div className="text-[11px] text-muted truncate">{event.title}</div>
-          <div className="text-[11px] text-muted mt-1">{[event.eventDate ? formatDate(event.eventDate) : 'Date not specified', event.city, event.guestCount != null ? `${event.guestCount} guests` : null].filter(Boolean).join(' · ')}</div>
-          {(event.budget != null || event.budgetRangeLabel) && <div className="text-[11px] text-muted mt-1">Budget: {event.budget != null ? formatINR(event.budget) : event.budgetRangeLabel}</div>}
+          <div className="text-xs font-extrabold text-navy dark:text-white">Your event plan is ready</div>
+          <div className="text-[11px] text-muted dark:text-slate-400 truncate">
+            {event.title} · {[event.eventDate ? formatDate(event.eventDate) : null, event.city, event.guestCount != null ? `${event.guestCount} guests` : null, event.budget != null ? formatINR(event.budget) : event.budgetRangeLabel].filter(Boolean).join(' · ')}
+          </div>
         </div>
-        <Link to={`/customer/events/${event.id}`} className="rounded-xl bg-primary text-white text-xs font-bold px-4 py-2 shrink-0">Open event →</Link>
+        <Link to={`/customer/events/${event.id}`} className="rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold px-3.5 py-2 shrink-0 transition">Open event →</Link>
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label="Close event plan card"
+            title="Close"
+            className="w-7 h-7 rounded-lg grid place-items-center text-muted hover:text-navy dark:text-slate-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition shrink-0 cursor-pointer"
+          >
+            ✕
+          </button>
+        )}
       </div>
     );
   }

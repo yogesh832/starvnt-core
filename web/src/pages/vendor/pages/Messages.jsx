@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import ChatPolicyBanner from '../../../components/ChatPolicyBanner.jsx';
+import { queueChatDelivery } from '../../../../../shared/chatDelivery.ts';
 import { Page, Card } from './shared.jsx';
 import Icon from '../../../components/Icon.jsx';
 import { externalApi } from '../../../lib/api.js';
@@ -62,22 +64,23 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
   const [activeThreadId, setActiveThreadId] = useState(initialThreadId);
   const [activeThread, setActiveThread] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
+  const [localMessages, setLocalMessages] = useState([]);
   const [msgText, setMsgText] = useState('');
   const selectedThreadRef = useRef(activeThreadId);
   selectedThreadRef.current = activeThreadId;
   const draftsRef = useRef(new Map());
-  const [attachedUrl, setAttachedUrl] = useState('');
+  const [attachedUrls, setAttachedUrls] = useState([]);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [showMobileChat, setShowMobileChat] = useState(Boolean(initialThreadId));
   const messagesEndRef = useRef(null);
+  const messagesListRef = useRef(null);
   const fileInputRef = useRef(null);
 
   // Keep unsent drafts within their own conversation when switching threads.
   useEffect(() => {
     setMsgText(draftsRef.current.get(activeThreadId) || '');
-    setAttachedUrl('');
+    setAttachedUrls([]);
   }, [activeThreadId]);
 
   function editDraft(value) {
@@ -144,14 +147,27 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
 
   // Auto-scroll messages to bottom
   useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (messagesListRef.current) {
+      messagesListRef.current.scrollTop = messagesListRef.current.scrollHeight;
     }
-  }, [activeThread?.messages]);
+  }, [activeThread?.messages?.length, activeThreadId, localMessages.length]);
+
+  useEffect(() => {
+    if (!activeThreadId && threads.length > 0) {
+      setActiveThreadId(threads[0]._id);
+    }
+  }, [activeThreadId, threads]);
+
+  // Auto-mark open thread as read (WhatsApp-style) whenever opened or new unread messages arrive
+  useEffect(() => {
+    if (activeThread?._id && activeThread.unreadVendorCount > 0) {
+      markThreadRead(activeThread);
+    }
+  }, [activeThread?._id, activeThread?.unreadVendorCount, markThreadRead]);
 
   // Select thread and mark as read
   async function handleSelectThread(t) {
-    if (sending || uploadingMedia) return;
+    if (uploadingMedia) return;
     selectedThreadRef.current = t._id;
     setActiveThreadId(t._id);
     setActiveThread(t);
@@ -162,34 +178,40 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
     }
   }
 
-  // Upload file / media via Cloudinary API
+  // Upload multiple files / media via Cloudinary API
   async function handleMediaUpload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
     const uploadThreadId = activeThreadId;
     setUploadingMedia(true);
     try {
-      const base64Data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const uploaded = [];
+      for (const file of files) {
+        const base64Data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
 
-      const isVideo = file.type.startsWith('video') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
-      const res = await externalApi.call('/media/upload', {
-        method: 'POST',
-        body: {
-          file: base64Data,
-          filename: file.name,
-          mediaType: isVideo ? 'VIDEO' : 'IMAGE',
-        },
-      });
+        const isVideo = file.type.startsWith('video') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
+        const res = await externalApi.call('/media/upload', {
+          method: 'POST',
+          body: {
+            file: base64Data,
+            filename: file.name,
+            mediaType: isVideo ? 'VIDEO' : 'IMAGE',
+          },
+        });
 
-      if (res?.url) {
-        if (selectedThreadRef.current === uploadThreadId) setAttachedUrl(res.url);
-      } else {
-        alert('Failed to upload file. Please try again.');
+        if (res?.url) {
+          uploaded.push({ url: res.url, name: file.name });
+        }
+      }
+      if (uploaded.length && selectedThreadRef.current === uploadThreadId) {
+        setAttachedUrls((prev) => [...prev, ...uploaded]);
+      } else if (!uploaded.length) {
+        alert('Failed to upload file(s). Please try again.');
       }
     } catch (err) {
       alert(`Could not upload file: ${err.message || 'Upload failed'}`);
@@ -202,24 +224,25 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
   // Send message
   async function handleSendMessage(e) {
     e.preventDefault();
-    const textToSend = attachedUrl
-      ? (msgText.trim() ? `${msgText.trim()}\n[Attached Media/Link]: ${attachedUrl}` : `[Attached Media/Link]: ${attachedUrl}`)
+    const attachmentLines = attachedUrls.map((item) => `[Attached Media/Link]: ${item.url}`).join('\n');
+    const textToSend = attachmentLines
+      ? (msgText.trim() ? `${msgText.trim()}\n${attachmentLines}` : attachmentLines)
       : msgText.trim();
 
-    if (!textToSend || !activeThread?._id || sending || uploadingMedia) return;
-
-    setSending(true);
+    if (!textToSend || !activeThread?._id || uploadingMedia) return;
+    const threadId = activeThread._id;
+    const outgoing = { id: crypto.randomUUID(), threadId, text: textToSend, draft: msgText, attachments: attachedUrls, createdAt: new Date().toISOString(), status: 'submitted' };
+    setLocalMessages(rows => [...rows, outgoing]);
+    draftsRef.current.delete(threadId); setMsgText(''); setAttachedUrls([]);
     try {
-      const res = await externalApi.call(`/vendor/messages/threads/${activeThread._id}`, {
+      const res = await queueChatDelivery(`thread:${threadId}`, () => externalApi.call(`/vendor/messages/threads/${threadId}`, {
         method: 'POST',
         body: { text: textToSend },
-      });
+      }));
 
       if (res.ok && res.message) {
-        draftsRef.current.delete(activeThread._id);
-        setMsgText('');
-        setAttachedUrl('');
-        setActiveThread((prev) => ({
+        setLocalMessages(rows => rows.filter(row => row.id !== outgoing.id));
+        setActiveThread((prev) => prev?._id !== threadId ? prev : ({
           ...prev,
           messages: [...(prev?.messages || []), res.message],
           lastMessageText: textToSend,
@@ -227,16 +250,14 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
         }));
         setThreads((prev) =>
           prev.map((t) =>
-            t._id === activeThread._id
+              t._id === threadId
               ? { ...t, lastMessageText: textToSend, lastMessageAt: new Date() }
               : t
           )
         );
       }
     } catch (err) {
-      alert(`Could not send message: ${err.message}`);
-    } finally {
-      setSending(false);
+      setLocalMessages(rows => rows.map(row => row.id === outgoing.id ? { ...row, status: 'failed', warning: err?.data?.message || err.message || 'Not delivered. Please retry.' } : row));
     }
   }
 
@@ -308,10 +329,10 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
           </div>
         </Card>
       ) : (
-        <div className="grid lg:grid-cols-[340px_1fr] gap-0 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden min-h-[580px] max-h-[750px]">
+        <div className={`grid lg:grid-cols-[320px_1fr] gap-0 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden ${embedded ? 'h-[calc(100dvh-235px)] min-h-[460px] max-h-[680px]' : 'h-[calc(100dvh-180px)] min-h-[480px] max-h-[720px]'}`}>
           {/* Thread List Rail */}
           <div
-            className={`border-r border-gray-100 flex flex-col ${
+            className={`border-r border-gray-100 flex flex-col min-h-0 overflow-hidden ${
               showMobileChat ? 'hidden lg:flex' : 'flex'
             }`}
           >
@@ -392,7 +413,7 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
           {/* Active Conversation Pane */}
           {activeThread ? (
             <div
-              className={`flex-1 flex flex-col bg-slate-50/50 ${
+              className={`flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50/50 ${
                 showMobileChat ? 'flex' : 'hidden lg:flex'
               }`}
             >
@@ -448,7 +469,8 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
               </div>
 
               {/* Message Feed */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5">
+              <ChatPolicyBanner />
+              <div ref={messagesListRef} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">
                 {activeThread.messages && activeThread.messages.length > 0 ? (
                   activeThread.messages.map((m, idx) => {
                     const isVendor = m.sender === 'VENDOR';
@@ -580,61 +602,69 @@ export default function Messages({ onMessagesRead, embedded = false, initialThre
                     Start the conversation regarding this client opportunity.
                   </div>
                 )}
+                {localMessages.filter(m => m.threadId === activeThreadId).map(m => <div key={m.id} className="flex justify-end"><div className="max-w-[85%] rounded-3xl rounded-br-sm bg-primary px-4 py-3 text-xs leading-relaxed text-white"><p className="whitespace-pre-wrap break-words">{m.text}</p><p className="mt-2 text-right text-[9px] text-white/70">{formatMessageTime(m.createdAt)}</p>{m.status === 'failed' && <div role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950"><strong className="rounded bg-amber-200 px-2 py-1 text-[10px]">Not delivered</strong><p className="mt-2">{m.warning.replace(/^Not delivered\.?\s*/i, '')}</p><button type="button" className="mr-3 mt-2 min-h-8 font-bold underline" onClick={() => { if (msgText || attachedUrls.length) return; editDraft(m.draft); setAttachedUrls(m.attachments); setLocalMessages(rows => rows.filter(row => row.id !== m.id)); }}>Edit message</button><button type="button" className="mt-2 min-h-8 underline" onClick={() => setLocalMessages(rows => rows.filter(row => row.id !== m.id))}>Dismiss</button></div>}</div></div>)}
                 <div ref={messagesEndRef} />
               </div>
 
               {/* Message Composer */}
               <div className="p-3.5 bg-white border-t border-gray-100">
-                {attachedUrl && (
-                  <div className="mb-2 px-3 py-1.5 bg-lavender/50 border border-gray-200 rounded-2xl flex items-center gap-2">
-                    {attachedUrl.match(/\.(png|jpg|jpeg|gif|webp|svg)$/i) || attachedUrl.includes('/image/upload/') ? (
-                      <img src={attachedUrl} alt="Attachment preview" className="w-8 h-8 rounded-lg object-cover border border-gray-200" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-lg bg-primary-soft text-primary grid place-items-center font-bold text-xs">📁</div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-navy truncate">Attached Media / File</div>
-                      <div className="text-[10px] text-muted truncate">{attachedUrl}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setAttachedUrl('')}
-                      className="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-0.5 cursor-pointer"
-                    >
-                      Remove
-                    </button>
+                {attachedUrls.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {attachedUrls.map((item, idx) => {
+                      const isImg = item.url.match(/\.(png|jpg|jpeg|gif|webp|svg)$/i) || item.url.includes('/image/upload/');
+                      return (
+                        <div key={`${item.url}-${idx}`} className="relative group px-2 py-1.5 bg-lavender/50 border border-gray-200 rounded-xl flex items-center gap-2 max-w-[200px]">
+                          {isImg ? (
+                            <img src={item.url} alt={item.name || 'Attachment'} className="w-9 h-9 rounded-lg object-cover border border-gray-200 shrink-0" />
+                          ) : (
+                            <div className="w-9 h-9 rounded-lg bg-primary-soft text-primary grid place-items-center font-bold text-xs shrink-0">📁</div>
+                          )}
+                          <span className="text-[11px] font-semibold text-navy truncate">{item.name || 'Attached'}</span>
+                          <button
+                            type="button"
+                            onClick={() => setAttachedUrls((prev) => prev.filter((_, i) => i !== idx))}
+                            aria-label="Remove attachment"
+                            className="text-red-500 hover:text-red-700 text-xs font-bold px-1 cursor-pointer shrink-0"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
                 <input
                   type="file"
+                  multiple
                   ref={fileInputRef}
                   onChange={handleMediaUpload}
                   accept="image/*,video/*,application/pdf,.pdf,.doc,.docx,.zip"
                   className="hidden"
                 />
 
-                <VendorMessageField key={activeThreadId} value={msgText} onChange={editDraft} context={{ type: 'thread', id: activeThreadId }} label="Message for this service" placeholder="e.g. We have started working on your service. Add your specific update here." disabled={sending || uploadingMedia} rows={2} />
+                <VendorMessageField key={activeThreadId} value={msgText} onChange={editDraft} context={{ type: 'thread', id: activeThreadId }} label="Message for this service" placeholder="e.g. We have started working on your service. Add your specific update here." disabled={uploadingMedia} rows={2} />
                 <form onSubmit={handleSendMessage} className="flex items-center justify-between gap-2 mt-2">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={sending || uploadingMedia}
-                    className="p-2.5 rounded-2xl border border-gray-200/80 bg-lavender/40 hover:bg-lavender text-muted hover:text-navy transition cursor-pointer disabled:opacity-40 shrink-0"
-                    title="Attach file, image, video, or PDF"
+                    disabled={uploadingMedia}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-gray-200/80 bg-lavender/40 hover:bg-lavender text-xs font-bold text-navy transition cursor-pointer disabled:opacity-40 shrink-0"
+                    title="Attach multiple images, videos, or PDFs"
                   >
                     {uploadingMedia ? (
                       <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin block" />
                     ) : (
-                      <Icon name="upload" size={17} />
+                      <Icon name="upload" size={15} />
                     )}
+                    <span>{uploadingMedia ? 'Uploading…' : 'Attach photos / files'}</span>
                   </button>
                   <button
                     type="submit"
-                    disabled={(!msgText.trim() && !attachedUrl) || sending || uploadingMedia}
+                    disabled={(!msgText.trim() && attachedUrls.length === 0) || uploadingMedia}
                     className="rounded-2xl bg-primary hover:bg-primary-dark text-white px-5 py-2.5 text-xs font-bold transition disabled:opacity-40 cursor-pointer shadow-xs shadow-primary/20 flex items-center gap-1.5"
                   >
-                    <span>{sending ? 'Sending...' : 'Send'}</span>
+                    <span>Send</span>
                     <Icon name="send" size={13} />
                   </button>
                 </form>
