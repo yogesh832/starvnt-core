@@ -1,3 +1,4 @@
+import { nearbyCustomerRoutes, nearbyVendorRoutes, nearbyAdminRoutes } from './locationCommerce/routes.js';
 import revenueCrmRoutes from './admin/routes/revenueCrm.routes.js';
 import { adminAgreementRoutes } from './foundation/agreement.routes.js';
 import vendorCollaborationRoutes from './external/routes/eventCollaboration.routes.js';
@@ -138,6 +139,9 @@ export function createApp() {
   app.use('/api/admin/collaboration', adminModerationRoutes);
   app.use('/api/vendor/workflow', vendorWorkflowRoutes);
   app.use('/api/admin/workflow', adminWorkflowRoutes);
+  app.use('/api/customer/nearby', nearbyCustomerRoutes);
+  app.use('/api/vendor/nearby', nearbyVendorRoutes);
+  app.use('/api/admin/location-commerce', nearbyAdminRoutes);
   app.use('/api/vendor', vendorRoutes);
   app.use('/api/commercial', commercialRoutes);
   app.use('/api', transactionRoutes);
