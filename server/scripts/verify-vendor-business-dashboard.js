@@ -248,7 +248,7 @@ try {
   await page.getByRole('alert').filter({ hasText: /server|wrong|failed|unavailable|fetch/i }).first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: resolve(output, 'recoverable-error-mobile.png') }); report.screenshots.push('recoverable-error-mobile.png');
   await page.unroute('**/api/vendor/dashboard?*');
-  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await healthSnapshot.locator('..').getByRole('button', { name: 'Retry', exact: true }).click();
   await healthSnapshot.getByRole('status').filter({ hasText: 'Current source loaded.' }).waitFor();
   report.checks.push({ name: 'Network failure is explicit and Retry restores real API data', passed: true });
   await page.goto('http://127.0.0.1:5197/customer', { waitUntil: 'domcontentloaded' });
