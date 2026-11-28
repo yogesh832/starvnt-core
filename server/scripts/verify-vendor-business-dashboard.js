@@ -109,7 +109,7 @@ try {
   report.consoleErrors = [];
   page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
   if (!process.env.PORTAL_ROUTES_ONLY) {
-  await page.goto('http://127.0.0.1:5197/vendor/dashboard', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:5197/vendor/analytics', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Business Health Snapshot', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Your business goals', exact: true }).waitFor();
   check('Desktop document has no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -145,7 +145,7 @@ try {
   await page.locator('aside nav a[href="/vendor/quotes"]').click();
   await page.getByRole('heading', { name: 'Quotes & Proposals', exact: true }).waitFor();
   check('Changing sidebar section opens at the top of the workspace', await workspace.evaluate(element => element.scrollTop), 0);
-  await page.locator('aside nav a[href="/vendor/dashboard"]').click();
+  await page.locator('aside nav a[href="/vendor/analytics"]').click();
   await page.getByRole('heading', { name: 'Business Health Snapshot', exact: true }).waitFor();
   await workspace.evaluate(element => { element.scrollTop = 0; });
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -218,7 +218,7 @@ try {
   await page.getByRole('heading', { name: 'Service execution and review', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Check in', exact: true }).waitFor();
   report.checks.push({ name: 'Booking action opens the owned Core execution workspace and its check-in controls', passed: true });
-  await page.goto('http://127.0.0.1:5197/vendor/dashboard', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:5197/vendor/analytics', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Business Health Snapshot', exact: true }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => getComputedStyle(document.querySelector('aside')).visibility === 'hidden');
@@ -253,7 +253,7 @@ try {
   report.checks.push({ name: 'Network failure is explicit and Retry restores real API data', passed: true });
   await page.goto('http://127.0.0.1:5197/customer', { waitUntil: 'domcontentloaded' });
   await page.waitForURL('**/vendor/dashboard');
-  await page.getByRole('heading', { name: 'Business Health Snapshot', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Business Overview', exact: true }).waitFor();
   report.checks.push({ name: 'Vendor session on /customer resolves to its authorized vendor dashboard, not an empty redirect loop', passed: true });
 
   }

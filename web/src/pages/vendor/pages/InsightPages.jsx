@@ -474,5 +474,5 @@ export function ReviewsPage() {
 
 /* ── Analytics (Live Metric Grounding) ───────────────────────────────────── */
 export function AnalyticsPage() {
-  return <Page title="Analytics" sub="Server-calculated cohorts, documented attribution and complete weekly periods."><NearbyPerformance /><VendorBusinessDashboard analyticsOnly /></Page>;
+  return <Page title="Analytics" sub="Server-calculated cohorts, documented attribution and complete weekly periods."><NearbyPerformance /><VendorBusinessDashboard /></Page>;
 }
