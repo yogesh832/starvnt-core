@@ -43,21 +43,20 @@ try {
   const page = await context.newPage(); page.setDefaultTimeout(15000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:5199/vendor/partner-program', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Marketing & offers', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Plans & Aura+', exact: true }).waitFor();
   await page.getByLabel('Promotion code', { exact: true }).fill('NOTACODE');
   await page.getByRole('button', { name: 'Check code', exact: true }).click();
   await page.getByText('This code is not configured for the Partner program.', { exact: true }).waitFor();
   await page.getByLabel('Promotion code', { exact: true }).fill(' aura6months ');
   await page.getByRole('button', { name: 'Check code', exact: true }).click();
-  await page.getByText('Code recognized — request only', { exact: true }).waitFor();
-  check('Offer acknowledgement is unticked', await page.getByLabel('I understand this is an offer request pending approval, with no subscription activation or automatic billing.', { exact: true }).isChecked(), false);
-  await page.getByLabel('I understand this is an offer request pending approval, with no subscription activation or automatic billing.', { exact: true }).check();
-  await page.getByRole('button', { name: 'Submit offer request', exact: true }).click();
-  await page.getByText('Offer request saved. No subscription was activated.', { exact: true }).waitFor();
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.getByText('AURA6MONTHS · REQUESTED', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Withdraw offer request', exact: true }).click();
-  await page.getByText('Offer request withdrawn.', { exact: true }).waitFor();
-  check('Persistent request can be withdrawn', await page.getByText('AURA6MONTHS · WITHDRAWN', { exact: true }).count(), 1);
+  await page.getByText('Code recognized — ready to activate', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Activate complimentary Aura+', exact: true }).click();
+  await page.getByText('Active — complimentary Aura+', { exact: true }).waitFor();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByText('Active — complimentary Aura+', { exact: true }).waitFor();
+  const activated = await (await fetch('http://127.0.0.1:4121/api/vendor/partner-program', { headers })).json();
+  check('Complimentary entitlement persists without billing', activated.entitlement.status, 'ACTIVE');
+  check('Entitlement respects maximum campaign validity', +new Date(activated.entitlement.expiresAt) <= +new Date('2027-05-31T18:30:00.000Z'), true);
   await page.getByRole('button', { name: 'Terms & legal drafts', exact: true }).click();
   const legal = await (await fetch('http://127.0.0.1:4121/api/vendor/partner-program', { headers })).json();
   for (const doc of Object.values(legal.legal.documents)) {
@@ -81,7 +80,7 @@ try {
   check('Suggestions do not publish content', seo.summary.publication, 'PRIVATE_WORKSPACE_ONLY');
   for (const [theme, width, height] of [['light', 1440, 1000], ['dark', 390, 844], ['light', 320, 740]]) {
     await page.evaluate(t => localStorage.setItem('starvnt-theme', t), theme); await page.setViewportSize({ width, height });
-    await page.goto('http://127.0.0.1:5199/vendor/partner-program', { waitUntil: 'domcontentloaded' }); await page.getByRole('heading', { name: 'Marketing & offers', exact: true }).waitFor();
+    await page.goto('http://127.0.0.1:5199/vendor/partner-program', { waitUntil: 'domcontentloaded' }); await page.getByRole('heading', { name: 'Plans & Aura+', exact: true }).waitFor();
     check(`${theme} ${width}px has no document overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     check(`${theme} ${width}px uses requested theme`, await page.evaluate(() => document.documentElement.classList.contains('dark')), theme === 'dark');
     const screenshot = `partner-program-${theme}-${width}.png`; await page.screenshot({ path: resolve(output, screenshot) }); report.screenshots.push(screenshot);

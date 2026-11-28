@@ -43,8 +43,8 @@ jobs:
           VITE_API_URL=http://127.0.0.1:4117 npm run build -w web -- --outDir ../tmp/qa/vendor-business-dashboard/site
           node server/scripts/verify-vendor-business-dashboard.js
       # Partner workflows use their own ephemeral database and API origin.
-      # They cannot turn draft offer terms into live billing entitlements.
-      - name: Verify Partner marketing, promotion requests and legal drafts
+      # Complimentary activation is verified only against synthetic test records.
+      - name: Verify Partner marketing, complimentary promotion and legal drafts
         run: |
           VITE_API_URL=http://127.0.0.1:4121 npm run build -w web -- --outDir ../tmp/qa/partner-program/site
           node server/scripts/verify-partner-program.js
