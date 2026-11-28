@@ -67,21 +67,45 @@ const STEP_LABELS = [
 ];
 const AT_LEAST_BOOKED = ['booked', 'in_progress', 'completed'];
 
-/** Journey tracker, derived only from state and counts. */
-export function eventSteps(event, requirements, payments = [], bookings = []) {
+/** Journey tracker, derived only from state, bookings, payments, and execution. */
+export function eventSteps(event, requirements, payments = [], bookings = [], coreBookings = []) {
   const essentials = templateFor(event.eventType).essential;
   const byCat = new Map(requirements.map((r) => [r.category, r]));
   const essentialsDecided = essentials.every((c) => {
     const r = byCat.get(c);
     return r && r.source !== 'aura_inferred' && (HANDLED_STATUSES.includes(r.status) || r.selectedOptionId);
   });
+
+  const activeCore = coreBookings.filter((cb) => cb.bookingStatus === 'CONFIRMED');
+  const hasBooking =
+    AT_LEAST_BOOKED.includes(event.status) ||
+    bookings.some((b) => ['confirmed', 'completed'].includes(b.status)) ||
+    activeCore.length > 0;
+  const hasPaidBooking =
+    (bookings.some((b) => b.status === 'confirmed') && payments.some((p) => p.status === 'verified' && Number(p.amount) > 0)) ||
+    activeCore.some((cb) => cb.paymentStatus === 'PAYMENT_VERIFIED');
+
+  const executedCore = activeCore.filter((cb) => ['COMPLETION_SUBMITTED', 'COMPLETION_VERIFIED'].includes(cb.executionStatus));
+  const verifiedCore = activeCore.filter((cb) => cb.executionStatus === 'COMPLETION_VERIFIED');
+  const inProgressCore = activeCore.filter((cb) => ['SERVICE_SCHEDULED', 'CHECKED_IN', 'SERVICE_STARTED'].includes(cb.executionStatus));
+  const allExecuted = activeCore.length > 0 && executedCore.length === activeCore.length;
+  const allVerified = activeCore.length > 0 && verifiedCore.length === activeCore.length;
+
   const done = {
     planning: event.status !== 'draft',
-    vendors: event.status !== 'draft' && essentialsDecided,
-    booking: AT_LEAST_BOOKED.includes(event.status),
-    payment: bookings.some(b => b.status === 'confirmed') && payments.some(p => p.status === 'verified' && Number(p.amount) > 0),
-    execution: event.status === 'completed',
-    completed: event.status === 'completed',
+    vendors: (event.status !== 'draft' && essentialsDecided) || hasBooking,
+    booking: hasBooking,
+    payment: hasPaidBooking,
+    execution: event.status === 'completed' || allExecuted,
+    completed: event.status === 'completed' || allVerified,
+  };
+  const details = {
+    execution:
+      executedCore.length > 0
+        ? `${executedCore.length}/${activeCore.length} done`
+        : inProgressCore.length > 0
+          ? `${inProgressCore.length} active`
+          : null,
   };
   let currentFound = false;
   return STEP_LABELS.map(([key, label]) => {
@@ -90,7 +114,7 @@ export function eventSteps(event, requirements, payments = [], bookings = []) {
       state = 'current';
       currentFound = true;
     }
-    return { key, label, state };
+    return { key, label, state, ...(details[key] ? { detail: details[key] } : {}) };
   });
 }
 

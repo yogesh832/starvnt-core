@@ -66,6 +66,27 @@ const opportunitySchema = new Schema(
     declineReason: { type: String, trim: true, default: '' },
     declinedAt: { type: Date, default: null },
     action: { type: String, default: 'Respond / Quote' },
+    pendingChange: {
+      status: {
+        type: String,
+        enum: ['NONE', 'PENDING', 'APPROVED', 'REJECTED'],
+        default: 'NONE',
+      },
+      requestedAt: { type: Date, default: null },
+      summary: { type: String, default: '' },
+      fields: [
+        {
+          _id: false,
+          field: { type: String, required: true },
+          label: { type: String, required: true },
+          fromValue: { type: String, default: '' },
+          toValue: { type: String, default: '' },
+        },
+      ],
+      proposedPatch: { type: Schema.Types.Mixed, default: null },
+      decidedAt: { type: Date, default: null },
+      decisionNote: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );

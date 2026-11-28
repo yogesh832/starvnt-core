@@ -16,18 +16,19 @@ export const isCatalogLookupOnly = text => {
 };
 export const scopeMatchesEvent = (scope, event) => !!event && ['city', 'eventDate', 'guestCount'].every(key => String(scope?.[key] ?? '').toLowerCase() === String(event[key] ?? '').toLowerCase());
 
-export function selectVendorRows(rows, message) {
+export function selectVendorRows(rows = [], message = '') {
+  const safeRows = Array.isArray(rows) ? rows : [];
   const query = message.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ');
   const words = new Set(query.split(/\s+/).filter(word => word.length > 2));
   const generic = new Set('wedding birthday event events photography photographer catering caterer decoration decor venue sound makeup band studio and the for in near vendor vendors party price rate prices available availability show tell find need want planning'.split(' '));
-  const named = rows.filter(row => {
+  const named = safeRows.filter(row => {
     const name = row.vendor.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
     const significant = name.split(/\s+/).filter(word => word.length > 2 && !generic.has(word));
     return query.includes(name) || significant.filter(word => words.has(word)).length >= 2;
   });
   const provided = new Set(parseProvidedCategories(message));
   const needs = parseStatedNeeds(message).filter(category => !provided.has(category));
-  const packageMatches = rows.filter(row => {
+  const packageMatches = safeRows.filter(row => {
     const distinct = String(row.package || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').split(/\s+/).filter(word => word.length > 1 && !generic.has(word) && !['package', 'photos', 'video', 'photography'].includes(word));
     return distinct.length >= 2 && distinct.filter(word => words.has(word) || query.split(' ').includes(word)).length >= Math.max(2, Math.ceil(distinct.length * 0.7));
   });
@@ -41,7 +42,7 @@ export function selectVendorRows(rows, message) {
   const vendorWords = new Set(named.flatMap(row => row.vendor.toLowerCase().split(/[^\p{L}\p{N}]+/u)));
   const specificPackage = packagePhrase.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 1 && !generic.has(word) && !vendorWords.has(word) && !['aur', 'wala', 'wali', 'hazaar', 'ka', 'ki', 'ke', 'ko', 'hai', 'me', 'mujhe'].includes(word)).length >= 2;
   if (specificPackage && !packageMatches.length) return [];
-  return (packageWithinNamed.length ? packageWithinNamed : named.length ? named : packageMatches.length ? packageMatches : categories.length ? rows.filter(row => categories.includes(row.category)) : rows).sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(['booked', 'blocked'].includes(a.availability)) - Number(['booked', 'blocked'].includes(b.availability)) || (a.price ?? Infinity) - (b.price ?? Infinity));
+  return (packageWithinNamed.length ? packageWithinNamed : named.length ? named : packageMatches.length ? packageMatches : categories.length ? safeRows.filter(row => categories.includes(row.category)) : safeRows).sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || Number(['booked', 'blocked'].includes(a.availability)) - Number(['booked', 'blocked'].includes(b.availability)) || (a.price ?? Infinity) - (b.price ?? Infinity));
 }
 
 export function vendorPrice(row) {

@@ -56,6 +56,7 @@ export async function buildContext({ customer, event, catalogScope = event }) {
 
   return {
     raw: { requirements, contextRows },
+    catalogRows: vendors,
     prompt: {
       today: todayISO(),
       execution: execution ? {

@@ -139,7 +139,7 @@ function composeReply(reply, { event, nextQuestion: q, assumedDate, language = '
 
 function isWeakReply(reply = '') {
   const text = String(reply || '').trim();
-  return !text || WEAK_REPLY_RE.test(text) || text.length < 30;
+  return !text || WEAK_REPLY_RE.test(text);
 }
 
 function deterministicReply({ activeEvent, extracted = {}, text = '', language = 'en' }) {
@@ -276,12 +276,28 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
       state.nextQuestion = localizeAuraQuestion(state.nextQuestion, language, state.activeEvent);
       const reply = 'Please search and select the exact event location below first. I need the map location to check nearby venues accurately.';
       await auraRepo.addMessages(sessionId, [{ role: 'user', content: text }, { role: 'model', content: reply }]);
+      console.log('\n' + '═'.repeat(70));
+      console.log(`[Aura Customer Chat · Catalog Lookup (Location Required)]`);
+      console.log(`👤 Customer : ${customer.fullName || 'Customer'} (${customer.email || customerId})`);
+      console.log(`💬 Session  : ${sessionId}`);
+      console.log(`📩 User Msg : "${text}"`);
+      console.log(`🤖 Aura Rep : "${reply}"`);
+      console.log('═'.repeat(70) + '\n');
       return { reply, ...state, vendorSuggestions: [], vendorSearch: { source: 'customer_catalog_api', query: searchMessage, resultCount: null, status: 'location_required' }, written: [], skipped: [], createdEventId: null };
     }
-    const vendorSuggestions = selectVendorRows(catalogRows, searchMessage);
+    const vendorSuggestions = selectVendorRows(catalogRows || context.vendors || [], searchMessage);
     const reply = vendorTruthReply(vendorSuggestions, searchScope, language, searchMessage);
     await auraRepo.setCatalogSearch(sessionId, rememberCatalog(searchMessage, searchScope, event));
     await auraRepo.addMessages(sessionId, [{ role: 'user', content: text }, { role: 'model', content: reply }]);
+    console.log('\n' + '═'.repeat(70));
+    console.log(`[Aura Customer Chat · Catalog Lookup]`);
+    console.log(`👤 Customer : ${customer.fullName || 'Customer'} (${customer.email || customerId})`);
+    console.log(`💬 Session  : ${sessionId}`);
+    if (event) console.log(`📅 Event    : ${event.title || 'Untitled'} (${event.eventType || 'N/A'}) | City: ${event.city || 'N/A'} | Date: ${event.eventDate || 'N/A'}`);
+    console.log(`📩 User Msg : "${text}"`);
+    console.log(`🔎 Search   : "${searchMessage}" → ${vendorSuggestions.length} matches`);
+    console.log(`🤖 Aura Rep : "${reply}"`);
+    console.log('═'.repeat(70) + '\n');
     return { reply, ...(await stateFor(customerId, event?._id)), nextQuestion: null, vendorSuggestions, vendorSearch: { ...context.vendorSearch, query: searchMessage, resultCount: vendorSuggestions.length, scopeMatchesEvent: scopeMatchesEvent(searchScope, event), checkedAt: new Date().toISOString() }, written: [], skipped: [], createdEventId: null };
   }
 
@@ -292,6 +308,7 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
   let reply = '';
   let llmUnavailable = false;
   let rawExtracted = {};
+  let showVendorCards = null;
   const literal = backfillFacts(text, {}, { askedTopic });
   const literalOnly = skipRequested || (!/[?？]|\b(why|how|should|explain|suggest|recommend|kya|kyon|kyu|kaise|batao|batayein)\b/i.test(text) && Object.values(literal).some(value => value != null && value !== '' && (!Array.isArray(value) || value.length)));
   tracker.markGeminiStart();
@@ -316,6 +333,7 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
     });
     reply = out.text;
     rawExtracted = out.extracted || {};
+    if (typeof out.showVendorCards === 'boolean') showVendorCards = out.showVendorCards;
   } catch (err) {
     console.warn('[aura] LLM unavailable:', err?.message || err);
     llmUnavailable = true;
@@ -410,11 +428,21 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
       await auraRepo.setCatalogSearch(sessionId, rememberCatalog(searchMessage, freshScope, after.activeEvent));
     }
   } else if (session.catalogSearch) {
-    const refreshed = await refreshCatalog(session.catalogSearch, after.activeEvent);
-    vendorSuggestions = refreshed.vendorSuggestions;
-    after.vendorSearch = refreshed.vendorSearch;
-    const scope = catalogScopeFor(session.catalogSearch, after.activeEvent);
-    if (scope) await auraRepo.setCatalogSearch(sessionId, rememberCatalog(session.catalogSearch.query, scope, after.activeEvent));
+    const isVendorFollowUp = showVendorCards === true || (
+      showVendorCards !== false &&
+      /\b(which one|compare|cheaper|better|option|options|package|packages|price|prices|venue|vendor|vendors|service|services|them|these|those)\b/i.test(text)
+    );
+    if (isVendorFollowUp) {
+      const refreshed = await refreshCatalog(session.catalogSearch, after.activeEvent);
+      vendorSuggestions = refreshed.vendorSuggestions;
+      after.vendorSearch = refreshed.vendorSearch;
+      const scope = catalogScopeFor(session.catalogSearch, after.activeEvent);
+      if (scope) await auraRepo.setCatalogSearch(sessionId, rememberCatalog(session.catalogSearch.query, scope, after.activeEvent));
+    } else {
+      await auraRepo.setCatalogSearch(sessionId, null);
+      vendorSuggestions = [];
+      after.vendorSearch = null;
+    }
   }
   after.nextQuestion = localizeAuraQuestion(after.nextQuestion, language, after.activeEvent);
   if (llmUnavailable && !vendorRequest && !skipRequested) {

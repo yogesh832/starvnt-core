@@ -1,4 +1,5 @@
-import { before, after, test } from 'node:test';
+import { before, after, test, mock } from 'node:test';
+import { chatSafetyProvider } from '../src/common/chatSafety.service.js';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
@@ -29,6 +30,7 @@ async function person() {
   return { user, token: signExternalAccessToken(user, session._id) };
 }
 before(async () => {
+  mock.method(chatSafetyProvider, 'generate', async ({ candidate }) => ({ decision: candidate === 'Please share your mobile number' ? 'BLOCK' : 'ALLOW', category: candidate === 'Please share your mobile number' ? 'CONTACT_DETAILS' : 'NONE' }));
   mongo = await MongoMemoryServer.create();
   await Promise.all([externalConn.openUri(mongo.getUri('circle')), adminConn.openUri(mongo.getUri('circle_core'))]);
   app = createApp();
@@ -64,6 +66,10 @@ test('Circle requires a verified booking, invitations are owned, expire and cann
 });
 
 test('Circle messages are contextual and replay-safe, with private prebooking conversations excluded', async () => {
+  const before = await EventMessage.countDocuments({ event: event._id });
+  const blocked = await request(app).post(url('circle/messages')).set(auth(family)).send({ body: 'Please share your mobile number', idempotencyKey: key() }).expect(400);
+  assert.equal(blocked.body.error, 'CHAT_MESSAGE_NOT_DELIVERED');
+  assert.equal(await EventMessage.countDocuments({ event: event._id }), before);
   await EventMessage.create({ event: event._id, senderType: 'customer', body: 'Private quote negotiation' });
   const body = { body: 'Welcome to our event', idempotencyKey: key() };
   const results = await Promise.all([1, 2].map(() => request(app).post(url('circle/messages')).set(auth(family)).send(body)));
