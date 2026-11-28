@@ -44,19 +44,27 @@ export async function createVendorOpportunityForSelection({ customerId, event, r
     status: { $ne: 'EXPIRED' },
   }).sort({ createdAt: -1 });
 
+  const guestCount = requirementContext?.guestCount ?? (event.guestCount || 100);
+  const fallbackOptionBase =
+    option.pricingType === 'PER_PERSON' && Number(guestCount) > 0 && option.basePrice != null
+      ? Number(option.basePrice) * Number(guestCount)
+      : option.basePrice ?? 0;
+  const resolvedBasePrice = Number(option.costBreakdown?.base ?? option.price ?? fallbackOptionBase ?? 0);
+
   const payload = {
     customerEvent: event._id,
     customerRequirement: requirement._id,
     serviceName: option.packageName || categoryLabel(option.category),
     eventDate,
     serviceLocation,
-    guestCount: requirementContext?.guestCount ?? (event.guestCount || 100),
+    guestCount,
     requiredCapability: requirementContext ? JSON.stringify({
       category: requirementContext.category, date: requirementContext.date, guestCount: requirementContext.guestCount,
       durationHours: requirementContext.durationHours, startTime: requirementContext.startTime, endTime: requirementContext.endTime,
       requiredStyles: requirementContext.requiredStyles, deliverables: requirementContext.deliverables,
     }) : serviceRequirementSummary(requirement, option, event),
     estimatedTravel: `${option.vendorLocation || 'Vendor base'} -> ${serviceLocation.locality || serviceLocation.city || 'Event location'}`,
+    basePrice: Number.isFinite(resolvedBasePrice) && resolvedBasePrice > 0 ? resolvedBasePrice : 0,
     travelCost: Number(option.costBreakdown?.travel || 0),
     action: option.requiresVendorConfirmation ? 'Confirm Extended Service / Quote' : 'Respond / Quote',
     coverageStatus: option.requiresVendorConfirmation ? 'EXTENDED_SERVICE_REQUIRED' : 'STANDARD_COVERAGE',

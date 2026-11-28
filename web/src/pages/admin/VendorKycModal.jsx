@@ -100,6 +100,28 @@ export default function VendorKycModal({ vendor, onClose, onRefresh }) {
     finally { setProcessing(false); }
   }
 
+  async function forceActivate(activate) {
+    const label = activate ? 'Force Activate' : 'Force Deactivate';
+    const reason = actionNotes.trim() || (activate ? 'Force-activated by Super Admin.' : 'Force-deactivated by Super Admin.');
+    if (!window.confirm(`${label} this vendor? This bypasses all KYC and readiness checks.\n\nReason: ${reason}`)) return;
+    setProcessing(true);
+    setFeedback({ type: '', text: '' });
+    try {
+      const res = await adminApi.call(`/external-users/organizations/${vendorId}/force-activate`, {
+        method: 'POST',
+        body: { activate, reason },
+      });
+      setFeedback({ type: 'success', text: `Vendor ${activate ? 'force-activated' : 'force-deactivated'} successfully. Customer dashboard will show this vendor.` });
+      setActionNotes('');
+      await loadData();
+      onRefresh?.();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.data?.message || err.message || `${label} failed.` });
+    } finally {
+      setProcessing(false);
+    }
+  }
+
   if (!vendor) return null;
 
   const isOverallVerified = readiness?.readiness?.verificationStatus === 'VERIFIED';
@@ -389,6 +411,32 @@ export default function VendorKycModal({ vendor, onClose, onRefresh }) {
             <ul>{readiness?.missingRequirements?.map(item => <li key={item}>• {item}</li>)}</ul>
             <p className="text-xs text-muted">Verification and profile completion do not activate the vendor. Use an authorised activation decision below.</p>
             {can('vendors.approve') && <div className="flex flex-wrap gap-2">{[['APPROVE', 'Approve activation'], ['REJECT', 'Reject profile'], ['REQUEST_INFORMATION', 'Request information'], ['SUSPEND', 'Suspend']].map(([action, label]) => <button key={action} disabled={processing} onClick={() => activate(action)} className="border rounded-xl px-3 py-2">{label}</button>)}</div>}
+
+            {/* Super Admin Force Activate Controls */}
+            <div className="mt-3 pt-3 border-t border-dashed border-amber-200">
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Super Admin Override</span>
+              </div>
+              <p className="text-xs text-amber-700 mb-2.5">Force actions bypass KYC, profile completeness and financial verification. The vendor will immediately appear (or disappear) on the customer dashboard.</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={() => forceActivate(true)}
+                  className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  ⚡ Force Activate (Show on Dashboard)
+                </button>
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={() => forceActivate(false)}
+                  className="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                >
+                  Force Deactivate (Hide)
+                </button>
+              </div>
+            </div>
             <details><summary>Activation history</summary>{organization.activationHistory?.map((row, i) => <p key={i}>{new Date(row.at).toLocaleString()} · {row.role} · {row.fromState} → {row.toState} · {row.reason}</p>)}</details>
           </section>
 

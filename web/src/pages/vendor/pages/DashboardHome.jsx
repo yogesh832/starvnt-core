@@ -333,7 +333,7 @@ function EnquiryModal({ enquiry, onClose, onPrepareQuote }) {
  */
 function QuoteModal({ enquiry, vendorCity, onClose, onSubmitQuote }) {
   const [requestKey] = useState(() => crypto.randomUUID());
-  const initialBase = enquiry?.budgetNumber || enquiry?.basePrice || 0;
+  const initialBase = enquiry?.basePrice || enquiry?.budgetNumber || 0;
   const [basePrice, setBasePrice] = useState(initialBase);
   const [quoteMessage, setQuoteMessage] = useState('');
   const [travelFee, setTravelFee] = useState(0);
@@ -681,6 +681,7 @@ export default function DashboardHome({ business = 'Your Brand', onAskAura }) {
             location: locStr,
             date: o.eventDate,
             estTravel: o.estimatedTravel || `${profRes?.vendor?.city || 'Studio'} → ${o.serviceLocation?.city || 'Venue'}`,
+            basePrice: o.basePrice || 0,
             travelCost: o.travelCost ? `₹${Number(o.travelCost).toLocaleString()} allowance` : 'Standard Transit',
             budget: budgetFormatted,
             budgetNumber,

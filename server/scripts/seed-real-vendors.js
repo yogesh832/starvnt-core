@@ -105,6 +105,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Vikram Negi',
       email: 'photo2@starvnt.com',
@@ -179,6 +180,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Deepak Pant',
       email: 'photo3@starvnt.com',
@@ -248,6 +250,7 @@ export const REAL_VENDORS = [
 
   // ─── 2. CATERING (3 Vendors) ───────────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Chef Sanjeev Verma',
       email: 'catering@starvnt.com',
@@ -322,6 +325,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Ramesh Singh Bisht',
       email: 'catering2@starvnt.com',
@@ -389,6 +393,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Kamal Mehta',
       email: 'catering3@starvnt.com',
@@ -458,6 +463,7 @@ export const REAL_VENDORS = [
 
   // ─── 3. DECORATION (3 Vendors) ─────────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Priya Sharma',
       email: 'decor@starvnt.com',
@@ -532,6 +538,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Rahul Arya',
       email: 'decor2@starvnt.com',
@@ -606,6 +613,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Vikas Shah',
       email: 'decor3@starvnt.com',
@@ -752,6 +760,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Gopal Singh Bora',
       email: 'venue2@starvnt.com',
@@ -819,6 +828,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Pradeep Joshi',
       email: 'venue3@starvnt.com',
@@ -888,6 +898,7 @@ export const REAL_VENDORS = [
 
   // ─── 5. SOUND & DJ (3 Vendors) ─────────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Kabir Malhotra',
       email: 'dj@starvnt.com',
@@ -962,6 +973,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Suresh Chandra',
       email: 'sound2@starvnt.com',
@@ -1029,6 +1041,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Mohit Bhandari',
       email: 'sound3@starvnt.com',
@@ -1098,6 +1111,7 @@ export const REAL_VENDORS = [
 
   // ─── 6. MAKEUP & STYLING (3 Vendors) ───────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Natasha Mehra',
       email: 'makeup@starvnt.com',
@@ -1165,6 +1179,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Meenakshi Bhatt',
       email: 'makeup2@starvnt.com',
@@ -1232,6 +1247,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Pooja Rautela',
       email: 'makeup3@starvnt.com',
@@ -1301,6 +1317,7 @@ export const REAL_VENDORS = [
 
   // ─── 7. ENTERTAINMENT (3 Vendors) ──────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Aftab Hussain',
       email: 'liveband@starvnt.com',
@@ -1368,6 +1385,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Sunil Kumar (Jadugar)',
       email: 'entertainment2@starvnt.com',
@@ -1442,6 +1460,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Rohit Joshi',
       email: 'entertainment3@starvnt.com',
@@ -1511,6 +1530,7 @@ export const REAL_VENDORS = [
 
   // ─── 8. ANCHOR / EMCEE (3 Vendors) ─────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Aakash Sharma',
       email: 'anchor1@starvnt.com',
@@ -1585,6 +1605,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Pooja Bhandari',
       email: 'anchor2@starvnt.com',
@@ -1652,6 +1673,7 @@ export const REAL_VENDORS = [
     ],
   },
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Kamlesh Bisht',
       email: 'anchor3@starvnt.com',
@@ -1721,6 +1743,7 @@ export const REAL_VENDORS = [
 
   // ─── 9. EVENT PLANNING (1 Vendor) ──────────────────────────────────────────
   {
+    testFullyActive: true,
     owner: {
       fullName: 'Tanya & Rohan Mehta',
       email: 'planner@starvnt.com',

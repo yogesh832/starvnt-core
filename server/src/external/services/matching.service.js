@@ -224,7 +224,8 @@ export async function matchVendorsForRequirement({
         capacity: availability.capacity || 'not_reported',
         cost: {
           validatedTotalCost: costBreakdown.validatedTotalCost,
-          travelCost: costBreakdown.travelCost || 0,
+          basePrice: costBreakdown.breakdown?.basePrice || 0,
+          travelCost: costBreakdown.breakdown?.travelCharge || 0,
         },
         capabilityScore: matchScore,
         factors: [

@@ -223,6 +223,7 @@ export default function ModuleTable({ kind, embedded = false }) {
   const [reportMeta, setReportMeta] = useState({ metrics: null, definitions: null });
   const [automationMeta, setAutomationMeta] = useState({ stats: null });
   const [settingEditTarget, setSettingEditTarget] = useState(null);
+  const [forceActivatingId, setForceActivatingId] = useState(null);
 
   const [apiData, setApiData] = useState({ rows: [], total: 0, pages: 1, raw: [] });
   const [loading, setLoading] = useState(false);
@@ -275,6 +276,26 @@ export default function ModuleTable({ kind, embedded = false }) {
   async function handleVendorVerification(vendor, approved) {
     if (!vendor?._id) return;
     setSelectedVendorForKyc(vendor);
+  }
+
+  async function handleForceActivate(vendor, activate) {
+    if (!vendor?._id) return;
+    const id = vendor._id;
+    const label = activate ? 'Force Activate' : 'Force Deactivate';
+    const reason = activate ? 'Force-activated by Super Admin via admin panel.' : 'Force-deactivated by Super Admin via admin panel.';
+    if (!window.confirm(`${label} "${vendor.businessName || 'this vendor'}"?\n\nThis ${activate ? 'makes the vendor visible on the customer dashboard' : 'hides the vendor from the customer dashboard'} immediately.`)) return;
+    setForceActivatingId(id);
+    try {
+      await adminApi.call(`/external-users/organizations/${id}/force-activate`, {
+        method: 'POST',
+        body: { activate, reason },
+      });
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setError(e.data?.message || e.message || `${label} failed.`);
+    } finally {
+      setForceActivatingId(null);
+    }
   }
 
   async function handleApprovalAction(approval, action) {
@@ -808,6 +829,34 @@ export default function ModuleTable({ kind, embedded = false }) {
                             >
                               {apiData.raw[i].adminActions?.kycActionLabel || 'Review KYC'}
                             </button>
+                            {/* Force Activate / Deactivate — directly controls customer dashboard visibility */}
+                            {(apiData.raw[i].activationReview?.status !== 'APPROVED' || apiData.raw[i].status !== 'ACTIVE') ? (
+                              <button
+                                type="button"
+                                disabled={forceActivatingId === apiData.raw[i]._id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleForceActivate(apiData.raw[i], true);
+                                }}
+                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[11px] font-extrabold transition cursor-pointer disabled:opacity-50"
+                                title="Force Activate — vendor appears on customer dashboard immediately"
+                              >
+                                {forceActivatingId === apiData.raw[i]._id ? '...' : '⚡ Activate'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={forceActivatingId === apiData.raw[i]._id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleForceActivate(apiData.raw[i], false);
+                                }}
+                                className="rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 text-[11px] font-bold transition cursor-pointer disabled:opacity-50"
+                                title="Force Deactivate — remove from customer dashboard"
+                              >
+                                {forceActivatingId === apiData.raw[i]._id ? '...' : 'Deactivate'}
+                              </button>
+                            )}
                             {apiData.raw[i].adminActions?.canApproveVerification && (
                               <button
                                 type="button"
