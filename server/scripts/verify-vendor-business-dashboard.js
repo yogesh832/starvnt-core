@@ -215,7 +215,7 @@ try {
   await page.getByRole('button', { name: new RegExp(contract.bookingReference) }).waitFor();
   await page.getByRole('button', { name: 'Open service execution and private evidence', exact: true }).click();
   await page.waitForURL(`**/vendor/execution?booking=${contract._id}`);
-  await page.getByRole('heading', { name: 'Service execution and review', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Booking operations', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Check in', exact: true }).waitFor();
   report.checks.push({ name: 'Booking action opens the owned Core execution workspace and its check-in controls', passed: true });
   await page.goto('http://127.0.0.1:5197/vendor/analytics', { waitUntil: 'domcontentloaded' });
