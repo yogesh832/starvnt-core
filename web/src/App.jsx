@@ -6,6 +6,7 @@ import { useExternalAuth } from './auth/ExternalAuthContext.jsx';
 import { AdminAuthProvider, useAdminAuth } from './auth/AdminAuthContext.jsx';
 import { LogoWord } from './components/ui.jsx';
 
+import Landing from './pages/customer/Landing.jsx';
 import { VENDOR_QR_ENABLED } from '../../server/src/common/vendorQrRelease.js';
 
 const PartnerLanding = lazy(() => import('./pages/vendor/PartnerLanding.jsx'));
@@ -118,15 +119,19 @@ export default function App() {
 function ApplicationRoutes() {
   const { search } = useLocation();
   const policyAudience = new URLSearchParams(search).get('for');
+  const host = window.location.hostname;
+  const vendorHost = /^(vendor|vendors|partner)\.(?:starvnt\.com|localhost)$/i.test(host);
   return (
     <Routes>
-      {/* Public landing — guests plan here, partner/admin subdomains redirect appropriately */}
+      {/* Each public domain opens its own landing page before sign-in. */}
       <Route 
         path="/" 
         element={
-          window.location.hostname.startsWith('admin.')
+          host.startsWith('admin.')
               ? <Navigate to="/admin" replace />
-              : <PartnerLanding />
+              : vendorHost
+                ? <PartnerLanding />
+                : <Landing />
         } 
       />
       {/* External domain — one auth UI, two portals */}

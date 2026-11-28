@@ -1,24 +1,10 @@
+import { findEventType } from '../../../../shared/eventTypes.js';
+export { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
 import { VENDOR_CATEGORIES, findVendorCategory } from '../../common/vendorCategories.js';
 /**
  * Event plan templates, category labels and budget ranges (Blueprint §3).
  * Code constants: templates are suggestions (RECOMMENDED), never business state.
  */
-
-export const EVENT_TYPES = ['wedding', 'birthday', 'corporate', 'conference', 'club', 'cultural', 'institutional', 'puja', 'anniversary', 'social', 'other'];
-
-export const EVENT_TYPE_LABELS = {
-  wedding: 'Wedding',
-  birthday: 'Birthday',
-  corporate: 'Corporate event',
-  conference: 'Conference / MICE',
-  club: 'Club / community event',
-  cultural: 'Cultural event',
-  institutional: 'Institutional event',
-  puja: 'Puja',
-  anniversary: 'Anniversary',
-  social: 'Social gathering',
-  other: 'Event',
-};
 
 export const EVENT_PLAN_TEMPLATES = {
   wedding: {
@@ -65,6 +51,116 @@ export const EVENT_PLAN_TEMPLATES = {
     essential: ['venue', 'catering'],
     recommended: ['decor', 'photography', 'sound', 'entertainment'],
     optional: ['anchor', 'cake', 'transport'],
+  },
+  anniversary: {
+    essential: ['venue', 'catering'],
+    recommended: ['decor', 'photography', 'cake'],
+    optional: ['live_music'],
+  },
+  engagement: {
+    essential: ['venue', 'decor'],
+    recommended: ['catering', 'photography', 'makeup'],
+    optional: ['cake', 'live_music'],
+  },
+  baby_shower: {
+    essential: ['venue'],
+    recommended: ['decor', 'catering', 'photography'],
+    optional: ['cake', 'entertainment'],
+  },
+  child_ceremony: {
+    essential: ['venue'],
+    recommended: ['ceremony', 'catering', 'photography'],
+    optional: ['decor', 'hospitality'],
+  },
+  housewarming: {
+    essential: ['ceremony'],
+    recommended: ['catering', 'decor'],
+    optional: ['floristry', 'photography'],
+  },
+  private_party: {
+    essential: ['venue', 'catering'],
+    recommended: ['decor', 'entertainment'],
+    optional: ['dj', 'cake', 'photography'],
+  },
+  graduation: {
+    essential: ['venue', 'sound'],
+    recommended: ['photography', 'anchor', 'event_staffing'],
+    optional: ['live_streaming', 'catering'],
+  },
+  workshop: {
+    essential: ['venue', 'sound'],
+    recommended: ['corporate_production', 'hospitality'],
+    optional: ['catering', 'live_streaming'],
+  },
+  exhibition: {
+    essential: ['venue', 'corporate_production'],
+    recommended: ['lighting', 'power', 'security', 'event_staffing'],
+    optional: ['hospitality', 'cleaning'],
+  },
+  festival: {
+    essential: ['venue', 'sound', 'power'],
+    recommended: ['security', 'event_staffing', 'tent', 'cleaning'],
+    optional: ['lighting', 'catering'],
+  },
+  concert: {
+    essential: ['venue', 'sound', 'lighting'],
+    recommended: ['live_music', 'security', 'power', 'event_staffing'],
+    optional: ['live_streaming'],
+  },
+  sports: {
+    essential: ['venue'],
+    recommended: ['security', 'hospitality', 'sound'],
+    optional: ['photography', 'live_streaming'],
+  },
+  adventure: {
+    essential: ['event_planning', 'transport'],
+    recommended: ['equipment_rental', 'hospitality'],
+    optional: ['photography', 'accommodation'],
+  },
+  wellness: {
+    essential: ['venue'],
+    recommended: ['hospitality', 'equipment_rental'],
+    optional: ['accommodation', 'catering'],
+  },
+  health_camp: {
+    essential: ['venue'],
+    recommended: ['hospitality', 'event_staffing', 'cleaning'],
+    optional: ['power', 'tent'],
+  },
+  fundraiser: {
+    essential: ['venue'],
+    recommended: ['hospitality', 'anchor', 'sound'],
+    optional: ['catering', 'invitation'],
+  },
+  pet_event: {
+    essential: ['venue'],
+    recommended: ['event_staffing', 'cleaning'],
+    optional: ['photography', 'hospitality'],
+  },
+  esports: {
+    essential: ['venue', 'corporate_production', 'power'],
+    recommended: ['live_streaming', 'sound'],
+    optional: ['event_staffing'],
+  },
+  virtual_event: {
+    essential: ['live_streaming'],
+    recommended: ['corporate_production', 'anchor'],
+    optional: ['invitation'],
+  },
+  hybrid_event: {
+    essential: ['venue', 'sound', 'live_streaming'],
+    recommended: ['corporate_production', 'hospitality'],
+    optional: ['catering'],
+  },
+  funeral: {
+    essential: ['ceremony'],
+    recommended: ['transport', 'floristry'],
+    optional: ['hospitality', 'catering'],
+  },
+  memorial: {
+    essential: ['venue'],
+    recommended: ['ceremony', 'floristry', 'hospitality'],
+    optional: ['catering', 'live_streaming'],
   },
   other: {
     essential: ['venue', 'catering'],
@@ -156,19 +252,7 @@ export function categoriesMentioned(text) {
 
 export function normalizeEventType(value) {
   if (!value || typeof value !== 'string') return null;
-  const v = value.toLowerCase().trim();
-  if (EVENT_TYPES.includes(v)) return v;
-  if (/(wedding|marriage|shaadi|shadi|biye|vivah|reception|engagement|sangeet|mehendi)/.test(v)) return 'wedding';
-  if (/(birthday|bday|janmdin)/.test(v)) return 'birthday';
-  if (/(conference|seminar|mice|exhibition|trade show|expo|summit)/.test(v)) return 'conference';
-  if (/(corporate|office|offsite|company|product launch)/.test(v)) return 'corporate';
-  if (/(club|community|association|society|annual programme|annual program)/.test(v)) return 'club';
-  if (/(cultural|festival|concert|performance|award)/.test(v)) return 'cultural';
-  if (/(school|college|institution|institutional|convocation|farewell|freshers|sports day)/.test(v)) return 'institutional';
-  if (/(puja|pooja|havan|griha pravesh|satyanarayan)/.test(v)) return 'puja';
-  if (/anniversary/.test(v)) return 'anniversary';
-  if (/(house party|social|gathering|reunion|engagement|reception)/.test(v)) return 'social';
-  return 'other';
+  return findEventType(value) || 'other';
 }
 
 export function templateFor(eventType) {
