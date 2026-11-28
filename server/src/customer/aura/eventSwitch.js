@@ -1,8 +1,9 @@
+import { findEventType } from '../../../../shared/eventTypes.js';
+
 const id = event => String(event._id || event.id || '');
 const normalized = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 const SWITCH = /\b(switch|change (?:the |my )?event|go (?:back )?to|back to|open|continue (?:with|planning)|work on|wapas|chalo|kholo|badlo|badal)\b|इवेंट बदल|इवेंट बद|वापस|खोलो|खोलिए|चलो|पर चल|पे चल|पर काम/iu;
 const LIST = /\b((?:show|list|see) (?:me )?(?:all |my )?events|switch events?|change events?)\b|मेरे इवेंट|इवेंट दिखा|events? dikhao/iu;
-const aliases = { wedding: /\b(wedding|shaadi|shadi)\b|शादी|विवाह/iu, birthday: /\b(birthday|janamdin)\b|जन्मदिन/iu, puja: /\b(puja|pooja)\b|पूजा/iu, anniversary: /\b(anniversary|saalgirah)\b|सालगिरह/iu, corporate: /\b(corporate|office)\b|कॉर्पोरेट/iu };
 
 /** Resolve only explicit navigation or answers to an event picker, using owned events. */
 export function resolveEventSwitch(text, events, { currentId, previousId, pendingIds = [], explicitId } = {}) {
@@ -10,7 +11,9 @@ export function resolveEventSwitch(text, events, { currentId, previousId, pendin
   const pending = pendingIds.length ? events.filter(event => pendingIds.map(String).includes(id(event))).sort((a, b) => pendingIds.map(String).indexOf(id(a)) - pendingIds.map(String).indexOf(id(b))) : [];
   // Editing a fact or opening a venue is not an event-navigation command.
   if (/\b(change|update|edit|badal|badlo)\b|बदल|बदलो/iu.test(text) && /\b(date|budget|guests?|city|venue|time)\b|तारीख|बजट|मेहमान|समय/iu.test(text) && !/\bswitch\b|वापस/iu.test(text)) return null;
-  const eventReference = /\bevents?\b|इवेंट|आयोजन/iu.test(text) || Object.values(aliases).some(pattern => pattern.test(text)) || events.some(event => normalized(event.title) && normalized(text).includes(normalized(event.title))) || /\b(previous|back|wapas)\b|पिछल|वापस/iu.test(text);
+  const type = findEventType(text);
+  const referencedType = type && type !== 'other' && events.some(event => event.eventType === type);
+  const eventReference = /\bevents?\b|इवेंट|आयोजन/iu.test(text) || referencedType || events.some(event => normalized(event.title) && normalized(text).includes(normalized(event.title))) || /\b(previous|back|wapas)\b|पिछल|वापस/iu.test(text);
   const command = LIST.test(text) || (SWITCH.test(text) && eventReference) || /\bevent\s+(?:change|switch|badal)/iu.test(text);
   if (!command && !pending.length) return null;
   const value = normalized(text);
@@ -37,10 +40,7 @@ export function resolveEventSwitch(text, events, { currentId, previousId, pendin
     return title && (value.includes(title) || value === title);
   });
   if (!matches.length && pending.length) matches = pending.filter(event => normalized(event.city) === value || normalized(event.eventDate) === value);
-  if (!matches.length) {
-    const types = Object.entries(aliases).filter(([, pattern]) => pattern.test(text)).map(([type]) => type);
-    if (types.length) matches = candidates.filter(event => types.includes(event.eventType));
-  }
+  if (!matches.length && referencedType) matches = candidates.filter(event => event.eventType === type);
   if (matches.length > 1) {
     const byCity = matches.filter(event => event.city && value.includes(normalized(event.city)));
     if (byCity.length) matches = byCity;

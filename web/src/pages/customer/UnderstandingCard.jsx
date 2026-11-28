@@ -1,23 +1,10 @@
+import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../../../../shared/eventTypes.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import { customerApi, errorText } from './customerApi.js';
 import { formatDate, formatINR } from './format.js';
 import { LocationFields, inputCls, locationFromEvent, locationPayload } from './eventForms.jsx';
-
-const EVENT_TYPES = [
-  ['wedding', 'Wedding'],
-  ['birthday', 'Birthday'],
-  ['corporate', 'Corporate event'],
-  ['conference', 'Conference / MICE'],
-  ['club', 'Club / community event'],
-  ['cultural', 'Cultural event'],
-  ['institutional', 'Institutional event'],
-  ['puja', 'Puja / religious'],
-  ['anniversary', 'Anniversary'],
-  ['social', 'Social gathering'],
-  ['other', 'Something else'],
-];
 
 function FactTile({ icon, label, fact, display, className = '' }) {
   const missing = fact.state === 'MISSING';
@@ -90,13 +77,13 @@ export function EditForm({ event, onCancel, onSaved }) {
         <label className="col-span-2 sm:col-span-1">
           <span className="text-[10px] font-semibold text-muted">Event type</span>
           <select value={form.eventType} onChange={set('eventType')} className={inputCls} disabled={event.status !== 'draft'}>
-            {EVENT_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {EVENT_TYPES.map(type => <option key={type} value={type}>{type === 'other' ? 'Something else' : EVENT_TYPE_LABELS[type]}</option>)}
           </select>
         </label>
         {form.eventType === 'other' && (
           <label className="col-span-2 sm:col-span-1">
             <span className="text-[10px] font-semibold text-muted">What kind of event?</span>
-            <input value={form.customType} onChange={set('customType')} className={inputCls} placeholder="e.g. Housewarming" />
+            <input value={form.customType} onChange={set('customType')} className={inputCls} placeholder="e.g. Book club meetup" />
           </label>
         )}
         <label className="col-span-2 sm:col-span-1">

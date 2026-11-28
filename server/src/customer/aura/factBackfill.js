@@ -1,4 +1,5 @@
-import { categoriesMentioned, normalizeEventType } from '../services/planCatalog.js';
+import { findEventType } from '../../../../shared/eventTypes.js';
+import { categoriesMentioned } from '../services/planCatalog.js';
 import { isValidISODate, toISO, todayISO } from '../services/dates.js';
 
 /**
@@ -222,8 +223,10 @@ export function parseProvidedCategories(text) {
 
 /** A stated event type is enough to start a draft when the model cannot extract it. */
 export function parseStatedEventType(text, askedTopic) {
-  if (askedTopic !== 'event.type' && !/\b(?:mera|mere|meri|hamara|our|my|planning|plan kar|krwana|karwana)\b/i.test(text)) return null;
-  const type = normalizeEventType(text);
+  const exact = findEventType(text, { exact: true });
+  if (exact && exact !== 'other') return exact;
+  if (askedTopic !== 'event.type' && !/\b(?:mera|mere|meri|hamara|our|my|planning|plan (?:a|an|the|kar)|organis[ei]ng|organiz[ei]ng|arranging|krwana|karwana)\b/i.test(text)) return null;
+  const type = findEventType(text);
   return type && type !== 'other' ? type : null;
 }
 

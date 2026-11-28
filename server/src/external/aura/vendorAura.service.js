@@ -389,7 +389,7 @@ export async function chat({ vendor, user, sessionId, message, page, confirm, lo
   tracker.markGeminiStart();
   try {
     const res = await getLlmAdapter().chat({
-        systemPrompt: `${buildVendorSystemPrompt(context)}\n\n${auraLanguageInstruction(language)}`,
+      systemPrompt: `${buildVendorSystemPrompt(context, text)}\n\n${auraLanguageInstruction(language)}`,
       history,
       message: text,
       model: route.model,
