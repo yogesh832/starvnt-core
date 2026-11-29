@@ -557,8 +557,8 @@ export default function VendorPortal() {
               type="button"
               onClick={() => { navigate('/vendor/updates'); setProfileOpen(false); setAuraOpen(false); }}
               className="relative w-9 h-9 grid place-items-center rounded-xl hover:bg-lavender dark:hover:bg-white/10 text-ink/70 dark:text-slate-300 transition cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-primary"
-              title={`${badgeCounts.unreadNotificationsCount} unread notifications`}
-              aria-label={`Messages and updates, ${badgeCounts.unreadNotificationsCount} unread notifications`}
+              title={badgeCounts.unreadNotificationsCount > 0 ? `${badgeCounts.unreadNotificationsCount} unread notifications` : 'Notifications'}
+              aria-label={badgeCounts.unreadNotificationsCount > 0 ? `Messages and updates, ${badgeCounts.unreadNotificationsCount} unread notifications` : 'Notifications'}
             >
               <Icon name="bell" size={19} />
               {badgeCounts.unreadNotificationsCount > 0 && (
