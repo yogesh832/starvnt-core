@@ -112,10 +112,10 @@ export default function VendorPortal() {
   // Readiness stays visible first. Aura opens only when the vendor asks, rather
   // than covering the command center automatically on a new account.
   const [navOpen, setNavOpen] = useState(false);
-  const [compactNavigation, setCompactNavigation] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
+  const [compactNavigation, setCompactNavigation] = useState(() => window.matchMedia('(max-width: 767px)').matches);
   const navigationPanel = useRef(null), navigationToggle = useRef(null);
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 1023px)');
+    const media = window.matchMedia('(max-width: 767px)');
     const change = () => { setCompactNavigation(media.matches); if (!media.matches) setNavOpen(false); };
     media.addEventListener('change', change);
     return () => media.removeEventListener('change', change);
@@ -408,18 +408,18 @@ export default function VendorPortal() {
 
   return (
     <div className="vendor-shell fixed inset-0 h-dvh w-full min-h-0 flex overflow-hidden bg-lavender">
-      {navOpen && <div className="fixed inset-0 bg-navy/40 z-30 lg:hidden" onClick={() => { setNavOpen(false); navigationToggle.current?.focus(); }} />}
+      {navOpen && <div className="fixed inset-0 bg-navy/40 z-30 md:hidden" onClick={() => { setNavOpen(false); navigationToggle.current?.focus(); }} />}
 
       {/* Sidebar */}
-      <aside id="vendor-navigation" ref={navigationPanel} aria-label="Vendor navigation" role={navOpen && compactNavigation ? 'dialog' : undefined} aria-modal={navOpen && compactNavigation ? true : undefined} className={`fixed lg:static top-0 left-0 h-full min-h-0 z-40 bg-white flex flex-col shrink-0 border-r border-gray-100 transition-all duration-300 ease-in-out ${isSidebarMini ? 'lg:w-20 w-64' : 'w-64'} ${navOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible lg:visible -translate-x-full lg:translate-x-0'}`}>
-        <div className={`px-4 py-4 flex items-center ${isSidebarMini ? 'lg:justify-center' : 'justify-between'} border-b border-gray-100 lg:border-none relative h-[68px] shrink-0`}>
-          <div className={`${isSidebarMini ? 'lg:hidden' : 'block'}`}>
+      <aside id="vendor-navigation" ref={navigationPanel} aria-label="Vendor navigation" role={navOpen && compactNavigation ? 'dialog' : undefined} aria-modal={navOpen && compactNavigation ? true : undefined} data-collapsed={isSidebarMini} className={`vendor-sidebar fixed md:static top-0 left-0 h-full min-h-0 z-40 bg-white flex flex-col shrink-0 border-r border-gray-100 transition-all duration-300 ease-in-out ${isSidebarMini ? 'lg:w-20 w-64' : 'w-64'} ${navOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible md:visible -translate-x-full md:translate-x-0'}`}>
+        <div className={`vendor-sidebar-brand px-4 py-4 flex items-center ${isSidebarMini ? 'lg:justify-center' : 'justify-between'} border-b border-gray-100 lg:border-none relative h-[68px] shrink-0`}>
+          <div className={`vendor-sidebar-word ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
             <LogoWord sub="Vendor OS" />
           </div>
-          {isSidebarMini && <div className="hidden lg:grid place-items-center shrink-0"><LogoMark size={34} /></div>}
+          <div className={`vendor-sidebar-mark ${isSidebarMini ? 'hidden lg:grid' : 'hidden'} place-items-center shrink-0`}><LogoMark size={28} /></div>
           <button
             onClick={() => { setNavOpen(false); navigationToggle.current?.focus(); }}
-            className="lg:hidden w-8 h-8 rounded-xl text-muted hover:bg-lavender grid place-items-center transition"
+            className="md:hidden w-8 h-8 rounded-xl text-muted hover:bg-lavender grid place-items-center transition"
             aria-label="Close menu"
           >
             <Icon name="close" size={18} />
@@ -428,20 +428,23 @@ export default function VendorPortal() {
           <button 
             onClick={() => setIsSidebarMini(!isSidebarMini)}
             className={`hidden lg:grid w-6 h-6 rounded-full bg-white border border-gray-200 text-muted hover:text-navy hover:bg-gray-50 place-items-center transition absolute top-1/2 -translate-y-1/2 -right-3 z-50`}
-            title="Toggle Sidebar"
+            title={isSidebarMini ? 'Expand navigation' : 'Collapse navigation'}
+            aria-label={isSidebarMini ? 'Expand navigation' : 'Collapse navigation'}
+            aria-expanded={!isSidebarMini}
           >
             <Icon name={isSidebarMini ? 'chevronRight' : 'chevronLeft'} size={14} />
           </button>
         </div>
-        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-1">
+        <nav aria-label="Vendor sections" className="vendor-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-1">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               onClick={() => handleNavClick(item.to)}
-              title={isSidebarMini ? item.label : undefined}
+              title={item.label}
+              aria-label={item.badge ? `${item.label}, ${item.badge} unread` : item.label}
               className={({ isActive }) =>
-                `relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition ${
+                `vendor-sidebar-item relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition ${
                   isActive
                     ? 'bg-primary-soft text-primary font-bold shadow-xs'
                     : 'text-ink/70 font-medium hover:bg-lavender hover:text-navy'
@@ -449,10 +452,10 @@ export default function VendorPortal() {
               }
             >
               <Icon name={item.icon} size={17} className="shrink-0" />
-              <span className={`flex-1 text-left ${isSidebarMini ? 'lg:hidden' : 'block'}`}>{item.label}</span>
+              <span className={`vendor-sidebar-label flex-1 text-left ${isSidebarMini ? 'lg:hidden' : 'block'}`}>{item.label}</span>
               {item.badge && item.badge > 0 && (
-                <span className={`min-w-[20px] h-5 rounded-full bg-[#e62e2e] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ${isSidebarMini ? 'lg:absolute lg:top-1 lg:right-1 lg:w-4 lg:h-4 lg:min-w-0 lg:text-[9px]' : 'w-5'}`}>
-                  {isSidebarMini ? '' : item.badge}
+                <span className={`vendor-sidebar-badge min-w-[20px] h-5 rounded-full bg-[#e62e2e] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ${isSidebarMini ? 'lg:absolute lg:top-1 lg:right-1 lg:w-4 lg:h-4 lg:min-w-0 lg:text-[9px]' : 'w-5'}`}>
+                  {item.badge}
                 </span>
               )}
             </NavLink>
@@ -460,7 +463,7 @@ export default function VendorPortal() {
         </nav>
 
         {/* Account + logout */}
-        <div className={`p-4 border-t border-gray-100 flex items-center gap-2.5 shrink-0 ${isSidebarMini ? 'lg:flex-col lg:p-2' : ''}`}>
+        <div className={`vendor-sidebar-account p-4 border-t border-gray-100 flex items-center gap-2.5 shrink-0 ${isSidebarMini ? 'lg:flex-col lg:p-2' : ''}`}>
           {profilePicUrl || user?.avatarUrl ? (
             <img src={profilePicUrl || user?.avatarUrl} alt="Profile" className={`rounded-full object-cover shrink-0 border border-gray-200 ${isSidebarMini ? 'lg:w-10 lg:h-10 w-9 h-9' : 'w-9 h-9'}`} />
           ) : (
@@ -468,7 +471,7 @@ export default function VendorPortal() {
               {(businessName || user?.fullName || 'V')[0].toUpperCase()}
             </div>
           )}
-          <div className={`flex-1 min-w-0 ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
+          <div className={`vendor-sidebar-account-text flex-1 min-w-0 ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
             <div className="text-xs font-bold truncate text-navy">{businessName || user?.fullName}</div>
             <div className="text-[10px] text-muted truncate">{category ? `Vendor · ${category}` : user?.email}</div>
           </div>
@@ -491,7 +494,7 @@ export default function VendorPortal() {
         {/* Top bar with Dynamic Notification Bell & Mobile Search */}
         <header className="bg-white/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4 shadow-xs shrink-0 w-full">
           <button
-            className="lg:hidden w-9 h-9 grid place-items-center rounded-xl text-ink/70 hover:bg-lavender transition shrink-0"
+            className="md:hidden w-9 h-9 grid place-items-center rounded-xl text-ink/70 hover:bg-lavender transition shrink-0"
             onClick={() => setNavOpen(true)}
             aria-label="Open navigation menu"
             aria-controls="vendor-navigation"
@@ -681,7 +684,7 @@ export default function VendorPortal() {
         </header>
 
         {/* Workspace Routes */}
-        <main ref={workspaceRef} aria-label="Vendor workspace" className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain pb-28 lg:pb-0">
+        <main ref={workspaceRef} aria-label="Vendor workspace" className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain pb-28 md:pb-0">
           <Suspense fallback={<div role="status" className="p-6 text-sm text-muted">Loading section…</div>}>
           <Routes>
             <Route index element={<Navigate to="dashboard" replace />} />
@@ -734,7 +737,7 @@ export default function VendorPortal() {
         {/* Mobile Bottom Navigation Bar (Phone Screens) */}
         <div
           onClick={() => setAuraOpen(false)}
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 dark:bg-[#161926]/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gray-800 px-2 pt-1.5 flex items-center justify-around shadow-lg"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 dark:bg-[#161926]/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gray-800 px-2 pt-1.5 flex items-center justify-around shadow-lg"
           style={{ paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom))' }}
         >
           <NavLink

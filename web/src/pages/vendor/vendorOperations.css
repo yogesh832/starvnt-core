@@ -465,3 +465,31 @@ html.dark .vendor-shell .filter-pill-active {
   box-shadow: 0 3px 12px rgba(124, 58, 237, 0.35) !important;
   border: 1px solid rgba(196, 181, 253, 0.35) !important;
 }
+
+/* Vendor tablet and collapsed desktop icon rail. */
+.vendor-sidebar-scroll { scrollbar-width:none; overscroll-behavior:contain; }
+.vendor-sidebar-scroll::-webkit-scrollbar { display:none; width:0; height:0; }
+.vendor-sidebar-item { min-height:44px; }
+.vendor-sidebar-item:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+@media(min-width:768px) {
+  .vendor-sidebar[data-collapsed="true"] { width:80px; }
+  .vendor-sidebar[data-collapsed="true"] .vendor-sidebar-scroll { padding:14px 17px; }
+  .vendor-sidebar[data-collapsed="true"] .vendor-sidebar-item { width:44px; height:44px; padding:0; justify-content:center; border-radius:14px; margin:0 0 6px; }
+  .vendor-sidebar[data-collapsed="true"] .vendor-sidebar-item svg { width:20px; height:20px; }
+  .vendor-sidebar[data-collapsed="true"] .vendor-sidebar-badge { position:absolute; top:5px; right:5px; width:7px; height:7px; min-width:0; padding:0; font-size:0; }
+  .vendor-sidebar[data-collapsed="true"] .vendor-sidebar-account { padding:12px 8px; gap:8px; }
+}
+@media(min-width:768px) and (max-width:1023px) {
+  .vendor-sidebar { width:80px; }
+  .vendor-sidebar-brand { justify-content:center; padding:18px 0; height:80px; border:0; }
+  .vendor-sidebar-word, .vendor-sidebar-label, .vendor-sidebar-account-text { display:none; }
+  .vendor-sidebar-mark { display:grid; }
+  .vendor-sidebar-scroll { padding:14px 17px; }
+  .vendor-sidebar-item { width:44px; height:44px; padding:0; justify-content:center; border-radius:14px; margin:0 0 6px; }
+  .vendor-sidebar-item svg { width:20px; height:20px; }
+  .vendor-sidebar-badge { position:absolute; top:5px; right:5px; width:7px; height:7px; min-width:0; padding:0; font-size:0; }
+  .vendor-sidebar-account { flex-direction:column; padding:12px 8px; gap:8px; }
+  .vendor-sidebar-account button { width:44px; height:44px; padding:0; }
+  .vendor-sidebar-account button span { display:none; }
+}
+@media(prefers-reduced-motion:reduce) { .vendor-sidebar, .vendor-sidebar-item { transition:none; } }
