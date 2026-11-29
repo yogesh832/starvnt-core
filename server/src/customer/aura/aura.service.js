@@ -16,6 +16,7 @@ import { resolveEventSwitch, eventChoices, switchReply } from './eventSwitch.js'
 import { isVendorRequest, isCatalogLookupOnly, selectVendorRows, vendorTruthReply, scopeMatchesEvent } from './vendorTruth.js';
 import { rememberCatalog, catalogScopeFor } from './catalogMemory.js';
 import { activityAnswer } from '../../common/auraActivityAnswer.js';
+import { asksForEventCatalog, eventCatalogAnswer } from './eventCatalog.js';
 
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const SKIP_TOPIC_RE = /^(event|requirement|location)\.[a-z_]+$/;
@@ -76,6 +77,7 @@ export async function getSession(customer, sessionId, { eventId } = {}) {
   const language = conversationLanguage('', messages);
   const choices = session?.switchChoices?.length ? eventChoices((await core.listEvents(customer._id)).filter(event => session.switchChoices.map(String).includes(String(event._id)))) : [];
   const lastQuery = [...messages].reverse().find(message => message.role === 'user')?.content || '';
+  const eventCatalog = asksForEventCatalog(lastQuery);
   let memory = session?.catalogSearch || null;
   if (!choices.length && !memory && isVendorRequest(lastQuery)) {
     const city = await core.catalogLocationHint(lastQuery);
@@ -83,12 +85,14 @@ export async function getSession(customer, sessionId, { eventId } = {}) {
     memory = rememberCatalog(lastQuery, scope, state.activeEvent);
     if (session) await auraRepo.setCatalogSearch(sessionId, memory);
   }
-  const { vendorSuggestions, vendorSearch } = choices.length ? { vendorSuggestions: [], vendorSearch: null } : await refreshCatalog(memory, state.activeEvent);
+  const { vendorSuggestions, vendorSearch } = choices.length || eventCatalog ? { vendorSuggestions: [], vendorSearch: null } : await refreshCatalog(memory, state.activeEvent);
   return {
     sessionId,
     messages: messages.map((m) => ({ role: m.role, content: m.content, createdAt: m.createdAt })),
     ...state,
-    nextQuestion: choices.length || isCatalogLookupOnly(lastQuery) || activityAnswer(lastQuery, activity, language) ? null : localizeAuraQuestion(state.nextQuestion, language, state.activeEvent),
+    nextQuestion: eventCatalog ? eventCatalogAnswer(language).nextQuestion
+      : choices.length || isCatalogLookupOnly(lastQuery) || activityAnswer(lastQuery, activity, language) ? null
+      : localizeAuraQuestion(state.nextQuestion, language, state.activeEvent),
     eventChoices: choices,
     vendorSuggestions, vendorSearch, activity,
   };
@@ -182,6 +186,14 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
   }
 
   if (switchEventId !== undefined && (typeof switchEventId !== 'string' || !/^[a-f\d]{24}$/i.test(switchEventId))) throw badRequest('INVALID_EVENT', 'Invalid event');
+  if (!switchEventId && asksForEventCatalog(text)) {
+    const history = await auraRepo.recentMessages(sessionId, 12);
+    const answer = eventCatalogAnswer(conversationLanguage(text, history));
+    if (session.switchChoices?.length) await auraRepo.setSwitchChoices(sessionId, []);
+    const state = await stateFor(customerId, event?._id);
+    await auraRepo.addMessages(sessionId, [{ role: 'user', content: text }, { role: 'model', content: answer.reply }]);
+    return { ...state, ...answer, written: [], skipped: [], createdEventId: null };
+  }
   const navigation = resolveEventSwitch(text, await core.listEvents(customerId), { currentId: event?._id, previousId: session.previousEvent, pendingIds: session.switchChoices || [], explicitId: switchEventId });
   if (navigation) {
     if (navigation.kind === 'switch' && !navigation.event) throw notFound('Event not found');
@@ -209,8 +221,10 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
   if (session.switchChoices?.length) await auraRepo.setSwitchChoices(sessionId, []);
 
   // What Aura asked last turn (before this turn's writes) — used by the guards.
+  const history = await auraRepo.recentMessages(sessionId, 12);
+  const previousUserMessage = [...history].reverse().find(message => message.role === 'user')?.content || '';
   const before = event ? await stateFor(customerId, event._id) : await stateFor(customerId, null);
-  const askedTopic = before.nextQuestion?.topic || null;
+  const askedTopic = asksForEventCatalog(previousUserMessage) ? 'event.type' : before.nextQuestion?.topic || null;
 
   // 3. Chips first
   const chipWrites = [];
@@ -259,7 +273,6 @@ export async function chat(customer, { sessionId, message, eventId, switchEventI
     ...(vendorRequest && parseDate(text) ? { eventDate: parseDate(text).date } : {}),
   };
   const { prompt: context, catalogRows } = await buildContext({ customer, event, catalogScope: searchScope });
-  const history = await auraRepo.recentMessages(sessionId, 12);
   const language = conversationLanguage(text, history);
   tracker.markContextEnd();
 

@@ -8,6 +8,7 @@ import { useCurrentEvent } from './currentEvent.jsx';
 import { customerApi, errorText } from './customerApi.js';
 import UnderstandingCard from './UnderstandingCard.jsx';
 import AuraEventMenu from './AuraEventMenu.jsx';
+import EventTypePicker from './EventTypePicker.jsx';
 import './auraSidebar.css';
 import AuraVendorResults from './AuraVendorResults.jsx';
 import { createAuraLive, sameAuraValue } from '../../../../shared/auraLive.ts';
@@ -766,8 +767,11 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
     onEventChanged?.(detail);
   }
 
+  const showEventCatalog = nextQ?.topic === 'event.catalog';
+  const eventCatalogOptions = showEventCatalog ? nextQ.options : [];
   const chips = (() => {
     if (sending || loading) return [];
+    if (showEventCatalog) return [];
     if (nextQ?.options?.length) return nextQ.options;
     if (messages.length === 0 && !activeEvent && !nextQ?.topic) return agent.open ? [] : QUICK_PROMPTS.map((p) => ({ label: p, message: p }));
     if (activeEvent && activeEvent.status !== 'draft') return EVENT_PROMPTS.map((p) => ({ label: p, message: p }));
@@ -832,6 +836,21 @@ export default function AuraChat({ firstName, eventId: embeddedEventId = null, e
         })}
 
         {switchChoices.length > 0 && <div className="pl-10 space-y-2 aura-card-reveal"><div className="text-xs font-semibold text-navy dark:text-slate-100">Your events</div>{switchChoices.map(event => <button key={event.id} type="button" disabled={sending || loading} onClick={() => switchEvent(event)} className="block w-full max-w-xl text-left rounded-2xl border border-primary/25 p-3 text-primary dark:text-[#a5b4fc] hover:bg-primary/10 disabled:opacity-50"><span className="block text-xs font-semibold">{event.title}</span><span className="block text-[10px] mt-1">{[event.city, event.date || 'Date to be decided'].filter(Boolean).join(' · ')}</span></button>)}</div>}
+
+        {showEventCatalog && !sending && !loading && (
+          <div className="pl-10">
+            <div className="max-h-[45vh] overflow-y-auto rounded-2xl border border-primary/20 p-3">
+              <EventTypePicker
+                initiallyExpanded
+                otherLabel={eventCatalogOptions.find(option => option.id === 'other')?.label}
+                onChange={id => {
+                  const option = eventCatalogOptions.find(entry => entry.id === id);
+                  if (option) onChip(option);
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* AuraActivity removed – it is vendor-only and should not appear in the customer chat */}
         {!!vendorSuggestions.length && <div className="pl-10"><AuraVendorResults key={`${activeEvent?.id || 'new'}-${vendorSearch?.query || 'catalog'}`} rows={vendorSuggestions} search={vendorSearch} eventId={activeEvent?.id} onDismiss={() => { setVendorSuggestions([]); setVendorSearch(null); }} /></div>}

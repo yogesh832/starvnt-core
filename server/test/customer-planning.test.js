@@ -37,6 +37,30 @@ async function save(draft, facts = {}, services = []) {
   return (await request(app).put(endpoint(draft)).set(auth(owner)).send(payload(draft, facts, services)).expect(200)).body;
 }
 
+test('Aura lists every named occasion, resumes the picker and plans the selection', async () => {
+  const eventDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const { event } = await save(await create(), { eventDate });
+  const sessionId = key();
+  const chat = (message, extra = {}) => request(app).post('/api/aura/chat').set(auth(owner)).send({ sessionId, message, ...extra }).expect(200);
+  const initial = (await chat('What events do you plan?', { eventId: event.id })).body;
+  assert.match(initial.reply, /any kind of event/i);
+  assert.match(initial.reply, /which event would you like to plan\?/i);
+  assert.equal(initial.activeEvent.id, event.id);
+  assert.equal(initial.createdEventId, null);
+  assert.equal(initial.nextQuestion.topic, 'event.catalog');
+  assert.equal(initial.nextQuestion.options.length, 61);
+  const reopened = (await request(app).get(`/api/aura/sessions/${sessionId}`).set(auth(owner)).expect(200)).body;
+  assert.deepEqual(reopened.nextQuestion, initial.nextQuestion);
+
+  const option = initial.nextQuestion.options.find(choice => choice.id === 'product_launch');
+  const selected = (await chat(option.message)).body;
+  assert.equal(selected.activeEvent.eventType, 'product_launch');
+  assert.ok(selected.createdEventId);
+  assert.equal(selected.activeEvent.city, null);
+  assert.equal(selected.nextQuestion.topic, 'event.date');
+  assert.equal((await CustomerEvent.findById(event.id)).eventType, 'wedding');
+});
+
 test('type-only draft creation is owned, retry-safe and accepts no status/identity injection', async () => {
   const idempotencyKey = key(); const a = await create({ idempotencyKey }), b = await create({ idempotencyKey });
   assert.equal(a.event.id, b.event.id); assert.equal(a.event.status, 'draft'); assert.equal(a.event.eventDate, null);
