@@ -137,10 +137,10 @@ try {
   check('Sidebar menu scrolls independently', await page.locator('aside nav').evaluate(element => element.scrollTop > 0), true);
   check('Sidebar menu scroll preserves its brand header', await page.locator('aside > div').first().evaluate(element => element.getBoundingClientRect().top), 0);
   await page.locator('aside nav').evaluate(element => { element.scrollTop = 0; });
-  await page.getByTitle('Toggle Sidebar', { exact: true }).click();
+  await page.getByRole('button', { name: 'Collapse navigation', exact: true }).click();
   await page.waitForFunction(() => Math.abs(document.querySelector('aside').getBoundingClientRect().width - 80) < 1);
   check('Collapsed sidebar remains pinned while dashboard is scrolled', await page.locator('.vendor-shell > aside').evaluate(element => element.getBoundingClientRect().top), 0);
-  await page.getByTitle('Toggle Sidebar', { exact: true }).click();
+  await page.getByRole('button', { name: 'Expand navigation', exact: true }).click();
   await page.waitForFunction(() => Math.abs(document.querySelector('aside').getBoundingClientRect().width - 256) < 1);
   await page.locator('aside nav a[href="/vendor/quotes"]').click();
   await page.getByRole('heading', { name: 'Quotes & Proposals', exact: true }).waitFor();
