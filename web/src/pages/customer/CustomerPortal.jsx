@@ -279,17 +279,17 @@ function Shell() {
     <div className="customer-shell h-screen bg-lavender dark:bg-[#0b0d14] flex overflow-hidden">
       {menuOpen && <button type="button" tabIndex={-1} aria-label="Close customer navigation backdrop" onClick={() => setMenuOpen(false)} className="md:hidden fixed inset-0 z-40 bg-navy/50 backdrop-blur-sm" />}
       {/* The same navigation serves desktop and the mobile drawer. */}
-      <aside ref={drawerRef} id="customer-navigation" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined} aria-label="Customer navigation" className={`${menuOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100vw-3rem))] shadow-2xl' : 'hidden'} md:static md:flex md:w-16 lg:w-60 bg-white dark:bg-[#161926] border-r border-gray-100 dark:border-gray-800/80 flex-col py-4 px-3 md:px-2 lg:px-3 shrink-0 min-h-0`}>
-        <div className="flex items-center justify-between gap-2 mb-5">
+      <aside ref={drawerRef} id="customer-navigation" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined} aria-label="Customer navigation" className={`customer-sidebar ${menuOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100vw-3rem))] shadow-2xl' : 'hidden'} md:static md:flex md:w-16 lg:w-60 bg-white dark:bg-[#161926] border-r border-gray-100 dark:border-gray-800/80 flex-col py-4 px-3 md:px-2 lg:px-3 shrink-0 min-h-0`}>
+        <div className="customer-sidebar-brand flex items-center justify-between gap-2 mb-5">
           <button onClick={() => menuNavigate('/customer')} aria-label="Customer home" className="px-1 text-left">
             <div className="block md:hidden lg:block"><LogoWord size="text-base" /></div>
             <div className="hidden md:grid lg:hidden place-items-center text-primary"><LogoMark size={24} /></div>
           </button>
           <button type="button" data-close-menu onClick={() => setMenuOpen(false)} aria-label="Close customer navigation" className="md:hidden h-10 w-10 shrink-0 grid place-items-center rounded-xl text-muted dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/10"><Icon name="close" size={20} /></button>
         </div>
-        <nav aria-label="Customer sections" className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-4">
+        <nav aria-label="Customer sections" className="customer-sidebar-scroll flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-4">
           {SIDEBAR_GROUPS.filter(group => group.label !== 'Current Event' || current).map((group) => (
-            <div key={group.label} className="space-y-1">
+            <div key={group.label} className="customer-sidebar-group space-y-1">
               <div className="block md:hidden lg:block px-3 pb-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted dark:text-slate-500">
                 {group.label}
               </div>
@@ -303,8 +303,9 @@ function Shell() {
                     type="button"
                     onClick={() => menuNavigate(n.to)}
                     aria-current={active ? 'page' : undefined}
+                    aria-label={n.badge && unread ? `${n.label}, ${unread} unread` : n.label}
                     title={n.label}
-                    className={`w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13px] font-semibold transition ${
+                    className={`customer-sidebar-item w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13px] font-semibold transition ${
                       active
                         ? 'bg-primary text-white shadow-lg shadow-primary/20'
                         : 'text-ink/80 dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/5'
@@ -313,6 +314,7 @@ function Shell() {
                     <span className={`grid place-items-center shrink-0 ${active ? 'text-white' : 'text-muted dark:text-slate-400'}`}><Icon name={n.key === 'aura' ? 'aura' : n.icon} size={n.key === 'aura' ? 20 : 16} /></span>
                     <span className="inline md:hidden lg:inline truncate">{n.label}</span>
                     {n.badge && <span className="ml-auto inline md:hidden lg:inline"><Badge n={unread} /></span>}
+                    {n.badge && unread > 0 && <span aria-hidden="true" className="customer-sidebar-unread" />}
                   </button>
                 );
               })}
@@ -325,8 +327,8 @@ function Shell() {
         >
           <Icon name="aura" size={13} /> Plan with Aura+
         </button>
-        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2.5 px-1 lg:px-2">
-          <button type="button" onClick={() => menuNavigate('/customer/me')} className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-2xl hover:bg-lavender dark:hover:bg-white/5 p-1.5 transition">
+        <div className="customer-sidebar-account mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2.5 px-1 lg:px-2">
+          <button type="button" onClick={() => menuNavigate('/customer/me')} aria-label="My account" title="My account" className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-2xl hover:bg-lavender dark:hover:bg-white/5 p-1.5 transition">
             <Avatar user={user} firstName={firstName} />
             <div className="block md:hidden lg:block flex-1 min-w-0">
               <div className="text-xs font-bold text-navy dark:text-white truncate">{user?.fullName || firstName}</div>

@@ -215,3 +215,27 @@ html.dark .customer-shell .customer-mobile-context{background:#0a1c33;border-col
 html.dark .customer-shell .account-field{background:#0a1c33;border-color:#31567c;color:#f1f7ff}
 @media(max-width:640px){.customer-shell .customer-account :is(input:not([type=checkbox]),select){font-size:16px}}
 @media(max-width:640px){.customer-shell .customer-planner :is(input,select,textarea){font-size:16px}}
+
+/* Center the icon rail without a scrollbar consuming its button width. */
+.customer-sidebar-scroll { scrollbar-width:none; overscroll-behavior:contain; }
+.customer-sidebar-scroll::-webkit-scrollbar { display:none; width:0; height:0; }
+.customer-sidebar-item { position:relative; min-height:44px; cursor:pointer; }
+.customer-sidebar-item:focus-visible, .customer-sidebar-brand button:focus-visible, .customer-sidebar-account button:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
+.customer-sidebar-unread { display:none; }
+@media (min-width:768px) and (max-width:1023px) {
+  .customer-shell > .customer-sidebar { width:80px; padding:18px 10px 14px; }
+  .customer-sidebar-brand { justify-content:center; margin-bottom:20px; flex-shrink:0; }
+  .customer-sidebar-brand > button:first-child { display:grid; place-items:center; width:44px; height:44px; padding:0; }
+  .customer-sidebar-scroll { padding:0 7px; }
+  .customer-sidebar-scroll > .customer-sidebar-group + .customer-sidebar-group { margin-top:14px; padding-top:14px; border-top:1px solid var(--customer-border); }
+  .customer-sidebar-group { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .customer-sidebar-group > .customer-sidebar-item { margin:0; }
+  .customer-sidebar-item { width:44px; height:44px; padding:0; justify-content:center; border-radius:14px; }
+  .customer-sidebar-item svg { width:20px; height:20px; }
+  .customer-sidebar-item[aria-current="page"] { box-shadow:0 4px 12px #2563eb26!important; }
+  .customer-sidebar-item:not([aria-current="page"]):hover { background:var(--color-primary-soft); }
+  .customer-sidebar-unread { display:block; position:absolute; width:7px; height:7px; border-radius:50%; top:6px; right:6px; background:#ef4444; box-shadow:0 0 0 2px var(--customer-surface); }
+  .customer-sidebar-account { padding:12px 0 0; margin-top:12px; justify-content:center; flex-shrink:0; }
+  .customer-sidebar-account > button:first-child { flex:none; width:44px; height:44px; padding:6px; justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) { .customer-sidebar-item { transition:none; } }
