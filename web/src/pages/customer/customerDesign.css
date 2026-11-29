@@ -239,3 +239,5 @@ html.dark .customer-shell .account-field{background:#0a1c33;border-color:#31567c
   .customer-sidebar-account > button:first-child { flex:none; width:44px; height:44px; padding:6px; justify-content:center; }
 }
 @media (prefers-reduced-motion:reduce) { .customer-sidebar-item { transition:none; } }
+
+.customer-mobile-context:empty { display:none; }

@@ -7,7 +7,7 @@ export default function EventSwitcher() {
   const { pathname } = useLocation();
   if (loading) return <span className="customer-event-context" role="status">Loading events…</span>;
   if (error) return <span className="customer-event-context" role="status">Event list unavailable</span>;
-  if (!events.length) return <span className="customer-event-context">No event yet</span>;
+  if (!events.length) return null;
   return <label className="customer-event-context">
     <span>Selected event</span>
     <select aria-label="Selected event" value={current?.id || ''} onChange={event => {

@@ -177,7 +177,7 @@ function TopBar({ user, firstName, unread, logout }) {
       <ThemeToggleButton showLabel />
       <button onClick={() => navigate('/customer/updates')} className="relative w-9 h-9 grid place-items-center rounded-xl hover:bg-lavender dark:hover:bg-white/10 text-muted dark:text-slate-300 transition" aria-label="Updates">
         <Icon name="bell" size={18} />
-        <span className="absolute -top-0.5 -right-0.5"><Badge n={unread} /></span>
+        {unread > 0 && <span className="absolute -top-0.5 -right-0.5"><Badge n={unread} /></span>}
       </button>
       <div className="relative" ref={menuRef}>
         <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-xl px-2 py-1 hover:bg-lavender dark:hover:bg-white/10 transition">
@@ -353,7 +353,7 @@ function Shell() {
             <ThemeToggleButton />
             <button onClick={() => navigate('/customer/updates')} className="h-10 w-10 shrink-0 grid place-items-center text-muted dark:text-slate-300 relative" aria-label="Updates">
               <Icon name="bell" size={18} />
-              <span className="absolute -top-1.5 -right-2"><Badge n={unread} /></span>
+              {unread > 0 && <span className="absolute -top-1.5 -right-2"><Badge n={unread} /></span>}
             </button>
           </div>
           <button onClick={() => navigate('/customer/me')} className="h-10 w-10 shrink-0 grid place-items-center" aria-label="Profile"><Avatar user={user} firstName={firstName} /></button>
