@@ -110,7 +110,8 @@ export function createApp() {
   // ── EXTERNAL domain: single auth for Customers + Vendors ──────────────────
   app.use('/api/auth', externalAuthRoutes);
   app.use('/api/push', pushRoutes('external'));
-  app.use('/api/admin/push', pushRoutes('admin'));
+  // ADMIN DISABLED for launch 2026-12-01 — uncomment to restore: admin API mounts below are commented out.
+  // app.use('/api/admin/push', pushRoutes('admin'));
 
   // Product-surface probes — prove domain isolation + account-type gating.
   app.get('/api/customer/me', requireExternalAuth, requireAccountType('CUSTOMER'), (req, res) => {
@@ -133,11 +134,11 @@ export function createApp() {
   app.use('/api/aura', auraRouter);
   app.use('/api/internal', internalRouter);
 
-  app.use('/api/admin/crm', revenueCrmRoutes);
+  // app.use('/api/admin/crm', revenueCrmRoutes);
   app.use('/api/vendor/collaboration', vendorCollaborationRoutes);
-  app.use('/api/admin/collaboration', adminModerationRoutes);
+  // app.use('/api/admin/collaboration', adminModerationRoutes);
   app.use('/api/vendor/workflow', vendorWorkflowRoutes);
-  app.use('/api/admin/workflow', adminWorkflowRoutes);
+  // app.use('/api/admin/workflow', adminWorkflowRoutes);
   app.use('/api/vendor', vendorRoutes);
   app.use('/api/commercial', commercialRoutes);
   app.use('/api', transactionRoutes);
@@ -146,27 +147,27 @@ export function createApp() {
   app.use('/api/ai', aiRoutes);
 
   // ── INTERNAL ADMIN domain: separate auth + RBAC ───────────────────────────
-  app.use('/api/admin/auth', adminAuthRoutes);
-  app.use('/api/admin/foundation', foundationAdminRoutes);
-  app.use('/api/admin/vendor-compliance', adminAgreementRoutes);
-  app.use('/api/admin/experience', experienceAdminRoutes);
-  app.use('/api/admin/discovery-rewards', adminDiscoveryRewards);
-  app.use('/api/admin/academy', adminLearningRoutes);
-  app.use('/api/admin/growth-meetings', adminMeetingRoutes);
-  app.use('/api/admin/availability', adminAvailabilityRoutes);
-  app.use('/api/admin/users', adminUsersRoutes);
-  app.use('/api/admin/permissions', adminPermissionsRoutes);
-  app.use('/api/admin/audit', adminAuditRoutes);
-  app.use('/api/admin/automation', adminAutomationRoutes);
-  app.use('/api/admin/operations', adminOperationsRoutes);
-  app.use('/api/admin/events', adminEventsRoutes);
-  app.use('/api/admin/disputes', adminDisputesRoutes);
-  app.use('/api/admin/policy', adminPolicyRoutes);
-  app.use('/api/admin/proposal-studio', adminProposalStudioRoutes);
-  app.use('/api/admin/settings', adminSettingsRoutes);
-  app.use('/api/admin/reports', adminReportsRoutes);
-  app.use('/api/admin/external-users', adminExternalUsersRoutes);
-  app.use('/api/admin/coupons', requireAdminAuth, adminCouponsRoutes);
+  // app.use('/api/admin/auth', adminAuthRoutes);
+  // app.use('/api/admin/foundation', foundationAdminRoutes);
+  // app.use('/api/admin/vendor-compliance', adminAgreementRoutes);
+  // app.use('/api/admin/experience', experienceAdminRoutes);
+  // app.use('/api/admin/discovery-rewards', adminDiscoveryRewards);
+  // app.use('/api/admin/academy', adminLearningRoutes);
+  // app.use('/api/admin/growth-meetings', adminMeetingRoutes);
+  // app.use('/api/admin/availability', adminAvailabilityRoutes);
+  // app.use('/api/admin/users', adminUsersRoutes);
+  // app.use('/api/admin/permissions', adminPermissionsRoutes);
+  // app.use('/api/admin/audit', adminAuditRoutes);
+  // app.use('/api/admin/automation', adminAutomationRoutes);
+  // app.use('/api/admin/operations', adminOperationsRoutes);
+  // app.use('/api/admin/events', adminEventsRoutes);
+  // app.use('/api/admin/disputes', adminDisputesRoutes);
+  // app.use('/api/admin/policy', adminPolicyRoutes);
+  // app.use('/api/admin/proposal-studio', adminProposalStudioRoutes);
+  // app.use('/api/admin/settings', adminSettingsRoutes);
+  // app.use('/api/admin/reports', adminReportsRoutes);
+  // app.use('/api/admin/external-users', adminExternalUsersRoutes);
+  // app.use('/api/admin/coupons', requireAdminAuth, adminCouponsRoutes);
 
   // Admin probe — requires admin session AND analytics.read (SUPER_ADMIN bypass).
   app.get(

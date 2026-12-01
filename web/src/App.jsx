@@ -146,7 +146,8 @@ function ApplicationRoutes() {
       />
       <Route path="/vendor/*" element={PORTAL_SURFACE === 'VENDOR' || MULTI_SURFACE_TEST_PREVIEW ? <RequireExternal type="VENDOR"><VendorPortal /></RequireExternal> : <Navigate to="/customer" replace />} />
 
-      {/* Internal domain — fully separate admin experience */}
+      {/* ADMIN DISABLED for launch 2026-12-01 — uncomment to restore.
+      Internal domain — fully separate admin experience
       <Route
         path="/admin/login"
         element={
@@ -165,6 +166,7 @@ function ApplicationRoutes() {
           </AdminAuthProvider>
         }
       />
+      */}
 
       {/* Developer POV Test Authentication Routes (/auth-test) */}
       {DEV_TOOLS_ENABLED && <>
