@@ -160,7 +160,8 @@ function ApplicationRoutes() {
         }
       />
 
-      {/* Internal domain — fully separate admin experience */}
+      {/* ADMIN DISABLED for launch 2026-12-01 — uncomment to restore.
+      Internal domain — fully separate admin experience
       <Route
         path="/admin/login"
         element={
@@ -179,6 +180,7 @@ function ApplicationRoutes() {
           </AdminAuthProvider>
         }
       />
+      */}
 
       {/* Developer POV Test Authentication Routes (/auth-test) */}
       {DEV_TOOLS_ENABLED && <>
