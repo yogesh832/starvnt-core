@@ -50,7 +50,7 @@ async function vendorPrice(event, { status = 'SUBMITTED', total = 25000, expired
 test('an event with a vendor price gets a watermarked preliminary proposal; it is reused until the event changes', { timeout: 180000, skip: !HAS_BROWSER && 'needs a local Chrome/Edge' }, async () => {
   const { user, token } = await customer();
   const intruder = await customer();
-  const event = await CustomerEvent.create({ customer: user._id, eventType: 'social', title: 'My social gathering', eventDate: '2026-11-30', city: 'Gopeshwar', guestCount: 300, status: 'planning' });
+  const event = await CustomerEvent.create({ customer: user._id, eventType: 'social', title: 'My social gathering', eventDate: '2099-11-30', city: 'Gopeshwar', guestCount: 300, status: 'planning' });
   await EventRequirement.create([{ event: event._id, category: 'venue', status: 'confirmed' }, { event: event._id, category: 'catering', status: 'confirmed', preferences: { menuStyle: 'Buffet' } }]);
   await vendorPrice(event);
 
@@ -111,7 +111,7 @@ test('a final proposal is never replaced by a preview, whether sent or still in 
 
 test('events whose services are chosen but not yet confirmed still get a preview, listing them as pending', { timeout: 120000, skip: !HAS_BROWSER && 'needs a local Chrome/Edge' }, async () => {
   const { user, token } = await customer();
-  const event = await CustomerEvent.create({ customer: user._id, eventType: 'institutional', title: 'My institutional event', eventDate: '2026-12-29', city: 'Dehradun', guestCount: 300, status: 'planning' });
+  const event = await CustomerEvent.create({ customer: user._id, eventType: 'institutional', title: 'My institutional event', eventDate: '2099-12-29', city: 'Dehradun', guestCount: 300, status: 'planning' });
   await EventRequirement.create([
     { event: event._id, category: 'venue', status: 'pending' },
     { event: event._id, category: 'catering', status: 'pending' },

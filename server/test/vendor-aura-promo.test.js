@@ -10,7 +10,7 @@ import { ExternalSession } from '../src/external/models/ExternalSession.js';
 import { VendorOrganization } from '../src/external/models/VendorOrganization.js';
 import { VendorAuraPromotion } from '../src/external/models/VendorAuraPromotion.js';
 import { signExternalAccessToken } from '../src/external/utils/tokens.js';
-import { addCalendarMonths } from '../src/common/partnerProgram.js';
+import { partnerOfferExpiry } from '../src/common/partnerProgram.js';
 
 let app, mongo;
 before(async () => {
@@ -40,7 +40,8 @@ test('vendor can redeem once for six calendar months without payment or renewal'
   const activated = await request(app).post('/api/vendor/partner-program/redeem').set(first.header).send({ code: ' aura6months ', vendor: String(other.organization._id), durationMonths: 99 }).expect(201);
   assert.equal(activated.body.entitlement.status, 'ACTIVE');
   assert.equal(activated.body.entitlement.autoRenewsToPaid, false);
-  assert.equal(activated.body.entitlement.expiresAt, addCalendarMonths(activated.body.entitlement.startedAt, 6).toISOString());
+  // Six calendar months, capped at the offer end (31 May 2027) — the product rule in partnerOfferExpiry.
+  assert.equal(activated.body.entitlement.expiresAt, partnerOfferExpiry(activated.body.entitlement.startedAt).toISOString());
   const replay = await request(app).post('/api/vendor/partner-program/redeem').set(first.header).send({ code: 'AURA6MONTHS' }).expect(200);
   assert.equal(replay.body.entitlement.expiresAt, activated.body.entitlement.expiresAt);
   assert.equal(replay.body.replay, true);
