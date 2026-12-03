@@ -10,6 +10,7 @@ export default function AdminLogin() {
   const { dark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaToken, setMfaToken] = useState('');
   const mfaInput = useRef(null);
@@ -24,6 +25,7 @@ export default function AdminLogin() {
     e.preventDefault();
     if (busy) return;
     setError('');
+    setPasswordVisible(false);
     setBusy(true);
     try {
       await login(form.email.trim(), form.password, mfaRequired ? mfaToken : undefined);
@@ -143,22 +145,37 @@ export default function AdminLogin() {
                   <label htmlFor="admin-login-password" className="text-xs font-bold text-ink/80 dark:text-gray-200 block mb-1.5">
                     Password
                   </label>
-                  <input
-                    id="admin-login-password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    disabled={busy}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 py-2.5 text-sm text-navy dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
-                    value={form.password}
-                    onChange={(e) => {
-                      setForm({ ...form, password: e.target.value });
-                      setMfaRequired(false);
-                      setMfaToken('');
-                      setError('');
-                    }}
-                    required
-                  />
+                  <div className="relative">
+                    <input
+                      id="admin-login-password"
+                      name="password"
+                      type={passwordVisible ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      disabled={busy}
+                      className="w-full min-h-11 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 pr-20 text-sm text-navy dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                      value={form.password}
+                      onChange={(e) => {
+                        setForm({ ...form, password: e.target.value });
+                        setMfaRequired(false);
+                        setMfaToken('');
+                        setError('');
+                      }}
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-controls="admin-login-password"
+                      aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                      disabled={busy}
+                      onClick={() => setPasswordVisible(visible => !visible)}
+                      className="absolute inset-y-0 right-0 inline-flex min-w-16 items-center justify-center gap-1 rounded-r-xl px-2.5 text-xs font-semibold text-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-primary dark:hover:text-white disabled:opacity-50"
+                    >
+                      <Icon name={passwordVisible ? 'eyeOff' : 'eye'} size={15} />
+                      {passwordVisible ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
                 </div>
 
                 {mfaRequired && (
