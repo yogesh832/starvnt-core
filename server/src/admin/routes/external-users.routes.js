@@ -218,7 +218,7 @@ router.post('/customers/:id/restrict', requirePermission('customers.disable'), a
  */
 router.delete('/customers/:id', requirePermission('customers.delete'), async (req, res, next) => {
   try {
-    const customer = await ExternalUser.findById(req.params.id);
+    const customer = await ExternalUser.findOne({ _id: req.params.id, ...roleQuery('CUSTOMER') });
     if (!customer) {
       return res.status(404).json({ error: 'CUSTOMER_NOT_FOUND' });
     }

@@ -1,3 +1,4 @@
+import AdminDialog from './AdminDialog.jsx';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../lib/api.js';
@@ -144,7 +145,7 @@ function SettingEditModal({ setting, onClose, onSaved }) {
 
   if (!setting) return null;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-navy/40 px-4">
+    <AdminDialog label="Edit setting" size="md" onClose={onClose} busy={saving}>
       <form onSubmit={handleSubmit} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -183,7 +184,7 @@ function SettingEditModal({ setting, onClose, onSaved }) {
           </button>
         </div>
       </form>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -608,7 +609,7 @@ export default function ModuleTable({ kind, embedded = false }) {
       {/* Payments-style stat row */}
       {kind === 'payments' && paymentMeta.stats ? (
         <div className="space-y-3">
-          <div className="grid sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
+          <div className="admin-metric-grid gap-3.5">
             <AdminStatCard icon="payments" value={`₹${Number(paymentMeta.stats.totalCollected || 0).toLocaleString('en-IN')}`} label="Total Collected" foot={`${paymentMeta.stats.totalCollectedCount || 0} verified payments`} />
             <AdminStatCard icon="wallet" value={`₹${Number(paymentMeta.stats.heldBalance || 0).toLocaleString('en-IN')}`} label="Held Balance" foot={`${paymentMeta.stats.heldBookingCount || 0} confirmed bookings`} />
             <AdminStatCard icon="trend" value={`₹${Number(paymentMeta.stats.releasedToVendors || 0).toLocaleString('en-IN')}`} label="Released to Vendors" foot={`${paymentMeta.stats.releasedSettlementCount || 0} ledger releases`} />
@@ -622,7 +623,7 @@ export default function ModuleTable({ kind, embedded = false }) {
           )}
         </div>
       ) : m.stats && (
-        <div className="grid sm:grid-cols-3 gap-3.5">
+        <div className="admin-metric-grid gap-3.5">
           {m.stats.map((s) => (
             <AdminStatCard key={s.label} icon={s.icon} value={s.value} label={s.label} foot={s.foot} />
           ))}
@@ -647,12 +648,14 @@ export default function ModuleTable({ kind, embedded = false }) {
 
       {/* Tabs */}
       {(m.tabs.length > 0 || m.filters.length > 0) && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div role="group" aria-label={`${m.title} filters`} className="flex flex-wrap items-center gap-2 pb-1">
           {m.tabs.map((t) => (
             <button
               key={t}
+              type="button"
+              aria-pressed={tab === t}
               onClick={() => handleTabChange(t)}
-              className={`shrink-0 text-xs font-semibold rounded-full px-3.5 py-1.5 transition cursor-pointer ${
+              className={`min-h-10 text-xs font-semibold rounded-full px-3.5 py-1.5 transition cursor-pointer ${
                 tab === t ? 'bg-primary text-white' : 'bg-white text-ink/60 hover:bg-primary-soft hover:text-primary'
               }`}
             >
@@ -775,7 +778,7 @@ export default function ModuleTable({ kind, embedded = false }) {
           {loadingFresh ? (
             <AdminTableSkeleton columns={Math.min(m.columns.length + 1, 7)} rows={7} />
           ) : hasRows ? (
-            <div className="overflow-x-auto">
+            <div className="admin-table-scroll" tabIndex={0} role="region" aria-label={`${m.title} table`}>
               <table className={`w-full text-[13px] ${tableMinWidth}`}>
                 <thead>
                   <tr className="text-left text-[10px] uppercase tracking-wider text-muted border-b border-gray-100 bg-slate-50/80">
@@ -922,7 +925,7 @@ export default function ModuleTable({ kind, embedded = false }) {
                                 setDeleteModalTarget({ item: apiData.raw[i], type: 'vendor' });
                               }}
                               className="p-1.5 rounded-lg hover:bg-rose-50 text-muted hover:text-rose-600 transition cursor-pointer"
-                              title="Delete Vendor"
+                              title="Deactivate vendor" aria-label="Deactivate vendor"
                             >
                               <Icon name="trash" size={14} />
                             </button>
@@ -981,7 +984,7 @@ export default function ModuleTable({ kind, embedded = false }) {
                                 setDeleteModalTarget({ item: apiData.raw[i], type: 'customer' });
                               }}
                               className="p-1.5 rounded-lg hover:bg-rose-50 text-muted hover:text-rose-600 transition cursor-pointer"
-                              title="Delete Customer"
+                              title="Deactivate customer" aria-label="Deactivate customer"
                             >
                               <Icon name="trash" size={14} />
                             </button>

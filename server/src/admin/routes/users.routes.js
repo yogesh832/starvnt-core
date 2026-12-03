@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { AdminAuditLog } from '../models/AdminAuditLog.js';
 import { AdminUser } from '../models/AdminUser.js';
 import { AdminSession } from '../models/AdminSession.js';
 import { invalidPermissions, isValidRolePreset, rolePresetPermissions } from '../constants/permissions.js';
@@ -15,7 +16,7 @@ router.use(requireAdminAuth, requireRole('SUPER_ADMIN'));
 // ── List admins ──────────────────────────────────────────────────────────────
 router.get('/', async (req, res, next) => {
   try {
-    const admins = await AdminUser.find().sort({ createdAt: -1 });
+    const admins = await AdminUser.find({ removedAt: null }).sort({ createdAt: -1 });
     res.json({ admins: admins.map((a) => a.toSafeJSON()) });
   } catch (err) {
     next(err);
@@ -88,7 +89,7 @@ router.patch('/:id/permissions', async (req, res, next) => {
     const invalid = invalidPermissions(assignedPermissions);
     if (invalid.length) return res.status(400).json({ error: 'INVALID_PERMISSIONS', invalid });
 
-    const admin = await AdminUser.findById(req.params.id);
+    const admin = await AdminUser.findOne({ _id: req.params.id, removedAt: null });
     if (!admin) return res.status(404).json({ error: 'NOT_FOUND' });
     if (admin.role === 'SUPER_ADMIN') {
       return res.status(400).json({ error: 'CANNOT_EDIT_SUPER_ADMIN' });
@@ -119,7 +120,7 @@ router.patch('/:id/permissions', async (req, res, next) => {
 // ── Disable admin → invalidate ALL active sessions server-side ───────────────
 router.post('/:id/disable', async (req, res, next) => {
   try {
-    const admin = await AdminUser.findById(req.params.id);
+    const admin = await AdminUser.findOne({ _id: req.params.id, removedAt: null });
     if (!admin) return res.status(404).json({ error: 'NOT_FOUND' });
     if (admin.role === 'SUPER_ADMIN') {
       return res.status(400).json({ error: 'CANNOT_DISABLE_SUPER_ADMIN' });
@@ -159,7 +160,7 @@ router.post('/:id/disable', async (req, res, next) => {
 // ── Re-enable admin ──────────────────────────────────────────────────────────
 router.post('/:id/enable', async (req, res, next) => {
   try {
-    const admin = await AdminUser.findById(req.params.id);
+    const admin = await AdminUser.findOne({ _id: req.params.id, removedAt: null });
     if (!admin) return res.status(404).json({ error: 'NOT_FOUND' });
     if (String(admin._id) === String(req.admin._id)) {
       return res.status(400).json({ error: 'CANNOT_MODIFY_SELF' });
@@ -182,6 +183,43 @@ router.post('/:id/enable', async (req, res, next) => {
     });
 
     res.json({ admin: admin.toSafeJSON() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Removal retires the login and keeps the identity referenced by audit history.
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (id === String(req.admin._id)) return res.status(400).json({ error: 'CANNOT_REMOVE_SELF' });
+
+    const outcome = await AdminUser.db.transaction(async session => {
+      const admin = await AdminUser.findById(id).session(session);
+      if (!admin) return 'NOT_FOUND';
+      if (admin.role === 'SUPER_ADMIN') return 'CANNOT_REMOVE_SUPER_ADMIN';
+      if (admin.removedAt) return 'REMOVED';
+
+      const removedAt = new Date();
+      const fromState = { email: admin.email, role: admin.role, roleKey: admin.roleKey, status: admin.status };
+      admin.removedAt = removedAt;
+      admin.status = 'DISABLED';
+      await admin.save({ session });
+      await AdminSession.updateMany({ admin: admin._id, revokedAt: null }, { $set: { revokedAt: removedAt } }, { session });
+      await AdminAuditLog.create([{
+        ...auditContext(req),
+        action: 'ADMIN_REMOVE',
+        targetType: 'AdminUser',
+        targetId: String(admin._id),
+        fromState,
+        toState: { status: admin.status, removedAt },
+        reason: String(req.body?.reason || '').trim().slice(0, 1000),
+      }], { session });
+      return 'REMOVED';
+    });
+    if (outcome === 'NOT_FOUND') return res.status(404).json({ error: outcome });
+    if (outcome !== 'REMOVED') return res.status(400).json({ error: outcome });
+    return res.json({ ok: true });
   } catch (err) {
     next(err);
   }

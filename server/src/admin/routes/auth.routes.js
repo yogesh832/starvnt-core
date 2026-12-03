@@ -89,6 +89,7 @@ router.post('/dev-auth', async (req, res, next) => {
     };
 
     let admin = await AdminUser.findOne({ email });
+    if (admin?.removedAt) return res.status(404).json({ error: 'NOT_FOUND' });
     if (!admin) {
       admin = await AdminUser.create({
         email,
@@ -151,7 +152,7 @@ router.post('/login', adminAuthLimiter, async (req, res, next) => {
       return res.status(401).json({ error: 'INVALID_CREDENTIALS' });
     }
 
-    if (admin.status !== 'ACTIVE') {
+    if (admin.removedAt || admin.status !== 'ACTIVE') {
       await recordAudit({
         actor: admin._id,
         actorEmail: admin.email,
@@ -236,7 +237,7 @@ router.post('/refresh', async (req, res, next) => {
     }
 
     const admin = await AdminUser.findById(session.admin);
-    if (!admin || admin.status !== 'ACTIVE') {
+    if (!admin || admin.removedAt || admin.status !== 'ACTIVE') {
       res.clearCookie(config.adminRefreshCookieName, { path: '/api/admin/auth' });
       return res.status(200).json({ ok: false, error: 'ACCOUNT_DISABLED_OR_MISSING' });
     }

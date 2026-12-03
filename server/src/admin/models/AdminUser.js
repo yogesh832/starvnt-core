@@ -38,6 +38,7 @@ const adminUserSchema = new Schema(
       },
     },
     status: { type: String, enum: ['ACTIVE', 'DISABLED'], default: 'ACTIVE', index: true },
+    removedAt: { type: Date, default: null },
     // MFA scaffolding — enforcement layers on top of these flags later.
     mfaEnabled: { type: Boolean, default: false },
     mfaRequired: { type: Boolean, default: false },

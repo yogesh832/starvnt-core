@@ -34,7 +34,7 @@ export default function AuditLogs() {
           {loading ? (
             <AdminTableSkeleton columns={6} rows={7} />
           ) : logs.length ? (
-            <div className="overflow-x-auto">
+            <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Audit log table">
               <table className="w-full text-sm min-w-[820px]">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wider text-muted border-b border-gray-100 bg-slate-50/80">

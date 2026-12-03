@@ -1,3 +1,4 @@
+import AdminDialog from './AdminDialog.jsx';
 import { useAdminAuth } from '../../auth/AdminAuthContext.jsx';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../lib/api.js';
@@ -129,12 +130,9 @@ export default function VendorKycModal({ vendor, onClose, onRefresh }) {
   const owner = organization?.owner || {};
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-xs overflow-y-auto"
-      onClick={onClose}
-    >
+    <AdminDialog label="Vendor verification" size="wide" onClose={onClose} dismissOnBackdrop>
       <div
-        className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-[pop_.18s_ease-out] border border-gray-100"
+        className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full animate-[pop_.18s_ease-out] border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -181,7 +179,7 @@ export default function VendorKycModal({ vendor, onClose, onRefresh }) {
         )}
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-5 text-xs">
+        <div className="p-4 sm:p-6 space-y-5 text-xs">
           {/* Status Summary Banner */}
           <div
             className={`p-4 rounded-2xl border ${
@@ -471,6 +469,6 @@ export default function VendorKycModal({ vendor, onClose, onRefresh }) {
           </div>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
