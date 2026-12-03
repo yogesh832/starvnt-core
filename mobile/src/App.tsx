@@ -59,6 +59,7 @@ import { AdminEntity } from "./screens/AdminEntity";
 import { AdminAccess, AdminFinance } from "./screens/AdminActions";
 import { AdminAcademy, AdminLesson, AdminMeeting, AdminMeetings } from './screens/AdminGrowth';
 import { AccountScreen, ProfileScreen, LibraryScreen } from "./screens/Account";
+import { CustomerReferral, CustomerReferralHeader } from './screens/CustomerReferral';
 import { LegalNoticeScreen } from "./screens/LegalNotice";
 import { ExperienceScreen } from "./screens/ExperiencePage";
 import { TestAuthScreen } from "./screens/TestAuth";
@@ -75,6 +76,7 @@ const mobileLinking = {
       CustomerInvitations: 'customer/invitations',
       CustomerEventMedia: 'customer/events/:eventId/media',
       CustomerMemory: 'customer/events/:eventId/memory',
+      CustomerReferral: 'customer/referrals',
     },
   },
 };
@@ -166,6 +168,7 @@ function Navigation() {
   const push = usePush();
   const [navigationReady, setNavigationReady] = useState(false);
   const [navigationState, setNavigationState] = useState<NavState>();
+  const [pendingReferral, setPendingReferral] = useState('');
   useEffect(() => {
     const data = push.pending;
     if (!data || !s.ready || s.error || !navigationReady) return;
@@ -254,7 +257,14 @@ function Navigation() {
       key={identity ? `${s.activeDomain}-${identity.id || identity._id}-${s.user?.accountType || ""}` : "guest"}
       ref={pushNavigation}
       linking={mobileLinking}
-      onReady={() => { setNavigationReady(true); setNavigationState(pushNavigation.getRootState()); }}
+      onReady={() => {
+        setNavigationReady(true);
+        setNavigationState(pushNavigation.getRootState());
+        if (pendingReferral && s.activeDomain === 'external' && s.user?.accountType === 'CUSTOMER') {
+          pushNavigation.navigate('CustomerReferral', { code: pendingReferral });
+          setPendingReferral('');
+        }
+      }}
       onStateChange={state => setNavigationState(state)}
       theme={theme}
       documentTitle={{ formatter: () => brand.title }}
@@ -443,6 +453,12 @@ function Navigation() {
             )}
           </>
         )}
+        {(!identity || (s.activeDomain === 'external' && s.user?.accountType === 'CUSTOMER')) &&
+          <Stack.Screen name="CustomerReferral" options={{ title: 'Referrals', statusBarStyle: 'light',
+            header: ({ navigation }) => <CustomerReferralHeader navigation={navigation} />,
+          }}>
+            {props => <CustomerReferral {...props} remember={setPendingReferral} />}
+          </Stack.Screen>}
       </Stack.Navigator>
       </View>
       {!!identity && <DashboardBottomBar workspace={s.activeDomain === 'admin' ? 'admin' : 'customer'} state={navigationState} navigation={pushNavigation} />}
