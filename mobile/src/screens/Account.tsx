@@ -56,6 +56,7 @@ export function AccountScreen({ navigation }: any) {
           />
           {!vendor && (
             <>
+              <MenuRow title="Referrals" icon="gift-outline" onPress={() => navigation.navigate('CustomerReferral')} />
               <MenuRow
                 title="Documents"
                 icon="folder-outline"
