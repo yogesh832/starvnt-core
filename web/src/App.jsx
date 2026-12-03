@@ -1,4 +1,4 @@
-import { isAdminPortalHost, VENDOR_ADMIN_LOGIN } from './lib/adminPortal.js';
+import { isAdminPortalHost } from './lib/adminPortal.js';
 import PageMetadata from './components/PageMetadata.jsx';
 import './components/auraMark.css';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
@@ -117,11 +117,6 @@ export default function App() {
   return <ErrorBoundary><PageMetadata /><Suspense fallback={<FullScreenLoader />}><ApplicationRoutes /></Suspense></ErrorBoundary>;
 }
 
-function VendorAdminRedirect() {
-  useEffect(() => { window.location.replace(VENDOR_ADMIN_LOGIN); }, []);
-  return <FullScreenLoader />;
-}
-
 function ApplicationRoutes() {
   const { search } = useLocation();
   const policyAudience = new URLSearchParams(search).get('for');
@@ -167,7 +162,7 @@ function ApplicationRoutes() {
         <Route path="/admin/login" element={<AdminAuthProvider><AdminLogin /></AdminAuthProvider>} />
         <Route path="/admin/*" element={<AdminAuthProvider><RequireAdmin><AdminShell /></RequireAdmin></AdminAuthProvider>} />
       </> : (
-        <Route path="/admin/*" element={host === 'partner.starvnt.com' ? <VendorAdminRedirect /> : <Navigate to="/" replace />} />
+        <Route path="/admin/*" element={<Navigate to="/" replace />} />
       )}
 
       {/* Developer POV Test Authentication Routes (/auth-test) */}
