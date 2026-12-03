@@ -493,3 +493,24 @@ html.dark .vendor-shell .filter-pill-active {
   .vendor-sidebar-account button span { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { .vendor-sidebar, .vendor-sidebar-item { transition:none; } }
+
+/* A quiet, theme-aware halo gives Aura a home without a heavy black disk. */
+.vendor-shell .vendor-aura-launcher, .vendor-shell .vendor-aura-dock {
+  background:radial-gradient(circle at 30% 20%,#fff 0%,#f0eaff 52%,#e7eaff 100%);
+  border:1px solid #d6c9fa; box-shadow:0 6px 22px #6141b820,inset 0 1px 0 #fff;
+}
+html.dark .vendor-shell .vendor-aura-launcher, html.dark .vendor-shell .vendor-aura-dock {
+  background:radial-gradient(circle at 30% 20%,#3b3159 0%,#24263f 58%,#181d31 100%);
+  border-color:#9a83d14d; box-shadow:0 6px 24px #070b2480,inset 0 1px 0 #e4d6ff14;
+}
+.vendor-aura-dock { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; flex-shrink:0; }
+@media(max-width:767px) {
+  .vendor-shell .vendor-mobile-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -4px 20px #27375b0a; }
+  .vendor-mobile-nav > :is(a,button) { min-width:0; min-height:52px; justify-content:center; gap:5px; border-radius:14px; }
+  .vendor-mobile-nav > a[aria-current="page"] { background:#ede9fa; color:#6243b5; }
+  html.dark .vendor-mobile-nav > a[aria-current="page"] { background:#a78bfa1a; color:#d4c6ff; }
+  .vendor-mobile-nav > .aura-nav-button { margin-top:-22px; align-self:end; min-height:80px; gap:2px; }
+  .vendor-mobile-nav > .aura-nav-button::after { display:none; }
+  .vendor-mobile-nav .aura-nav-button[aria-pressed="true"] .vendor-aura-dock { border-color:#8b5cf6; box-shadow:0 0 0 3px #8b5cf624; }
+  .vendor-mobile-profile img { border:1px solid #a78bfa66; }
+}

@@ -164,10 +164,11 @@ try {
   check('Floating Aura button is larger and centers the orb', [launcher.width, launcher.height, launcher.centered, launcher.onscreen], [72, 72, true, true]);
   await page.screenshot({ path: resolve(output, 'aura-launcher-desktop.png') }); report.screenshots.push('aura-launcher-desktop.png');
   await page.setViewportSize({ width: 390, height: 844 });
-  launcher = await launcherGeometry();
-  check('Floating Aura remains centered and visible on phones', [launcher.centered, launcher.onscreen], [true, true]);
+  check('Phone uses the centered Aura control instead of a duplicate floating launcher', await auraLauncher.isVisible(), false);
+  const mobileNavigation = page.getByRole('navigation', { name: 'Vendor mobile navigation', exact: true });
+  check('Mobile navigation keeps Aura in the middle with Profile available', await mobileNavigation.locator(':scope > a, :scope > button').allTextContents().then(items => items.map(text => text.replace(/\d+/g, '').replace(/\s+/g, ' ').trim())), ['Home', 'Quotes', 'Aura+', 'More', 'Profile']);
   await page.screenshot({ path: resolve(output, 'aura-launcher-mobile.png') }); report.screenshots.push('aura-launcher-mobile.png');
-  await auraLauncher.click();
+  await mobileNavigation.getByRole('button', { name: 'Aura+', exact: true }).click();
   await page.getByRole('button', { name: 'Close Aura+', exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 1000 });
   const financeSection = page.getByRole('heading', { name: 'Financial Clarity', exact: true }).locator('..');

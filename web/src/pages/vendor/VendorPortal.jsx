@@ -735,10 +735,9 @@ export default function VendorPortal() {
 
 
         {/* Mobile Bottom Navigation Bar (Phone Screens) */}
-        <div
+        <nav aria-label="Vendor mobile navigation"
           onClick={() => setAuraOpen(false)}
-          className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 dark:bg-[#161926]/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gray-800 px-2 pt-1.5 flex items-center justify-around shadow-lg"
-          style={{ paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom))' }}
+          className={`vendor-mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 dark:bg-[#161926]/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gray-800 px-2 pt-1.5 flex items-center justify-around shadow-lg ${navOpen ? 'invisible pointer-events-none' : ''}`}
         >
           <NavLink
             to="dashboard"
@@ -752,24 +751,7 @@ export default function VendorPortal() {
             <span>Home</span>
           </NavLink>
 
-          {/* <NavLink
-            to="enquiries"
-            className={({ isActive }) =>
-              `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-bold transition ${
-                isActive ? 'text-primary dark:text-[#a5b4fc]' : 'text-muted dark:text-slate-400 hover:text-navy dark:hover:text-white'
-              }`
-            }
-          >
-            <div className="relative inline-flex items-center justify-center">
-              <Icon name="message" size={19} />
-              {navBadge('enquiries', badgeCounts.enquiriesCount) > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] font-extrabold flex items-center justify-center border-2 border-white dark:border-[#161926] shadow-xs">
-                  {navBadge('enquiries', badgeCounts.enquiriesCount)}
-                </span>
-              )}
-            </div>
-            <span>Leads</span>
-          </NavLink> */}
+
 
           <NavLink
             to="quotes"
@@ -791,18 +773,25 @@ export default function VendorPortal() {
           </NavLink>
 
           <button type="button" aria-label="Aura+" aria-pressed={auraOpen} onClick={(event) => { event.stopPropagation(); setAuraOpen((open) => !open); }} className="aura-nav-button relative flex min-w-0 flex-1 flex-col items-center -mt-5 text-[10px] font-bold text-primary dark:text-[#c4b5fd]">
-            <AuraMark variant="orb" motion size={60} state={auraOpen ? 'active' : 'idle'} />
+            <span className="vendor-aura-dock"><AuraMark variant="orb" motion size={60} state={auraOpen ? 'active' : 'idle'} /></span>
             <span>Aura+</span>
           </button>
 
           <button
+            type="button"
+            aria-controls="vendor-navigation"
+            aria-expanded={navOpen}
             onClick={() => setNavOpen(true)}
             className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-bold text-muted dark:text-slate-400 hover:text-navy dark:hover:text-white transition cursor-pointer"
           >
             <Icon name="menu" size={19} />
             <span>More</span>
           </button>
-        </div>
+          <NavLink to="profile" className={({ isActive }) => `vendor-mobile-profile flex min-w-0 flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-bold transition ${isActive ? 'text-primary dark:text-[#a5b4fc]' : 'text-muted dark:text-slate-400 hover:text-navy dark:hover:text-white'}`}>
+            {profilePicUrl || user?.avatarUrl ? <img src={profilePicUrl || user.avatarUrl} alt="" className="h-[22px] w-[22px] rounded-full object-cover" /> : <Icon name="profile" size={20} />}
+            <span>Profile</span>
+          </NavLink>
+        </nav>
 
       </div>
 
