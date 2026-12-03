@@ -31,11 +31,12 @@ export function AdminAuthProvider({ children }) {
     init();
   }, []);
 
-  async function login(email, password) {
-    const data = await adminApi.call('/auth/login', {
+  async function login(email, password, mfaToken) {
+    const response = await adminApi.raw('/auth/login', {
       method: 'POST',
-      body: { email, password },
-    });
+      body: { email, password, ...(mfaToken ? { mfaToken } : {}) },
+    }, false);
+    const data = await response.json();
     adminApi.setToken(data.accessToken);
     setAdmin(data.admin);
     return data.admin;

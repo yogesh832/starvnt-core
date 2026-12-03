@@ -1,3 +1,4 @@
+import AdminDialog from './AdminDialog.jsx';
 import { useState } from 'react';
 import { adminApi } from '../../lib/api.js';
 import Icon from '../../components/Icon.jsx';
@@ -51,8 +52,8 @@ export default function CouponModal({ onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/75 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 my-auto">
+    <AdminDialog label="Create Coupon" size="md" onClose={onClose} busy={loading}>
+      <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-4 sm:p-6">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-extrabold text-navy">Create Coupon</h2>
           <button onClick={onClose} className="w-8 h-8 rounded-full bg-lavender text-muted hover:text-navy grid place-items-center">
@@ -119,6 +120,6 @@ export default function CouponModal({ onClose, onSaved }) {
           </div>
         </form>
       </div>
-    </div>
+    </AdminDialog>
   );
 }

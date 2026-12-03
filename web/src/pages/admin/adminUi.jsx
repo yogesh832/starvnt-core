@@ -38,7 +38,7 @@ export function AdminPageHeader({
           </div>
           {description ? <p className="mt-1 text-sm leading-6 text-muted">{description}</p> : null}
         </div>
-        <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:justify-end">
+        <div className="flex min-w-0 w-full flex-col gap-2 sm:flex-row lg:w-auto lg:justify-end">
           {onSearchChange ? (
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-gray-200 bg-slate-50 px-3.5 py-2 text-sm text-muted sm:w-80">
               <Icon name="search" size={15} />
@@ -75,8 +75,8 @@ export function AdminStatCard({ icon = 'reports', label, value, foot, tone = 'pr
           <Icon name={icon} size={18} />
         </div>
         <div className="min-w-0">
-          <div className="truncate text-lg font-extrabold text-navy">{value}</div>
-          <div className="truncate text-[11px] font-medium text-muted">{label}</div>
+          <div className="wrap-anywhere text-lg font-extrabold text-navy">{value}</div>
+          <div className="wrap-anywhere text-[11px] font-medium text-muted">{label}</div>
         </div>
       </div>
       {foot ? <div className="mt-3 text-[11px] font-semibold text-emerald-600">{foot}</div> : null}
@@ -89,7 +89,7 @@ export function AdminTableSkeleton({ columns = 6, rows = 6 }) {
     <div className="p-4">
       <div className="space-y-3">
         {Array.from({ length: rows }).map((_, rowIndex) => (
-          <div key={rowIndex} className="grid animate-pulse gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(100px, 1fr))` }}>
+          <div key={rowIndex} className="grid animate-pulse gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {Array.from({ length: columns }).map((__, colIndex) => (
               <div
                 key={colIndex}

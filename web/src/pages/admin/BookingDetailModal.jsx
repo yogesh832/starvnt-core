@@ -1,3 +1,4 @@
+import AdminDialog from './AdminDialog.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { adminApi } from '../../lib/api.js';
@@ -72,8 +73,8 @@ export default function BookingDetailModal({ booking, onClose, onRefresh }) {
 
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-navy/80 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full my-auto flex flex-col overflow-hidden border border-gray-100 max-h-[90vh]">
+    <AdminDialog label="Booking details" size="wide" onClose={onClose}>
+      <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full border border-gray-100">
         {/* Header */}
         <div className="p-6 bg-slate-50/80 border-b border-gray-100 flex items-start justify-between gap-4">
           <div>
@@ -166,7 +167,7 @@ export default function BookingDetailModal({ booking, onClose, onRefresh }) {
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -418,6 +419,6 @@ export default function BookingDetailModal({ booking, onClose, onRefresh }) {
           </button>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   );
 }

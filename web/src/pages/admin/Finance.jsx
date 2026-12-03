@@ -13,7 +13,7 @@ const views = [
   ['transactions', 'Payments & settlements', 'payments'], ['revenue', 'Revenue', 'trend'], ['policy', 'Payment policy', 'settings'],
   ['ledger', 'Finance ledger', 'bookings'], ['coupons', 'Coupons', 'payments'],
 ];
-const card = 'rounded-2xl border border-gray-100 bg-white shadow-sm';
+const card = 'min-w-0 rounded-2xl border border-gray-100 bg-white shadow-sm';
 
 function PolicyManager() {
   const { can } = useAdminAuth();
@@ -121,7 +121,7 @@ function PolicyManager() {
 function Ledger() {
   const [type, setType] = useState('All'); const [entries, setEntries] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => { let active = true; setLoading(true); adminApi.call(`/operations/finance-ledger?limit=100&type=${encodeURIComponent(type)}`).then((r) => { if (active) setEntries(r.entries || []); }).catch((e) => { if (active) setError(e.data?.error || e.message || 'Could not load ledger.'); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [type]);
-  return <section className={`${card} overflow-hidden`}><div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5"><div><h2 className="text-xl font-extrabold text-navy">Finance ledger</h2><p className="mt-1 text-sm text-muted">Posted accruals, releases, refunds, adjustments, and dispute movements.</p></div><select value={type} onChange={(e) => setType(e.target.value)} className="rounded-xl border border-gray-200 px-3 py-2 text-sm"><option>All</option>{['INVOICE_ACCRUAL','SETTLEMENT_RELEASE','REFUND','ADJUSTMENT','DISPUTE_HOLD','DISPUTE_RELEASE'].map((value) => <option key={value}>{value}</option>)}</select></div>{error && <p role="alert" className="p-5 text-sm text-rose-600">{error}</p>}{loading ? <p className="p-8 text-sm text-muted">Loading ledger…</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase text-muted"><tr>{['Date','Type','Reference','Booking','Amount','Description'].map((x) => <th key={x} className="px-4 py-3 font-bold">{x}</th>)}</tr></thead><tbody>{entries.map((row) => <tr key={row._id} className="border-t border-gray-100"><td className="whitespace-nowrap px-4 py-3 text-muted">{new Date(row.postedAt || row.createdAt).toLocaleString()}</td><td className="px-4 py-3 font-bold text-navy">{row.type}</td><td className="px-4 py-3 font-mono text-xs">{row.reference || row.idempotencyKey}</td><td className="px-4 py-3 font-mono text-xs">{row.booking}</td><td className="whitespace-nowrap px-4 py-3 font-bold">{row.currency || 'INR'} {Number(row.amount || 0).toLocaleString('en-IN')}</td><td className="px-4 py-3 text-muted">{row.description}</td></tr>)}</tbody></table>{!entries.length && <p className="p-8 text-center text-sm text-muted">No ledger entries for this filter.</p>}</div>}</section>;
+  return <section className={`${card} overflow-hidden`}><div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5"><div><h2 className="text-xl font-extrabold text-navy">Finance ledger</h2><p className="mt-1 text-sm text-muted">Posted accruals, releases, refunds, adjustments, and dispute movements.</p></div><select value={type} onChange={(e) => setType(e.target.value)} className="rounded-xl border border-gray-200 px-3 py-2 text-sm"><option>All</option>{['INVOICE_ACCRUAL','SETTLEMENT_RELEASE','REFUND','ADJUSTMENT','DISPUTE_HOLD','DISPUTE_RELEASE'].map((value) => <option key={value}>{value}</option>)}</select></div>{error && <p role="alert" className="p-5 text-sm text-rose-600">{error}</p>}{loading ? <p className="p-8 text-sm text-muted">Loading ledger…</p> : <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Finance ledger table"><table className="min-w-[620px] w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase text-muted"><tr>{['Date','Type','Reference','Booking','Amount','Description'].map((x) => <th key={x} className="px-4 py-3 font-bold">{x}</th>)}</tr></thead><tbody>{entries.map((row) => <tr key={row._id} className="border-t border-gray-100"><td className="whitespace-nowrap px-4 py-3 text-muted">{new Date(row.postedAt || row.createdAt).toLocaleString()}</td><td className="px-4 py-3 font-bold text-navy">{row.type}</td><td className="px-4 py-3 font-mono text-xs">{row.reference || row.idempotencyKey}</td><td className="px-4 py-3 font-mono text-xs">{row.booking}</td><td className="whitespace-nowrap px-4 py-3 font-bold">{row.currency || 'INR'} {Number(row.amount || 0).toLocaleString('en-IN')}</td><td className="px-4 py-3 text-muted">{row.description}</td></tr>)}</tbody></table>{!entries.length && <p className="p-8 text-center text-sm text-muted">No ledger entries for this filter.</p>}</div>}</section>;
 }
 
 function Revenue() {
@@ -138,8 +138,24 @@ export default function Finance() {
   const allowedViews = useMemo(() => views.filter(([id]) => id === 'transactions' || id === 'ledger' ? can('payments.read') || can('settlements.read') : id === 'revenue' ? can('revenue.read') || can('reports.read') : id === 'policy' ? can('financePolicies.read') || can('settings.read') : can('financeCoupons.read') || can('settings.read')), [can]);
   const active = allowedViews.some(([id]) => id === selected) ? selected : allowedViews[0]?.[0] || 'transactions';
   const roleLabel = admin?.role === 'SUPER_ADMIN' ? 'Super Admin' : (admin?.roleKey || 'Admin').replace(/_ADMIN$/, ' Admin').replaceAll('_', ' ');
-  return <div className="space-y-5"><header className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs font-extrabold uppercase tracking-widest text-primary">{roleLabel}</div><h1 className="mt-1 text-3xl font-black text-navy">Finance</h1><p className="mt-1 text-sm text-muted">Payments, vendor settlements, refunds, policy, ledger, and coupons.</p></div></header>
-    <div className="flex gap-2 overflow-x-auto border-b border-gray-200">{allowedViews.map(([id, label, icon]) => <button key={id} onClick={() => setParams((p) => { p.set('view', id); p.delete('tab'); return p; })} className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-bold ${active === id ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-navy'}`}><Icon name={icon} size={16} />{label}</button>)}</div>
+  function selectView(id) {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      next.set('view', id);
+      next.delete('tab');
+      return next;
+    });
+  }
+  return <div className="min-w-0 space-y-5"><header className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs font-extrabold uppercase tracking-widest text-primary">{roleLabel}</div><h1 className="mt-1 text-2xl sm:text-3xl font-black text-navy">Finance</h1><p className="mt-1 text-sm text-muted">Payments, vendor settlements, refunds, policy, ledger, and coupons.</p></div></header>
+    {allowedViews.length > 0 && (
+      <label className="block text-sm font-semibold sm:hidden">
+        Finance view
+        <select value={active} onChange={event => selectView(event.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-navy dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          {allowedViews.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+    )}
+    <div role="group" aria-label="Finance views" className="hidden sm:flex flex-wrap gap-x-2 gap-y-1 border-b border-gray-200">{allowedViews.map(([id, label, icon]) => <button key={id} type="button" aria-pressed={active === id} onClick={() => selectView(id)} className={`flex min-h-11 items-center gap-2 rounded-t-lg border-b-2 px-2.5 sm:px-4 py-2 text-left text-xs sm:text-sm font-bold ${active === id ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-navy'}`}><Icon name={icon} size={16} />{label}</button>)}</div>
     {active === 'transactions' && <ModuleTable kind="payments" embedded />}
     {active === 'policy' && <PolicyManager />}
     {active === 'revenue' && <Revenue />}

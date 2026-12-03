@@ -1,29 +1,31 @@
 import '../../workspace.css';
-import BookingWorkflow from '../../components/BookingWorkflow.jsx';
-import VendorCompliance from './VendorCompliance.jsx';
-import RevenueCrm from './RevenueCrm.jsx';
-import ProductMetrics from './ProductMetrics.jsx';
-import ExperienceControls from './ExperienceControls.jsx';
-import DiscoveryRewardsAdmin from './DiscoveryRewardsAdmin.jsx';
-import AcademyAdmin from './AcademyAdmin.jsx';
-import GrowthMeetingsAdmin from './GrowthMeetingsAdmin.jsx';
-import Foundation from './Foundation.jsx';
-import Availability from './Availability.jsx';
+import './adminResponsive.css';
 import { Routes, Route, NavLink, Navigate, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from 'react';
 import { useAdminAuth } from '../../auth/AdminAuthContext.jsx';
 import { useTheme } from '../../lib/ThemeContext.jsx';
 import { adminApi } from '../../lib/api.js';
 import Icon from '../../components/Icon.jsx';
 import { LogoWord } from '../../components/ui.jsx';
 import Dashboard from './Dashboard.jsx';
-import ModuleTable from './ModuleTable.jsx';
-import UsersAccess from './UsersAccess.jsx';
-import AuditLogs from './AuditLogs.jsx';
 import Notifications from './Notifications.jsx';
-import Operations from './Operations.jsx';
-import Finance from './Finance.jsx';
 import { loadAdminNotifications, notificationReadKey } from '../../lib/adminNotifications.js';
+
+const BookingWorkflow = lazy(() => import('../../components/BookingWorkflow.jsx'));
+const VendorCompliance = lazy(() => import('./VendorCompliance.jsx'));
+const RevenueCrm = lazy(() => import('./RevenueCrm.jsx'));
+const ProductMetrics = lazy(() => import('./ProductMetrics.jsx'));
+const ExperienceControls = lazy(() => import('./ExperienceControls.jsx'));
+const DiscoveryRewardsAdmin = lazy(() => import('./DiscoveryRewardsAdmin.jsx'));
+const AcademyAdmin = lazy(() => import('./AcademyAdmin.jsx'));
+const GrowthMeetingsAdmin = lazy(() => import('./GrowthMeetingsAdmin.jsx'));
+const Foundation = lazy(() => import('./Foundation.jsx'));
+const Availability = lazy(() => import('./Availability.jsx'));
+const ModuleTable = lazy(() => import('./ModuleTable.jsx'));
+const UsersAccess = lazy(() => import('./UsersAccess.jsx'));
+const AuditLogs = lazy(() => import('./AuditLogs.jsx'));
+const Operations = lazy(() => import('./Operations.jsx'));
+const Finance = lazy(() => import('./Finance.jsx'));
 
 /**
  * Core Admin shell — light theme per the Complete Screen Set.
@@ -56,6 +58,13 @@ const MODULES = [
   { path: 'settings', label: 'Settings', icon: 'settings', anyOf: ['settings.read'] },
 ];
 
+
+const MAIN_ADMIN_SECTIONS = [
+  { label: 'Workspace', paths: ['dashboard', 'customers', 'vendors', 'events', 'bookings', 'finance'] },
+  { label: 'Administration', paths: ['users', 'audit', 'settings'] },
+];
+const SEARCHABLE_MODULES = ['vendors', 'customers', 'events', 'bookings'];
+
 export default function AdminShell() {
   const { admin, logout, can } = useAdminAuth();
   const { dark, toggle: toggleTheme } = useTheme();
@@ -74,6 +83,23 @@ export default function AdminShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const visible = MODULES.filter((m) => {
+    if (m.superOnly) return admin.role === 'SUPER_ADMIN';
+    if (!m.anyOf) return true;
+    return m.anyOf.some((p) => can(p));
+  });
+  const activeModule = visible.find(m => location.pathname === `/admin/${m.path}` || location.pathname.startsWith(`/admin/${m.path}/`));
+  const sidebarSections = admin.role === 'SUPER_ADMIN'
+    ? MAIN_ADMIN_SECTIONS.map(({ label, paths }) => ({
+        label,
+        items: paths.map(path => visible.find(module => module.path === path)).filter(Boolean),
+      }))
+    : [{ label: 'Workspace', items: visible }];
+  const activeModuleSearchable = SEARCHABLE_MODULES.includes(activeModule?.path);
+  const searchModule = activeModuleSearchable
+    ? activeModule
+    : SEARCHABLE_MODULES.map(path => visible.find(module => module.path === path)).find(Boolean);
+  const searchPath = searchModule ? `/admin/${searchModule.path}` : '';
   const currentSearch = searchParams.get('search') || '';
   const [topbarSearch, setTopbarSearch] = useState(currentSearch);
 
@@ -83,11 +109,16 @@ export default function AdminShell() {
 
   function handleTopbarSearch(e) {
     e.preventDefault();
-    const query = topbarSearch.trim();
-    const targetModule = location.pathname.startsWith('/admin/') && location.pathname !== '/admin/dashboard'
-      ? location.pathname
-      : '/admin/vendors';
-    navigate(`${targetModule}${query ? `?search=${encodeURIComponent(query)}` : ''}`);
+    applySearch(topbarSearch.trim());
+  }
+
+  function applySearch(query) {
+    if (!searchPath) return;
+    const params = new URLSearchParams(location.pathname === searchPath ? searchParams : '');
+    if (query) params.set('search', query);
+    else params.delete('search');
+    const nextQuery = params.toString();
+    navigate(searchPath + (nextQuery ? `?${nextQuery}` : ''));
   }
 
   const loadNotifications = useCallback(async () => {
@@ -148,15 +179,6 @@ export default function AdminShell() {
     };
   }, [loadNotifications]);
 
-  const visible = MODULES.filter((m) => {
-    if (m.superOnly) return admin.role === 'SUPER_ADMIN';
-    if (!m.anyOf) return true;
-    return m.anyOf.some((p) => can(p));
-  });
-  const activeModule = useMemo(
-    () => visible.find((m) => location.pathname === `/admin/${m.path}` || location.pathname.startsWith(`/admin/${m.path}/`)) || visible[0],
-    [location.pathname, visible],
-  );
   const sidebarSurface = dark
     ? 'border-slate-800/80 bg-slate-950'
     : 'border-gray-200 bg-white';
@@ -174,35 +196,40 @@ export default function AdminShell() {
   const notificationCount = notificationItems.filter((item) => !item.read).length;
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f5f6fb] dark:bg-[#0f1117] flex">
-      {navOpen && <div className="fixed inset-0 bg-navy/40 z-30 md:hidden" onClick={() => setNavOpen(false)} />}
+    <div className="h-dvh overflow-hidden bg-[#f5f6fb] dark:bg-[#0f1117] flex">
+      {navOpen && <div className="fixed inset-0 bg-navy/40 z-30 lg:hidden" onClick={() => setNavOpen(false)} />}
 
       {/* Sidebar */}
-      <aside className={`fixed md:sticky top-0 h-screen z-40 w-64 shrink-0 border-r ${sidebarSurface} flex flex-col transform transition-transform md:translate-x-0 ${navOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}>
+      <aside id="admin-navigation-drawer" className={`fixed lg:sticky top-0 h-dvh z-40 w-64 max-w-[85vw] shrink-0 border-r ${sidebarSurface} flex flex-col transform transition-transform lg:visible lg:translate-x-0 ${navOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full'}`}>
         <div className={`px-6 py-5 flex items-center justify-between border-b ${sidebarHeaderBorder}`}>
-          <LogoWord sub="Core" light={dark} />
+          <LogoWord sub="Admin" light={dark} />
           <button
             onClick={() => setNavOpen(false)}
-            className={`md:hidden w-8 h-8 rounded-lg grid place-items-center transition ${utilityButton}`}
+            className={`lg:hidden w-10 h-10 rounded-lg grid place-items-center transition ${utilityButton}`}
             aria-label="Close navigation"
           >
             <Icon name="close" size={16} />
           </button>
         </div>
-        <nav className="admin-sidebar-nav flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
-          {visible.map((m) => (
-            <NavLink
-              key={m.path}
-              to={`/admin/${m.path}`}
-              onClick={() => setNavOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-semibold transition duration-200 ${isActive ? navActive : navIdle}`
-              }
-            >
-              <Icon name={m.icon} size={18} />
-              <span>{m.label}</span>
-              {m.path === 'notifications' && notificationCount > 0 && <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold">{notificationCount}</span>}
-            </NavLink>
+        <nav aria-label="Admin navigation" className="admin-sidebar-nav flex-1 overflow-y-auto px-4 py-4 space-y-5">
+          {sidebarSections.map(({ label, items }) => (
+            <section key={label} aria-label={label} className="space-y-1">
+              <h2 className="px-3 pb-1 text-[11px] font-semibold text-muted">{label}</h2>
+              {items.map((m) => (
+                  <NavLink
+                    key={m.path}
+                    to={`/admin/${m.path}`}
+                    onClick={() => setNavOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-200 ${isActive ? navActive : navIdle}`
+                    }
+                  >
+                    <Icon name={m.icon} size={18} />
+                    <span>{m.label}</span>
+                    {m.path === 'notifications' && notificationCount > 0 && <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold">{notificationCount}</span>}
+                  </NavLink>
+              ))}
+            </section>
           ))}
         </nav>
         <div className={`p-4 border-t ${sidebarFooterBorder} flex flex-col gap-2`}>
@@ -224,46 +251,53 @@ export default function AdminShell() {
       {/* Main */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Topbar */}
-        <header className="shrink-0 bg-white/90 backdrop-blur sticky top-0 z-20 border-b border-gray-100 px-3 sm:px-6 py-3 flex items-center gap-3">
+        <header className="admin-topbar shrink-0 bg-white/90 backdrop-blur sticky top-0 z-20 border-b border-gray-100 px-3 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
           <button
-            className="md:hidden text-ink/70 hover:text-ink p-1"
+            type="button"
+            className="lg:hidden grid size-11 shrink-0 place-items-center rounded-xl text-ink/70 hover:bg-lavender"
             onClick={() => setNavOpen(true)}
-            aria-label="Open menu"
+            aria-label="Open admin navigation"
+            aria-expanded={navOpen}
+            aria-controls="admin-navigation-drawer"
           >
             <Icon name="menu" size={20} />
           </button>
-          <div className="hidden lg:block min-w-36">
+          <div className="min-w-0 flex-1 lg:flex-none">
             <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted">Admin Panel</div>
             <div className="text-sm font-extrabold text-navy">{activeModule?.label || 'Dashboard'}</div>
           </div>
-          <form onSubmit={handleTopbarSearch} className="flex-1 max-w-xl min-w-0 flex items-center gap-2 bg-lavender rounded-xl px-3.5 py-2 text-sm text-muted">
-            <Icon name="search" size={16} />
-            <input
-              value={topbarSearch}
-              onChange={(e) => setTopbarSearch(e.target.value)}
-              className="bg-transparent flex-1 outline-none placeholder:text-muted/70 text-navy"
-              placeholder="Search vendors, customers, bookings..."
-            />
-            {topbarSearch && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTopbarSearch('');
-                  navigate(location.pathname);
-                }}
-                className="text-muted hover:text-navy text-xs font-bold px-1 cursor-pointer"
-                title="Clear search"
-              >
-                ✕
-              </button>
-            )}
-          </form>
+          {searchModule && (
+            <form role="search" onSubmit={handleTopbarSearch} className={`order-last basis-full sm:order-none sm:basis-auto sm:flex-1 max-w-xl min-w-0 items-center gap-2 bg-lavender rounded-xl px-3 py-2 text-sm text-muted ${activeModuleSearchable || !activeModule || activeModule.path === 'dashboard' ? 'flex' : 'hidden sm:flex'}`}>
+              <Icon name="search" size={16} />
+              <input
+                type="search"
+                aria-label={`Search ${searchModule.label.toLowerCase()}`}
+                value={topbarSearch}
+                onChange={(e) => setTopbarSearch(e.target.value)}
+                className="bg-transparent min-w-0 flex-1 outline-none placeholder:text-muted/70 text-navy"
+                placeholder={`Search ${searchModule.label.toLowerCase()}`}
+              />
+              {topbarSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTopbarSearch('');
+                    applySearch('');
+                  }}
+                  className="text-muted hover:text-navy text-xs font-bold px-1 cursor-pointer"
+                  title="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </form>
+          )}
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
             <div className="relative">
               <button
                 type="button"
                 onClick={openNotifications}
-                className="relative w-9 h-9 grid place-items-center rounded-xl hover:bg-lavender text-ink/60"
+                className="relative size-11 grid place-items-center rounded-xl hover:bg-lavender text-ink/60"
                 aria-label={`Notifications, ${notificationCount} unread`}
                 aria-expanded={notificationsOpen}
               >
@@ -275,7 +309,7 @@ export default function AdminShell() {
                 ) : null}
               </button>
               {notificationsOpen && (
-                <div className="absolute right-0 top-11 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-gray-100 bg-white shadow-2xl shadow-navy/10 z-50 overflow-hidden">
+                <div className="admin-notification-panel right-0 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-gray-100 bg-white shadow-2xl shadow-navy/10 z-50 overflow-hidden">
                   <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-extrabold text-navy">Admin Notifications</div>
@@ -340,7 +374,7 @@ export default function AdminShell() {
                   {admin.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
                 </div>
               )}
-              <div className="hidden sm:block">
+              <div className="hidden xl:block">
                 <div className="text-[13px] font-bold leading-tight">{admin.fullName}</div>
                 <div className="text-[10px] text-muted">{admin.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'}</div>
               </div>
@@ -349,36 +383,38 @@ export default function AdminShell() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 lg:px-8 lg:py-6">
-          <div className="mx-auto w-full max-w-[1500px] pb-8">
-            <Routes>
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="notifications" element={<Notifications items={notificationItems} loading={notificationsLoading} error={notificationError} refresh={loadNotifications} open={goNotification} markAllRead={() => markRead(notificationItems)} />} />
-              <Route path="customers" element={<ModuleTable kind="customers" />} />
-              <Route path="availability" element={<Availability />} />
-              <Route path="vendors" element={<ModuleTable kind="vendors" />} />
-              <Route path="vendor-compliance" element={<VendorCompliance />} />
-              <Route path="events" element={<ModuleTable kind="events" />} />
-              <Route path="bookings" element={<ModuleTable kind="bookings" />} />
-              <Route path="finance" element={<Finance />} />
-              <Route path="payments" element={<Navigate to="/admin/finance" replace />} />
-              <Route path="operations" element={<Operations />} />
-              <Route path="execution" element={<BookingWorkflow admin />} />
-              <Route path="crm" element={<RevenueCrm />} />
-              <Route path="product-outcomes" element={<ProductMetrics />} />
-              <Route path="reports" element={<ModuleTable kind="reports" />} />
-              <Route path="automation" element={<ModuleTable kind="automation" />} />
-              <Route path="coupons" element={<Navigate to="/admin/finance?view=coupons" replace />} />
-              <Route path="users" element={<UsersAccess />} />
-              <Route path="audit" element={<AuditLogs />} />
-              <Route path="foundation" element={<Foundation />} />
-              <Route path="experience" element={<ExperienceControls />} />
-              <Route path="discovery-rewards" element={<DiscoveryRewardsAdmin />} />
-              <Route path="academy" element={<AcademyAdmin />} />
-              <Route path="growth-meetings" element={<GrowthMeetingsAdmin />} />
-              <Route path="settings" element={<ModuleTable kind="settings" />} />
-            </Routes>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 lg:px-8 lg:py-6">
+          <div className="admin-workspace mx-auto min-w-0 w-full max-w-[1500px] pb-8">
+            <Suspense fallback={<p role="status" className="text-sm text-muted">Loading workspace…</p>}>
+              <Routes>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="notifications" element={<Notifications items={notificationItems} loading={notificationsLoading} error={notificationError} refresh={loadNotifications} open={goNotification} markAllRead={() => markRead(notificationItems)} />} />
+                <Route path="customers" element={<ModuleTable kind="customers" />} />
+                <Route path="availability" element={<Availability />} />
+                <Route path="vendors" element={<ModuleTable kind="vendors" />} />
+                <Route path="vendor-compliance" element={<VendorCompliance />} />
+                <Route path="events" element={<ModuleTable kind="events" />} />
+                <Route path="bookings" element={<ModuleTable kind="bookings" />} />
+                <Route path="finance" element={<Finance />} />
+                <Route path="payments" element={<Navigate to="/admin/finance" replace />} />
+                <Route path="operations" element={<Operations />} />
+                <Route path="execution" element={<BookingWorkflow admin />} />
+                <Route path="crm" element={<RevenueCrm />} />
+                <Route path="product-outcomes" element={<ProductMetrics />} />
+                <Route path="reports" element={<ModuleTable kind="reports" />} />
+                <Route path="automation" element={<ModuleTable kind="automation" />} />
+                <Route path="coupons" element={<Navigate to="/admin/finance?view=coupons" replace />} />
+                <Route path="users" element={<UsersAccess />} />
+                <Route path="audit" element={<AuditLogs />} />
+                <Route path="foundation" element={<Foundation />} />
+                <Route path="experience" element={<ExperienceControls />} />
+                <Route path="discovery-rewards" element={<DiscoveryRewardsAdmin />} />
+                <Route path="academy" element={<AcademyAdmin />} />
+                <Route path="growth-meetings" element={<GrowthMeetingsAdmin />} />
+                <Route path="settings" element={<ModuleTable kind="settings" />} />
+              </Routes>
+            </Suspense>
           </div>
         </main>
       </div>

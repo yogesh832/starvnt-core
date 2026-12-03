@@ -31,7 +31,7 @@ export async function requireAdminAuth(req, res, next) {
       AdminSession.findById(payload.sid),
     ]);
 
-    if (!admin || admin.status !== 'ACTIVE') {
+    if (!admin || admin.removedAt || admin.status !== 'ACTIVE') {
       return res.status(401).json({ error: 'ACCOUNT_DISABLED_OR_MISSING' });
     }
     if (!session || String(session.admin) !== String(admin._id) || session.revokedAt || session.expiresAt < new Date()) {

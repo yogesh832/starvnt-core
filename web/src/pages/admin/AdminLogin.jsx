@@ -1,45 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../auth/AdminAuthContext.jsx';
 import { LogoWord } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import { useTheme } from '../../lib/ThemeContext.jsx';
-import { DEV_SHORTCUTS_ENABLED } from '../../lib/devShortcuts.js';
 
-/**
- * STARVNT Core Platform Admin Login:
- * Full-screen responsive layout with dark mode support across the entire viewport.
- * Credentials: admin@starvnt.com / Password123
- */
 export default function AdminLogin() {
   const { login } = useAdminAuth();
   const { dark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
-  const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaToken, setMfaToken] = useState('');
+  const mfaInput = useRef(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  function fillDemo() {
-    setForm({ email: 'admin@starvnt.com', password: 'Password123' });
-    setError('');
-  }
+  useEffect(() => {
+    if (mfaRequired && !busy) mfaInput.current?.focus();
+  }, [busy, mfaRequired]);
 
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setError('');
     setBusy(true);
     try {
-      await login(form.email, form.password);
+      await login(form.email.trim(), form.password, mfaRequired ? mfaToken : undefined);
       navigate('/admin', { replace: true });
     } catch (err) {
-      const map = {
-        INVALID_CREDENTIALS: 'Incorrect email or password. Use: admin@starvnt.com / Password123',
+      const code = err.data?.error;
+      if (code === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+        setMfaToken('');
+      }
+      const messages = {
+        INVALID_CREDENTIALS: 'Incorrect email or password.',
         ACCOUNT_DISABLED: 'This admin account has been disabled.',
-        RATE_LIMITED: 'Too many attempts — wait a few minutes and retry.',
+        RATE_LIMITED: 'Too many attempts. Wait a few minutes and try again.',
+        MFA_REQUIRED: 'Enter a valid six-digit code from your authenticator app.',
+        MFA_SETUP_REQUIRED: 'Contact your administrator to set up multifactor authentication.',
       };
-      setError(map[err.data?.error] || err.message || 'Something went wrong. Please check your credentials.');
+      setError(messages[code] || 'Sign-in is unavailable right now. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -82,18 +84,9 @@ export default function AdminLogin() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-4xl bg-white dark:bg-[#111728] rounded-3xl border border-gray-200/90 dark:border-gray-800/90 shadow-2xl shadow-navy/5 dark:shadow-black/40 overflow-hidden grid md:grid-cols-[44%_1fr] transition-all">
           {/* Brand Left Panel */}
-          <aside
-            className="auth-photo-panel relative p-7 sm:p-9 text-white flex flex-col justify-between overflow-hidden min-h-[480px]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to bottom, var(--auth-photo-top, rgba(9, 13, 29, 0.90)) 0%, var(--auth-photo-mid, rgba(9, 13, 29, 0.65)) 40%, var(--auth-photo-clear, rgba(9, 13, 29, 0.40)) 70%, var(--auth-photo-bottom, rgba(9, 13, 29, 0.92)) 100%), url('https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=80')",
-              backgroundSize: 'cover',
-              backgroundPosition: 'center bottom',
-            }}
-          >
+          <aside className="hidden md:flex relative p-9 text-white flex-col justify-between bg-linear-to-br from-[#111d42] via-[#1d3676] to-[#293a9e]">
             <div className="relative">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white/90">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 STARVNT Core OS
               </div>
             </div>
@@ -105,14 +98,6 @@ export default function AdminLogin() {
               <p className="mt-2 text-white/80 text-xs sm:text-sm leading-relaxed">
                 Platform control center for event execution, verified vendor governance, settlement controls, and matching intelligence.
               </p>
-              <p className="mt-6 text-white/70 italic text-xs leading-relaxed font-serif border-l-2 border-primary/60 pl-3">
-                "People, events and possibilities — coordinated seamlessly."
-              </p>
-            </div>
-
-            <div className="relative flex items-center justify-between text-white/50 text-[11px]">
-              <span>admin.starvnt.com</span>
-              <span className="font-mono">v2.4.0</span>
             </div>
           </aside>
 
@@ -130,106 +115,76 @@ export default function AdminLogin() {
                 </div>
               </div>
 
-              {/* Demo Credentials Quick-Fill Pill */}
-              <div className="mt-4 p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="min-w-0">
-                  <div className="text-[10px] font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-400">
-                    Default Super Admin
-                  </div>
-                  <div className="text-[11px] font-mono text-ink/80 dark:text-gray-300 mt-0.5">
-                    <b>admin@starvnt.com</b> / <b>Password123</b>
-                  </div>
-                </div>
-                {DEV_SHORTCUTS_ENABLED && <button
-                  type="button"
-                  onClick={fillDemo}
-                  className="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-xs transition cursor-pointer"
-                >
-                  ⚡ Auto Fill
-                </button>}
-              </div>
-
-              {/* Developer POV Test Login Workbench Link */}
-              {DEV_SHORTCUTS_ENABLED && <>
-              <div className="mt-3.5 p-3 rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 border border-purple-500/40 text-white flex items-center justify-between gap-3 shadow-md shadow-purple-950/20">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 grid place-items-center font-bold text-xs shrink-0 border border-purple-400/30">
-                    ⚡
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-black text-white flex items-center gap-1">
-                      <span>Dev 1-Click Test Auth</span>
-                      <span className="text-[9px] px-1 rounded bg-purple-500/30 text-purple-200 font-mono font-bold">/auth-test</span>
-                    </div>
-                    <div className="text-[10px] text-slate-300 truncate">4 Admins + 15 Vendors + 4 Customers</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/auth-test')}
-                  className="px-2.5 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-[11px] transition shrink-0 cursor-pointer shadow-xs flex items-center gap-1"
-                >
-                  <span>Open Workbench</span>
-                  <span>→</span>
-                </button>
-              </div>
-              </>}
-
-              <form onSubmit={submit} className="mt-5 space-y-4">
+              <form aria-busy={busy} onSubmit={submit} className="mt-5 space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-ink/80 dark:text-gray-200 block mb-1.5">
+                  <label htmlFor="admin-login-email" className="text-xs font-bold text-ink/80 dark:text-gray-200 block mb-1.5">
                     Email Address
                   </label>
                   <input
+                    id="admin-login-email"
+                    name="username"
                     type="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    disabled={busy}
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 py-2.5 text-sm text-navy dark:text-white placeholder:text-muted/60 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
-                    placeholder="admin@starvnt.com"
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) => {
+                      setForm({ ...form, email: e.target.value });
+                      setMfaRequired(false);
+                      setMfaToken('');
+                      setError('');
+                    }}
                     required
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <label className="text-xs font-bold text-ink/80 dark:text-gray-200">
-                      Password
+                  <label htmlFor="admin-login-password" className="text-xs font-bold text-ink/80 dark:text-gray-200 block mb-1.5">
+                    Password
+                  </label>
+                  <input
+                    id="admin-login-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    disabled={busy}
+                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 py-2.5 text-sm text-navy dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                    value={form.password}
+                    onChange={(e) => {
+                      setForm({ ...form, password: e.target.value });
+                      setMfaRequired(false);
+                      setMfaToken('');
+                      setError('');
+                    }}
+                    required
+                  />
+                </div>
+
+                {mfaRequired && (
+                  <div>
+                    <label htmlFor="admin-login-code" className="text-xs font-bold text-ink/80 dark:text-gray-200 block mb-1.5">
+                      Authenticator code
                     </label>
-                  </div>
-                  <div className="relative">
                     <input
-                      type={showPw ? 'text' : 'password'}
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 py-2.5 pr-10 text-sm text-navy dark:text-white placeholder:text-muted/60 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
-                      placeholder="••••••••"
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      id="admin-login-code"
+                      ref={mfaInput}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      disabled={busy}
+                      value={mfaToken}
+                      onChange={(e) => setMfaToken(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#172036] px-3.5 py-2.5 text-sm text-navy dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
                       required
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPw(!showPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted dark:text-gray-400 hover:text-navy dark:hover:text-white p-1 transition"
-                      aria-label={showPw ? 'Hide password' : 'Show password'}
-                    >
-                      <Icon name={showPw ? 'eyeOff' : 'eye'} size={16} />
-                    </button>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between text-xs pt-0.5">
-                  <label className="flex items-center gap-2 text-muted dark:text-gray-400 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(e) => setRemember(e.target.checked)}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-primary"
-                    />
-                    <span>Remember this session</span>
-                  </label>
-                </div>
+                )}
 
                 {error && (
-                  <div className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5 animate-fadeIn">
+                  <div role="alert" className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5 animate-fadeIn">
                     {error}
                   </div>
                 )}

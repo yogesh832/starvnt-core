@@ -1,3 +1,4 @@
+import AdminDialog from './AdminDialog.jsx';
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../lib/api.js';
 import Icon from '../../components/Icon.jsx';
@@ -54,8 +55,8 @@ export function VendorEditModal({ vendor, isOpen, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh]">
+    <AdminDialog label="Edit vendor" size="lg" onClose={onClose} busy={loading}>
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-slate-50/70">
           <div>
             <h3 className="text-base font-extrabold text-navy">Edit Vendor Profile</h3>
@@ -66,7 +67,7 @@ export function VendorEditModal({ vendor, isOpen, onClose, onSaved }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-sm flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 text-sm">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
               {error}
@@ -174,7 +175,7 @@ export function VendorEditModal({ vendor, isOpen, onClose, onSaved }) {
           </div>
         </form>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -224,7 +225,7 @@ export function CustomerEditModal({ customer, isOpen, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm animate-fade-in">
+    <AdminDialog label="Edit customer" size="md" onClose={onClose} busy={loading}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-slate-50/70">
           <div>
@@ -307,7 +308,7 @@ export function CustomerEditModal({ customer, isOpen, onClose, onSaved }) {
           </div>
         </form>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -358,7 +359,7 @@ export function UserRestrictModal({ target, targetType = 'vendor', isOpen, onClo
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm animate-fade-in">
+    <AdminDialog label="Restrict account" size="md" onClose={onClose} busy={loading}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-amber-50/70">
           <div className="flex items-center gap-2.5">
@@ -479,7 +480,7 @@ export function UserRestrictModal({ target, targetType = 'vendor', isOpen, onClo
           </div>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -528,7 +529,7 @@ export function UserFlagModal({ target, targetType = 'vendor', isOpen, onClose, 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm animate-fade-in">
+    <AdminDialog label="Flag account" size="md" onClose={onClose} busy={loading}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-rose-50/60">
           <div className="flex items-center gap-2.5">
@@ -602,7 +603,7 @@ export function UserFlagModal({ target, targetType = 'vendor', isOpen, onClose, 
           </div>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   );
 }
 
@@ -616,27 +617,33 @@ export function ConfirmDeleteModal({ target, targetType = 'vendor', isOpen, onCl
   if (!isOpen || !target) return null;
 
   const name = target.businessName || target.fullName || 'User';
+  const isAdmin = targetType === 'admin';
+  const endpointRoot = { admin: '/users', vendor: '/external-users/organizations', customer: '/external-users/customers' }[targetType];
+  const title = { admin: 'Remove admin account', vendor: 'Deactivate vendor organization', customer: 'Deactivate customer account' }[targetType];
 
   async function handleDelete() {
     setLoading(true);
     setError('');
     try {
-      const endpoint = targetType === 'vendor'
-        ? `/external-users/organizations/${target._id || target.id}`
-        : `/external-users/customers/${target._id || target.id}`;
-
+      const endpoint = `${endpointRoot}/${encodeURIComponent(target._id || target.id)}`;
       await adminApi.call(endpoint, { method: 'DELETE' });
       onDeleted(target._id || target.id);
       onClose();
     } catch (err) {
-      setError(err.data?.error || err.message || 'Failed to deactivate record');
+      const errors = {
+        CANNOT_REMOVE_SELF: 'You cannot remove the account you are signed in with.',
+        CANNOT_REMOVE_SUPER_ADMIN: 'Super Admin accounts are protected.',
+        NOT_FOUND: 'This account could not be found. Refresh the list and try again.',
+        FORBIDDEN: 'You do not have permission to change this account.',
+      };
+      setError(errors[err.data?.error] || 'The account could not be updated. Try again.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm animate-fade-in">
+    <AdminDialog labelledBy="confirm-account-title" size="md" onClose={onClose} busy={loading}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-rose-50/70">
           <div className="flex items-center gap-2.5">
@@ -644,27 +651,28 @@ export function ConfirmDeleteModal({ target, targetType = 'vendor', isOpen, onCl
               <Icon name="trash" size={17} />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-navy">
-                Deactivate {targetType === 'vendor' ? 'Vendor Organization' : 'Customer Account'}
+              <h3 id="confirm-account-title" className="text-base font-extrabold text-navy">
+                {title}
               </h3>
               <p className="text-xs text-rose-600 font-medium">Access is disabled; records are retained for audit</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-lavender text-muted hover:text-navy cursor-pointer">
+          <button type="button" aria-label="Close confirmation" disabled={loading} onClick={onClose} className="p-1 rounded-lg hover:bg-lavender text-muted hover:text-navy cursor-pointer">
             <Icon name="close" size={18} />
           </button>
         </div>
 
         <div className="p-6 space-y-4 text-sm">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
+            <div role="alert" className="p-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
               {error}
             </div>
           )}
 
           <p className="text-ink/80 text-xs leading-relaxed">
-            Are you sure you want to deactivate <strong className="text-navy">{name}</strong>?
-            {targetType === 'vendor'
+            Are you sure you want to {isAdmin ? 'remove' : 'deactivate'} <strong className="text-navy">{name}</strong>?
+            {isAdmin ? ' Their sign-in and active sessions will be revoked. Their audit history will be kept.'
+              : targetType === 'vendor'
               ? ' The vendor and owner account will be suspended, while documents and linked history stay retained.'
               : ' The customer account will be disabled and restricted, while linked history stays retained.'}
           </p>
@@ -685,16 +693,16 @@ export function ConfirmDeleteModal({ target, targetType = 'vendor', isOpen, onCl
               Cancel
             </button>
             <button
-              type="submit"
+              type="button"
               onClick={handleDelete}
               disabled={loading}
               className="px-5 py-2 text-xs font-bold bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition shadow-sm cursor-pointer disabled:opacity-50"
             >
-              {loading ? 'Deactivating...' : 'Confirm Deactivation'}
+              {isAdmin ? (loading ? 'Removing…' : 'Remove admin') : (loading ? 'Deactivating…' : 'Confirm deactivation')}
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   );
 }

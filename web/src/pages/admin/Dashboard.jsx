@@ -84,7 +84,7 @@ function EventsDonut({ stats = {} }) {
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-white/80">
       <h2 className="font-bold text-[15px]">Events by Status</h2>
-      <div className="flex items-center gap-6 mt-4">
+      <div className="flex flex-wrap items-center justify-center gap-4 mt-4">
         <div className="relative w-32 h-32 shrink-0">
           <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
             {segments.map((s) => {
@@ -109,7 +109,7 @@ function EventsDonut({ stats = {} }) {
             </div>
           </div>
         </div>
-        <ul className="space-y-1.5 text-xs flex-1">
+        <ul className="min-w-[125px] space-y-1.5 text-xs flex-1">
           {segments.map((s) => (
             <li key={s.label} className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
@@ -150,7 +150,7 @@ export default function Dashboard() {
     Promise.allSettled([
       can('customers.read') ? adminApi.call('/external-users/customers?limit=1') : Promise.resolve(null),
       can('vendors.read') ? adminApi.call('/external-users/organizations?limit=1') : Promise.resolve(null),
-      can('events.read') ? adminApi.call('/events?limit=50') : Promise.resolve(null),
+      can('events.read') ? adminApi.call('/events?limit=1') : Promise.resolve(null),
       (can('bookings.read') || can('operations.read')) ? adminApi.call('/operations/bookings?limit=100') : Promise.resolve(null),
       can('audit.read') ? adminApi.call('/audit?limit=5') : Promise.resolve(null),
       can('vendors.read') ? adminApi.call('/external-users/organizations?limit=1&tab=Pending') : Promise.resolve(null),
@@ -207,12 +207,12 @@ export default function Dashboard() {
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title={`Good morning, ${admin.fullName.split(' ')[0]}`}
-        description="Here's what's happening across STARVNT today."
+        title="Admin dashboard"
+        description="Customers, vendors, events and bookings at a glance."
         meta={today}
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="admin-metric-grid gap-3.5">
         {summary.stats.map((s) => (
           <AdminStatCard key={s.label} icon={s.icon} value={s.value} label={s.label} foot={s.delta} />
         ))}
@@ -224,12 +224,12 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="admin-dashboard-grid gap-5">
         {(can('bookings.read') || can('operations.read')) ? <BookingsTrend bookings={summary.bookings} /> : <AdminEmptyState title="Booking access is restricted" message="This role does not include booking access." />}
         {can('events.read') ? <EventsDonut stats={summary.eventStats} /> : <AdminEmptyState title="Event access is restricted" message="This role does not include event access." />}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="admin-dashboard-grid gap-5">
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-white/80">
           <h2 className="font-bold text-[15px] mb-3">Recent Activities</h2>
           {loading ? (
