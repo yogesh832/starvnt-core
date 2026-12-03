@@ -92,7 +92,7 @@ export default function PublicFooter({ showTrustStrip = true }) {
             </ul>
           </div>
 
-          {/* Column 3: Trust & Internal */}
+          {/* Trust & legal */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-navy">Trust & Legal</div>
             <ul className="space-y-2 text-xs text-muted">
@@ -104,15 +104,6 @@ export default function PublicFooter({ showTrustStrip = true }) {
               <li>
                 <Link to="/terms" className="hover:text-primary transition">
                   Terms of Service
-                </Link>
-              </li>
-              <li className="pt-2">
-                <Link
-                  to="/admin/login"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-navy transition"
-                >
-                  <span>Internal Admin Portal</span>
-                  <span aria-hidden="true">→</span>
                 </Link>
               </li>
             </ul>

@@ -19,7 +19,7 @@ import {
 import { useFocusEffect } from "@react-navigation/native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { Client, Data } from "./api/client";
-import { usePalette } from "./Theme";
+import { growthNavy, usePalette, useTheme } from "./Theme";
 import brand from "./brand.generated.json";
 import { KeyboardScrollView } from './KeyboardScrollView';
 export { usePalette } from "./Theme";
@@ -154,11 +154,12 @@ export function Card({
   onPress,
 }: React.PropsWithChildren<{ onPress?: () => void }>) {
   const c = usePalette();
+  const { growth } = useTheme();
   const compact = useWindowDimensions().width <= 360;
   const style = {
     backgroundColor: c.card,
-    borderRadius: 23,
-    padding: compact ? 16 : 20,
+    borderRadius: growth ? 15 : 23,
+    padding: growth ? 13 : compact ? 16 : 20,
     borderWidth: 1,
     borderColor: c.line,
     gap: 12,
@@ -631,6 +632,7 @@ export function Page({
   lastSuccessfulSync?: string | null;
 }>) {
   const c = usePalette();
+  const { growth } = useTheme();
   const compact = useWindowDimensions().width <= 360;
   return (
     <KeyboardAvoidingView
@@ -638,12 +640,18 @@ export function Page({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={100}
     >
+      {growth && !!title && <View style={{ backgroundColor: growthNavy, paddingHorizontal: 13, paddingTop: 3, paddingBottom: 12 }}>
+        <View style={{ width: '100%', maxWidth: 794, alignSelf: 'center', gap: 3 }}>
+          <Txt bold size={23} color="#fff">{title}</Txt>
+          {!!subtitle && <Txt size={13} color="#ddd8ea">{subtitle}</Txt>}
+        </View>
+      </View>}
       <KeyboardScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          padding: compact ? 16 : 20,
+          padding: growth ? 13 : compact ? 16 : 20,
           paddingBottom: 42,
-          gap: 18,
+          gap: growth ? 12 : 18,
           maxWidth: 820,
           width: "100%",
           alignSelf: "center",
@@ -661,8 +669,8 @@ export function Page({
           ) : undefined
         }
       >
-        {title && (
-          <View style={{ gap: 5, marginVertical: 6 }}>
+        {title && !growth && (
+          <View style={{ gap: 4, marginVertical: 4 }}>
             <Txt size={compact ? 26 : 29} bold>
               {title}
             </Txt>
@@ -670,7 +678,7 @@ export function Page({
           </View>
         )}
         <ErrorNotice message={error} retry={refresh} />
-        {!!lastSuccessfulSync && <Txt muted size={12}>Last successful sync: {new Date(lastSuccessfulSync).toLocaleString()}{error ? ' · Current source unavailable.' : ''}</Txt>}
+        {!!lastSuccessfulSync && (!growth || !!error) && <Txt muted size={12}>Last successful sync: {new Date(lastSuccessfulSync).toLocaleString()}{error ? ' · Current source unavailable.' : ''}</Txt>}
         {loading ? (
           <LoadingScroller />
         ) : error ? null : (

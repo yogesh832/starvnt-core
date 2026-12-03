@@ -1,3 +1,4 @@
+import { isAdminPortalHost } from '../../lib/adminPortal.js';
 import { loadAuthScript } from '../../lib/authScripts.js';
 import vendorAuthPhoto from '../../assets/images/vendor-auth-photo-1200.webp';
 import { portalLoginUrl } from '../../lib/portalAccess.js';
@@ -1346,6 +1347,12 @@ export default function ExternalLogin() {
           </main>
         </div>
       </div>
+
+      {mode === 'login' && isAdminPortalHost(window.location.hostname) && (
+        <div className="mx-auto w-full max-w-md px-4 pb-5 text-center">
+          <a href="/admin/login" className="text-sm font-semibold text-primary hover:underline">Staff sign-in</a>
+        </div>
+      )}
 
       {/* Integrated Public Footer with Trust Strip */}
       <PublicFooter showTrustStrip={true} />
