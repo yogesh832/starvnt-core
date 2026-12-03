@@ -15,7 +15,7 @@ import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import { LogoWord } from "./BrandLogo";
-import { ThemeProvider, VendorThemeBoundary, useTheme } from "./Theme";
+import { GrowthThemeBoundary, ThemeProvider, VendorThemeBoundary, useTheme } from "./Theme";
 import { useWebBrandHead } from "./useWebBrandHead";
 import brand from "./brand.generated.json";
 import {
@@ -58,6 +58,8 @@ import { VendorCalendar } from "./screens/VendorCalendar";
 import { VendorFinancial } from "./screens/VendorFinancial";
 import { VendorAgreements } from './screens/VendorAgreements';
 import { VendorLaunchpad } from './screens/VendorLaunchpad';
+import { VendorCampaign, VendorCampaigns } from './screens/VendorCampaigns';
+import { VendorAudience } from './screens/VendorAudience';
 import { VendorSearch, VendorReadiness } from './screens/VendorCommandCenter';
 import { VendorExternalBookings } from './screens/VendorExternalBookings';
 import { VendorSetup } from "./screens/VendorSetup";
@@ -69,10 +71,19 @@ import {
   AdminForm,
   AdminKyc,
   AdminNotifications,
+  GrowthNotice,
 } from "./screens/Admin";
 import { AdminEntity } from "./screens/AdminEntity";
 import { AdminAccess, AdminFinance } from "./screens/AdminActions";
 import { AdminAcademy, AdminLesson, AdminMeeting, AdminMeetings } from './screens/AdminGrowth';
+import { GrowthMenu } from './screens/GrowthMenu';
+import { GrowthLead, GrowthLeads } from './screens/RevenueCrm';
+import { GrowthProspect, GrowthProspects } from './screens/GrowthProspects';
+import { GrowthRisk, GrowthRiskDetails } from './screens/GrowthRisk';
+import { GrowthApprovals } from './screens/GrowthApprovals';
+import { GrowthMarket } from './screens/GrowthMarket';
+import { GrowthContent } from './screens/GrowthContent';
+import { GrowthHeader } from './GrowthDesign';
 import { AccountScreen, ProfileScreen, LibraryScreen } from "./screens/Account";
 import { LegalNoticeScreen } from "./screens/LegalNotice";
 import { ExperienceScreen } from "./screens/ExperiencePage";
@@ -121,7 +132,7 @@ function ThemeToggle() {
   );
 }
 function MainTabs() {
-  const { user, activeDomain } = useSession();
+  const { user, activeDomain, admin: staff, can } = useSession();
   const { prompt } = usePlanningIntent();
   const c = usePalette();
   const admin = activeDomain === "admin",
@@ -130,15 +141,18 @@ function MainTabs() {
   const components: Record<string, any> = {
     Overview: admin ? AdminHome : vendor ? VendorHome : CustomerHome,
     CoreUpdates: AdminNotifications, Work: VendorWork, Events: EventsScreen,
+    GrowthLeads,
     AuraTab: ChatScreen, Updates: UpdatesScreen, Me: AccountScreen,
     VendorLeads: VendorLeadsTab, VendorQuotes: VendorQuotesTab,
   };
-  const tabs = dashboardTabs(workspace);
+  const tabs = dashboardTabs(workspace, can('leads.read'));
   return (
     <Tabs.Navigator
       tabBar={() => null}
       initialRouteName={prompt && !admin && !vendor ? "AuraTab" : "Overview"}
-      screenOptions={{
+      screenOptions={admin ? {
+        header: ({ navigation }) => <GrowthHeader navigation={navigation} name={staff?.fullName} />,
+      } : {
         headerTitle: () => <LogoWord compact />,
         headerRight: () => <ThemeToggle />,
         headerShadowVisible: false,
@@ -282,12 +296,12 @@ function Navigation() {
       theme={theme}
       documentTitle={{ formatter: () => brand.title }}
     >
-      <StatusBar barStyle={c.dark ? "light-content" : "dark-content"} />
+      <StatusBar barStyle={s.activeDomain === 'admin' || c.dark ? "light-content" : "dark-content"} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'android' ? 'height' : undefined}>
       <View style={{ flex: 1 }}>
       <Stack.Navigator
-        screenOptions={{
-          statusBarStyle: c.dark ? 'light' : 'dark',
+        screenOptions={({ route }) => ({
+          statusBarStyle: s.activeDomain === 'admin' || c.dark ? 'light' : 'dark',
           headerShadowVisible: false,
           headerStyle: { backgroundColor: c.bg },
           headerTintColor: c.ink,
@@ -295,7 +309,10 @@ function Navigation() {
           headerTitleStyle: { fontFamily: "Inter_700Bold" },
           headerRight: () => <ThemeToggle />,
           contentStyle: { backgroundColor: c.bg },
-        }}
+          ...(s.activeDomain === 'admin' && route.name !== 'Main' && {
+            header: ({ navigation }) => <GrowthHeader navigation={navigation} name={s.admin?.fullName} back />,
+          }),
+        })}
       >
         {!identity ? (
           <>
@@ -431,6 +448,12 @@ function Navigation() {
             <Stack.Screen name="VendorAcademy" component={VendorAcademy} options={{ title: 'Partner Academy' }} />
             <Stack.Screen name="VendorAgreements" component={VendorAgreements} options={{ title: 'Agreements' }} />
             <Stack.Screen name="VendorLaunchpad" component={VendorLaunchpad} options={{ title: 'Partner Launchpad' }} />
+            {s.activeDomain === 'external' && s.user?.accountType === 'VENDOR' && <>
+              <Stack.Screen name="VendorCampaigns" component={VendorCampaigns} options={{ title: 'Campaign Management' }} />
+              <Stack.Screen name="VendorCampaign" component={VendorCampaign} options={{ title: 'Campaign details' }} />
+              <Stack.Screen name="VendorAudience" component={VendorAudience} options={{ title: 'Audience Management' }} />
+              <Stack.Screen name="VendorAudienceMember" component={VendorAudience} options={{ title: 'Audience Details' }} />
+            </>}
             <Stack.Screen name="VendorSearch" component={VendorSearch} options={{ title: 'Search Vendor OS' }} />
             <Stack.Screen name="VendorReadiness" component={VendorReadiness} options={{ title: 'Business readiness' }} />
             <Stack.Screen name="VendorExternalBookings" component={VendorExternalBookings} options={{ title: 'External bookings' }} />
@@ -441,6 +464,20 @@ function Navigation() {
             <Stack.Screen name="AdminLesson" component={AdminLesson} options={{ title: 'Academy lesson' }} />
             <Stack.Screen name="AdminMeetings" component={AdminMeetings} options={{ title: 'Growth Meetings' }} />
             <Stack.Screen name="AdminMeeting" component={AdminMeeting} options={{ title: 'Growth Meeting' }} />
+            {s.activeDomain === 'admin' && <>
+              <Stack.Screen name="GrowthMenu" component={GrowthMenu} options={{ title: 'Growth OS menu' }} />
+              <Stack.Screen name="GrowthLead" component={GrowthLead} options={{ title: 'Lead details' }} />
+              <Stack.Screen name="GrowthNotice" component={GrowthNotice} options={{ title: 'Notification details' }} />
+              <Stack.Screen name="GrowthProspects" component={GrowthProspects} options={{ title: 'Acquisition' }} />
+              <Stack.Screen name="GrowthProspect" component={GrowthProspect} options={{ title: 'Prospect details' }} />
+              <Stack.Screen name="GrowthRisk" component={GrowthRisk} options={{ title: 'Risk Management' }} />
+              <Stack.Screen name="GrowthRiskDetails" component={GrowthRiskDetails} options={{ title: 'Risk & Alert Details' }} />
+              <Stack.Screen name="GrowthApprovals" component={GrowthApprovals} options={{ title: 'Growth Approval Centre' }} />
+              <Stack.Screen name="GrowthMarket" component={GrowthMarket} options={{ title: 'Market & Location Intelligence' }} />
+              <Stack.Screen name="GrowthMarketLocation" component={GrowthMarket} options={{ title: 'Location & Growth Details' }} />
+              <Stack.Screen name="GrowthContentCalendar" component={GrowthContent} options={{ title: 'Marketing Content Calendar' }} />
+              <Stack.Screen name="GrowthContentPost" component={GrowthContent} options={{ title: 'Content Details' }} />
+            </>}
             <Stack.Screen
               name="AdminModule"
               component={AdminModule}
@@ -536,9 +573,11 @@ class ErrorBoundary extends React.Component<
     );
   }
 }
-function VendorProductTheme({ children }: React.PropsWithChildren) {
+function ProductTheme({ children }: React.PropsWithChildren) {
   const session = useSession();
-  return <VendorThemeBoundary enabled={session.activeDomain !== 'admin' && session.user?.accountType === 'VENDOR'}>{children}</VendorThemeBoundary>;
+  return <VendorThemeBoundary enabled={session.activeDomain !== 'admin' && session.user?.accountType === 'VENDOR'}>
+    <GrowthThemeBoundary enabled={session.activeDomain === 'admin'}>{children}</GrowthThemeBoundary>
+  </VendorThemeBoundary>;
 }
 export default function App() {
   useWebBrandHead();
@@ -567,7 +606,7 @@ export default function App() {
           <SessionProvider>
             <PushProvider>
               <PlanningIntentProvider>
-                <VendorProductTheme><Navigation /></VendorProductTheme>
+                <ProductTheme><Navigation /></ProductTheme>
               </PlanningIntentProvider>
             </PushProvider>
           </SessionProvider>

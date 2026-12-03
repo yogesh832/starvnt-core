@@ -1,7 +1,8 @@
 import { VendorBusinessPage } from './VendorBusiness';
 import { growthPermissions } from './AdminGrowth';
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { external, internal } from "../api/runtime";
+import { GrowthBanner, GrowthFunnel, GrowthMetrics, GrowthRow, GrowthTabs } from '../GrowthDesign';
 import { useSession } from "../auth/Session";
 import { visibleModules } from "../adminModules";
 import {
@@ -29,6 +30,8 @@ import {
 
 export function AdminHome({ navigation }: any) {
   const { admin, can } = useSession();
+  const [period, setPeriod] = useState('30 days');
+  const leadAccess = can('leads.read');
   const modules = visibleModules(admin);
   const academy = growthPermissions.academy.some(can);
   const meetings = growthPermissions.meetings.some(can);
@@ -40,37 +43,49 @@ export function AdminHome({ navigation }: any) {
     [admin],
   );
   const r = useResource(source, "dashboard", 30000);
+  const leadReport = useResource(internal, `/crm/report?days=${period.split(' ')[0]}`, 0, leadAccess);
   const data = r.data;
   const bookingStats = data.bookings?.stats;
   const eventStats = data.events?.stats;
   return (
     <Page
       {...r}
-      title="A clear view of Core."
+      title="Growth Dashboard"
       subtitle={`Welcome, ${admin?.fullName || "team"}.`}
     >
-      <Pill>{human(admin?.role)}</Pill>
+      <GrowthBanner title="STARVNT Growth OS" subtitle="Review demand, supply and conversion." icon="trending-up-outline" />
+      {leadAccess && <GrowthRow title="Customer Acquisition" subtitle="Find and qualify event requirements" icon="people-outline"
+        onPress={() => navigation.navigate('AdminModule', { module: 'revenueCrm', tab: 'Acquisition' })} />}
       {!!data.failed?.length && (
         <ErrorNotice
           message={`Could not refresh: ${data.failed.map(human).join(", ")}. Available data is shown.`}
           retry={r.refresh}
         />
       )}
-      <Stats
-        items={[
-          ["Customers", data.customers?.total ?? "—"],
-          ["Vendors", data.vendors?.total ?? "—"],
-          [
-            "Active events",
-            eventStats
-              ? Number(eventStats.planning || 0) +
-                Number(eventStats.booked || 0) +
-                Number(eventStats.in_progress || 0)
-              : "—",
-          ],
-          ["Booking GMV", bookingStats ? money(bookingStats.totalGmv) : "—"],
-        ]}
-      />
+      <Txt bold>Growth snapshot</Txt>
+      <GrowthMetrics items={[
+        ...(can('customers.read') ? [{ label: 'Customers in Core', value: data.customers?.total ?? '—', icon: 'people-outline' }] : []),
+        ...(can('vendors.read') ? [{ label: 'Vendors in Core', value: data.vendors?.total ?? '—', icon: 'storefront-outline', color: '#995908' }] : []),
+        ...(can('events.read') ? [{ label: 'Active events', value: eventStats ?
+          Number(eventStats.planning || 0) + Number(eventStats.booked || 0) + Number(eventStats.in_progress || 0) : '—',
+          icon: 'calendar-outline', color: '#187447' }] : []),
+        ...(can('bookings.read') || can('operations.read') ? [
+          { label: 'Booking GMV', value: bookingStats ? money(bookingStats.totalGmv) : '—', icon: 'wallet-outline', color: '#995908' },
+        ] : []),
+      ]} />
+      {leadAccess && <>
+        <Txt bold>Acquisition funnel</Txt>
+        <GrowthTabs options={['7 days', '30 days', '90 days']} active={period} onChange={setPeriod} />
+        {leadReport.loading ? <Txt muted size={13}>Loading lead conversion…</Txt> :
+          leadReport.error ? <ErrorNotice message={leadReport.error} retry={leadReport.refresh} /> :
+          leadReport.data.available ? <>
+            <GrowthFunnel title={`Customer demand · Last ${period}`} items={[
+              { label: 'New leads', value: leadReport.data.denominator },
+              { label: 'Converted leads', value: leadReport.data.convertedLeads },
+            ]} />
+            <Txt size={12} muted>Conversion requires a linked confirmed booking with verified payment.</Txt>
+          </> : <Txt muted size={13}>Lead report unavailable for this period.</Txt>}
+      </>}
       {academy && <MenuRow title="Partner Academy" icon="school-outline" onPress={() => navigation.navigate('AdminAcademy')} />}
       {meetings && <MenuRow title="Growth Meetings" icon="calendar-outline" onPress={() => navigation.navigate('AdminMeetings')} />}
       {adminAttention(data).map((item) => (

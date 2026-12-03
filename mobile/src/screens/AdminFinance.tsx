@@ -1,24 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { internal } from '../api/runtime';
 import { useSession } from '../auth/Session';
-import { Button, Card, Choice, Empty, ErrorNotice, Field, MultiChoice, Page, Pill, Stats, Txt, human, id, money, useAction, useResource } from '../ui';
+import { GrowthBanner, GrowthMetrics, GrowthTabs } from '../GrowthDesign';
+import { Button, Card, Choice, Empty, ErrorNotice, Field, MultiChoice, Page, Pill, Txt, human, id, money, useAction, useResource } from '../ui';
 
 const template = { minimumReservationPercent: 20, vendorCancellationPenaltyPercent: 0, customerCancellationRefunds: { 30: 100, 14: 50, 0: 25 }, settlementCondition: 'EVENT_DATE_PASSED', settlementDelayDays: 3 };
 const ledgerTypes = ['INVOICE_ACCRUAL', 'SETTLEMENT_RELEASE', 'REFUND', 'ADJUSTMENT', 'DISPUTE_HOLD', 'DISPUTE_RELEASE'];
 
 export function AdminFinance() {
   const { can } = useSession();
-  const [view, setView] = useState('policy');
+  const [view, setView] = useState('Ledger');
   const canPolicy = can('financePolicies.read') || can('settings.read');
   const canRevenue = can('revenue.read') || can('reports.read');
   const canLedger = can('payments.read') || can('settlements.read');
-  const views = [ ...(canPolicy ? ['policy'] : []), ...(canRevenue ? ['revenue'] : []), ...(canLedger ? ['ledger'] : []) ];
-  useEffect(() => { if (!views.includes(view)) setView(views[0] || 'policy'); }, [views.join(','), view]);
-  return <Page title="Finance workspace" subtitle="Policy governance, platform revenue, and the posted finance ledger.">
-    {!!views.length && <Choice label="Finance section" value={view} values={views} onChange={setView} />}
-    {view === 'policy' && canPolicy && <Policy />}
-    {view === 'revenue' && canRevenue && <Revenue />}
-    {view === 'ledger' && canLedger && <Ledger />}
+  const views = [ ...(canPolicy ? ['Policy'] : []), ...(canRevenue ? ['Platform fees'] : []), ...(canLedger ? ['Ledger'] : []) ];
+  const active = views.includes(view) ? view : views[0];
+  return <Page title="Financial Ledger & Payout" subtitle="Review posted transactions, platform fees and payment policy.">
+    <GrowthBanner title="Business finance" subtitle="Service bookings and settlements" icon="wallet-outline" dark />
+    {!!active && <GrowthTabs active={active} options={views} onChange={setView} />}
+    {active === 'Policy' && <Policy />}
+    {active === 'Platform fees' && <Revenue />}
+    {active === 'Ledger' && <Ledger />}
   </Page>;
 }
 
@@ -86,7 +88,14 @@ function Revenue() {
   const r = useResource(internal, '/reports/financial-summary');
   return <><ErrorNotice message={r.error} />{r.loading ? <Txt>Loading revenue…</Txt> : <>
     <Txt muted>Platform fees from posted vendor settlement releases, separate from booking GMV and customer collections.</Txt>
-    <Stats items={[["Platform fees · last 30 days", money(r.data.current?.platformFees)], ["Settlement releases", r.data.current?.count || 0], ["Vendor payable", money(r.data.current?.vendorPayable)], ["GST recorded", money(r.data.current?.tax)], ["Lifetime platform fees", money(r.data.lifetime?.platformFees)], ["Lifetime releases", r.data.lifetime?.count || 0]]} />
+    {r.data.current && <GrowthMetrics items={[
+      { label: 'Platform fees · last 30 days', value: money(r.data.current.platformFees), icon: 'receipt-outline' },
+      { label: 'Settlement releases', value: r.data.current.count, icon: 'wallet-outline' },
+      { label: 'Vendor payable', value: money(r.data.current.vendorPayable), icon: 'storefront-outline' },
+      { label: 'GST recorded', value: money(r.data.current.tax), icon: 'document-text-outline' },
+      { label: 'Lifetime platform fees', value: money(r.data.lifetime?.platformFees), icon: 'cash-outline' },
+      { label: 'Lifetime releases', value: r.data.lifetime?.count ?? '—', icon: 'time-outline' },
+    ]} />}
   </>}</>;
 }
 

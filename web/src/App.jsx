@@ -1,3 +1,4 @@
+import { isAdminPortalHost, VENDOR_ADMIN_LOGIN } from './lib/adminPortal.js';
 import PageMetadata from './components/PageMetadata.jsx';
 import './components/auraMark.css';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
@@ -116,10 +117,16 @@ export default function App() {
   return <ErrorBoundary><PageMetadata /><Suspense fallback={<FullScreenLoader />}><ApplicationRoutes /></Suspense></ErrorBoundary>;
 }
 
+function VendorAdminRedirect() {
+  useEffect(() => { window.location.replace(VENDOR_ADMIN_LOGIN); }, []);
+  return <FullScreenLoader />;
+}
+
 function ApplicationRoutes() {
   const { search } = useLocation();
   const policyAudience = new URLSearchParams(search).get('for');
   const host = window.location.hostname;
+  const adminHost = isAdminPortalHost(host);
   const vendorHost = /^(vendor|vendors|partner)\.(?:starvnt\.com|localhost)$/i.test(host);
   return (
     <Routes>
@@ -127,11 +134,7 @@ function ApplicationRoutes() {
       <Route 
         path="/" 
         element={
-          host.startsWith('admin.')
-              ? <Navigate to="/admin" replace />
-              : vendorHost
-                ? <PartnerLanding />
-                : <Landing />
+          vendorHost ? <PartnerLanding /> : <Landing />
         } 
       />
       {/* External domain — one auth UI, two portals */}
@@ -160,27 +163,12 @@ function ApplicationRoutes() {
         }
       />
 
-      {/* ADMIN DISABLED for launch 2026-12-01 — uncomment to restore.
-      Internal domain — fully separate admin experience
-      <Route
-        path="/admin/login"
-        element={
-          <AdminAuthProvider>
-            <AdminLogin />
-          </AdminAuthProvider>
-        }
-      />
-      <Route
-        path="/admin/*"
-        element={
-          <AdminAuthProvider>
-            <RequireAdmin>
-              <AdminShell />
-            </RequireAdmin>
-          </AdminAuthProvider>
-        }
-      />
-      */}
+      {adminHost ? <>
+        <Route path="/admin/login" element={<AdminAuthProvider><AdminLogin /></AdminAuthProvider>} />
+        <Route path="/admin/*" element={<AdminAuthProvider><RequireAdmin><AdminShell /></RequireAdmin></AdminAuthProvider>} />
+      </> : (
+        <Route path="/admin/*" element={host === 'partner.starvnt.com' ? <VendorAdminRedirect /> : <Navigate to="/" replace />} />
+      )}
 
       {/* Developer POV Test Authentication Routes (/auth-test) */}
       {DEV_TOOLS_ENABLED && <>

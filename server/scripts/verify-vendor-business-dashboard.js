@@ -263,9 +263,9 @@ try {
   const guestErrors = []; guestPage.on('pageerror', error => guestErrors.push(error.message));
   for (const path of ['/customer', '/vendor', '/admin']) {
     await guestPage.goto(`http://127.0.0.1:5197${path}`, { waitUntil: 'domcontentloaded' });
-    // Admin panel is disabled for launch (2026-12-01): /admin must leave the admin area instead of showing an admin sign-in.
-    await guestPage.waitForURL(path === '/admin' ? (url) => !url.pathname.startsWith('/admin') : '**/login?next=*');
-    check(path === '/admin' ? 'Production /admin is disabled and redirects away from the admin area' : `Production ${path} has a visible protected sign-in destination`, (await guestPage.locator('body').innerText()).trim().length > 100, true);
+    await guestPage.waitForURL(path === '/admin' ? '**/admin/login' : '**/login?next=*');
+    if (path === '/admin') await guestPage.getByRole('heading', { name: 'Sign In to Core', exact: true }).waitFor();
+    check(`Production ${path} has a visible protected sign-in destination`, (await guestPage.locator('body').innerText()).trim().length > 100, true);
   }
   await guestPage.goto('http://127.0.0.1:5197/login?as=customer&next=/customer', { waitUntil: 'domcontentloaded' });
   await guestPage.getByRole('heading', { name: 'Vendor Sign in', exact: true }).waitFor();

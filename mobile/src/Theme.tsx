@@ -6,7 +6,8 @@ import brand from "./brand.generated.json";
 import { vendorPalette } from '../../shared/vendorTheme.js';
 
 type Mode = "light" | "dark";
-const Context = createContext({ mode: "light" as Mode, locked: false, vendor: false, toggle: () => {} });
+export const growthNavy = '#101021';
+const Context = createContext({ mode: "light" as Mode, locked: false, vendor: false, growth: false, toggle: () => {} });
 function browserMode(): Mode {
   try {
     return Platform.OS === "web" &&
@@ -62,6 +63,7 @@ export function ThemeProvider({ children }: React.PropsWithChildren) {
         mode,
         locked: false,
         vendor: false,
+        growth: false,
         toggle: () => setMode((v) => (v === "light" ? "dark" : "light")),
       }}
     >
@@ -82,10 +84,14 @@ export function VendorThemeBoundary({ enabled, children }: React.PropsWithChildr
       document.body.style.backgroundColor = background;
     }
   }, [enabled, inherited.mode]);
-  return <Context.Provider value={enabled ? { mode: 'dark', locked: true, vendor: true, toggle: () => {} } : inherited}>{children}</Context.Provider>;
+  return <Context.Provider value={enabled ? { ...inherited, mode: 'dark', locked: true, vendor: true } : inherited}>{children}</Context.Provider>;
+}
+export function GrowthThemeBoundary({ enabled, children }: React.PropsWithChildren<{ enabled: boolean }>) {
+  const inherited = useTheme();
+  return <Context.Provider value={enabled ? { ...inherited, mode: 'light', locked: true, growth: true } : inherited}>{children}</Context.Provider>;
 }
 export function usePalette() {
-  const { mode, vendor } = useTheme();
+  const { mode, vendor, growth } = useTheme();
   const dark = mode === "dark";
   return {
     ...brand[mode], dark,
@@ -96,5 +102,11 @@ export function usePalette() {
     action: dark ? brand.dark.action : brand.light.accent,
     success: dark ? brand.dark.success : "#059669",
     ...(vendor ? vendorPalette : {}),
+    ...(growth ? {
+      bg: '#f5f5fb', card: '#ffffff', panel: '#ffffff', input: '#ffffff',
+      ink: '#161528', muted: '#525267', soft: '#eee8ff', elevated: '#f3efff',
+      line: '#e5e3ef', lineStrong: '#d8d3eb', accent: '#6425cf', action: '#6425cf',
+      onAccent: '#ffffff', success: '#187447',
+    } : {}),
   };
 }

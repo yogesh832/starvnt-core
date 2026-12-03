@@ -116,6 +116,7 @@ export function VendorWork({ navigation }: any) {
       <MenuRow title="External bookings" icon="calendar-outline" onPress={() => navigation.navigate("VendorExternalBookings")} />
       <MenuRow title="Business & Legal · Agreements" icon="document-text-outline" onPress={() => navigation.navigate("VendorAgreements")} />
       <MenuRow title="Growth Meetings" icon="people-outline" onPress={() => navigation.navigate("VendorMeetings")} />
+      <MenuRow title="Campaign Management" icon="megaphone-outline" onPress={() => navigation.navigate("VendorCampaigns")} />
       <MenuRow title="Social Media Links" icon="link-outline" onPress={() => navigation.navigate("VendorSocialLinks")} />
       <MenuRow
         title="Profile & Hub"

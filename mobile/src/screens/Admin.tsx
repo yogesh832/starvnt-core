@@ -4,7 +4,9 @@ import { AdminFinance } from './AdminFinance';
 import { ProductMetrics } from './ProductMetrics';
 import React, { useEffect, useMemo, useState } from "react";
 import { usePush } from "../Push";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import * as Crypto from 'expo-crypto';
+import * as SecureStore from 'expo-secure-store';
 import { adminListQuery, adminListTabs } from "../adminListQuery";
 import { couponFormPayload } from "../adminOperations";
 import { EventDateField } from "../EventFields";
@@ -17,7 +19,9 @@ import { useSession } from "../auth/Session";
 import { openEvidence } from "./AdminActions";
 import { openPrivateMedia } from '../privateMedia';
 import { adminModules, visibleModules } from "../adminModules";
+import { GrowthBanner, GrowthMetrics, GrowthRow, GrowthTabs } from '../GrowthDesign';
 import {
+  type AdminNotification,
   loadAdminNotifications,
   notificationReadKey,
 } from "../../../web/src/lib/adminNotifications";
@@ -43,14 +47,26 @@ import {
 } from "../ui";
 
 export { AdminHome } from "./Dashboards";
-export function AdminNotifications({ navigation }: any) {
+const notificationIcon = (category: string) => category === 'Important' ? 'alert-circle-outline' :
+  category === 'Sales' ? 'people-outline' : category === 'Operations' ? 'clipboard-outline' : 'notifications-outline';
+type GrowthNotification = AdminNotification & { readKey: string };
+const readKeyPattern = /^[a-f0-9]{32}$/;
+const readLimit = 48;
+
+export function AdminNotifications({ navigation, route }: any) {
   const { revision } = usePush();
   const { admin, can } = useSession();
   const source = useMemo(
     () => ({
       ...internal,
-      call: async () =>
-        loadAdminNotifications(can, (path) => internal.call(path)),
+      call: async () => {
+        const result = await loadAdminNotifications(can, path => internal.call(path));
+        const items = await Promise.all(result.items.map(async item => ({
+          ...item,
+          readKey: (await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, notificationReadKey(item))).slice(0, 32),
+        })));
+        return { ...result, items };
+      },
     }),
     [admin],
   );
@@ -59,44 +75,92 @@ export function AdminNotifications({ navigation }: any) {
     if (revision) void r.refresh();
   }, [revision]);
   const [read, setRead] = useState<string[]>([]);
+  const [readReady, setReadReady] = useState(false);
+  const owner = admin ? id(admin) : '';
+  const storageKey = owner && /^[a-zA-Z0-9_-]+$/.test(owner) ? `starvnt.growth.read.${owner}` : '';
+  useEffect(() => {
+    if (!storageKey) return;
+    let active = true;
+    async function restoreRead() {
+      try {
+        const raw = Platform.OS === 'web' ? localStorage.getItem(storageKey) : await SecureStore.getItemAsync(storageKey);
+        const saved = raw ? JSON.parse(raw) : [];
+        if (active && Array.isArray(saved)) setRead(previous => [...new Set([...saved.filter(key => typeof key === 'string' && readKeyPattern.test(key)), ...previous])].slice(-readLimit));
+      } catch {}
+      finally { if (active) setReadReady(true); }
+    }
+    void restoreRead();
+    return () => { active = false; };
+  }, [storageKey]);
+  useEffect(() => {
+    if (!storageKey || !readReady) return;
+    const value = JSON.stringify(read);
+    if (Platform.OS === 'web') {
+      try { localStorage.setItem(storageKey, value); } catch {}
+    } else {
+      void SecureStore.setItemAsync(storageKey, value).catch(() => {});
+    }
+  }, [storageKey, readReady, read]);
+  const [filter, setFilter] = useState('All');
+  const acknowledged = route.params?.acknowledged;
+  useEffect(() => {
+    if (typeof acknowledged !== 'string' || !readKeyPattern.test(acknowledged)) return;
+    setRead(previous => [...previous.filter(key => key !== acknowledged), acknowledged].slice(-readLimit));
+    navigation.setParams({ acknowledged: undefined });
+  }, [acknowledged, navigation]);
+  const items: GrowthNotification[] = r.data.items || [];
+  const unread = items.filter(item => !read.includes(item.readKey));
+  const important = items.filter(item => item.category === 'Important');
+  const visible = filter === 'Unread' ? unread : filter === 'Important' ? important :
+    filter === 'Operations' ? items.filter(item => item.category === 'Operations') : items;
   return (
     <Page
       {...r}
-      title="Core updates"
-      subtitle="The same permission-aware queues as the web console."
+      title="Notification Centre"
+      subtitle="Review growth and operations updates."
     >
+      <GrowthBanner title="Stay updated" subtitle="Review alerts and open their source queues." icon="notifications-outline" dark />
       {r.data.incomplete && (
         <ErrorNotice message="Some sources could not be refreshed. Available updates are shown below." />
       )}
-      <Button
+      <GrowthMetrics items={[
+        { label: 'All updates', value: items.length, icon: 'notifications-outline' },
+        { label: 'Unread', value: unread.length, icon: 'mail-unread-outline' },
+        { label: 'Important', value: important.length, icon: 'alert-circle-outline', color: '#a43342' },
+      ]} />
+      <GrowthTabs options={['All', 'Unread', 'Important', 'Operations']} active={filter} onChange={setFilter} />
+      {unread.length > 0 && <Button
         title="Mark current updates as read"
         secondary
-        onPress={() => setRead((r.data.items || []).map(notificationReadKey))}
-      />
-      {(r.data.items || []).map((item: any) => (
-        <Card
-          key={item.id}
-          onPress={() => {
-            setRead((v) => [...v, notificationReadKey(item)]);
-            const destination = new URL(item.to, "https://app.starvnt.com");
-            const key = destination.pathname.split("/").pop();
-            if (adminModules.some((m) => m.key === key))
-              navigation.navigate("AdminModule", {
-                module: key,
-                tab: destination.searchParams.get("tab") || undefined,
-              });
-          }}
-        >
-          <Pill>
-            {read.includes(notificationReadKey(item)) ? "READ" : "NEW"}
-          </Pill>
-          <Txt bold>{item.title}</Txt>
-          <Txt muted>{item.body}</Txt>
-        </Card>
-      ))}
-      {!r.data.items?.length && <Empty title="No new Core activity" />}
+        onPress={() => setRead(previous => [...new Set([...previous, ...unread.map(item => item.readKey)])].slice(-readLimit))}
+      />}
+      {visible.map(item => <GrowthRow key={item.id} title={item.title} subtitle={item.body}
+        icon={notificationIcon(item.category)} status={read.includes(item.readKey) ? 'Read' : 'New'}
+        onPress={() => navigation.navigate('GrowthNotice', { item, read: read.includes(item.readKey) })} />)}
+      {!visible.length && <Empty title="No updates in this view" description="New activity appears here as Core queues change." />}
     </Page>
   );
+}
+
+export function GrowthNotice({ navigation, route }: any) {
+  const { admin, activeDomain } = useSession();
+  const item = route.params?.item;
+  if (activeDomain !== 'admin' || !item) return null;
+  const destination = new URL(item.to, 'https://app.starvnt.com');
+  const key = destination.pathname.split('/').pop();
+  const module = visibleModules(admin).find(module => module.key === key);
+  return <Page title="Notification details">
+    <Card>
+      <Pill>{item.category}</Pill>
+      <Txt bold size={20}>{item.title}</Txt>
+      <Txt>{item.body}</Txt>
+      {!!item.createdAt && <Txt muted size={12}>{new Date(item.createdAt).toLocaleString()}</Txt>}
+    </Card>
+    {module && <GrowthRow title={`Open ${module.title}`} icon={notificationIcon(item.category)}
+      onPress={() => navigation.navigate('AdminModule', { module: key, tab: destination.searchParams.get('tab') || undefined })} />}
+    {!route.params.read && <Button title="Mark as read" secondary onPress={() =>
+      navigation.popTo('Main', { screen: 'CoreUpdates', params: { acknowledged: item.readKey } })} />}
+  </Page>;
 }
 export function AdminModule({ route, navigation }: any) {
   const { admin, can } = useSession();
@@ -109,7 +173,7 @@ export function AdminModule({ route, navigation }: any) {
       </Page>
     );
   if (module.key === "availability") return <AdminAvailability />;
-  if (module.key === "revenueCrm") return <RevenueCrm />;
+  if (module.key === "revenueCrm") return <RevenueCrm key={route.params.tab || 'Pipeline'} navigation={navigation} initialView={route.params.tab} />;
   if (module.key === "financeGovernance") return <AdminFinance />;
   if (module.key === "productMetrics") return <ProductMetrics />;
   return (
@@ -221,18 +285,28 @@ function AdminModuleBody({ module, navigation, can, initialTab }: any) {
   const editable =
     module.key === "users" ||
     (module.key === "coupons" && can("settings.update"));
+  const guide = {
+    vendors: { title: 'Vendor Onboarding & Verification', subtitle: 'Review registered vendors and verification evidence.', icon: 'storefront-outline' },
+    automation: { title: 'Automation Centre', subtitle: 'Inspect queued, completed and failed deliveries.', icon: 'flash-outline' },
+    approvals: { title: 'Finance Approval Centre', subtitle: 'Review service finance requests and recorded decisions.', icon: 'checkmark-done-outline' },
+    users: { title: 'Team & Permissions', subtitle: 'Manage staff accounts and Core access.', icon: 'people-outline' },
+    settings: { title: 'Settings', subtitle: 'Review Core configuration and audit activity.', icon: 'settings-outline' },
+    audit: { title: 'Audit Logs', subtitle: 'Review recorded staff and system actions.', icon: 'document-text-outline' },
+    reports: { title: 'Founder Executive Reports', subtitle: 'Core business summary for the last 30 days.', icon: 'bar-chart-outline' },
+  }[module.key as 'vendors' | 'automation' | 'approvals' | 'users' | 'settings' | 'audit' | 'reports'];
   return (
     <Page
       {...r}
-      title={module.title}
-      subtitle="Permission controlled. Every action is verified by Core."
+      title={guide?.title || module.title}
     >
+      {guide && <GrowthBanner title={guide.title} subtitle={guide.subtitle} icon={guide.icon} dark />}
+      {module.key === 'settings' && can('audit.read') && <GrowthRow title="View audit logs" icon="document-text-outline"
+        onPress={() => navigation.navigate('AdminModule', { module: 'audit' })} />}
       {module.key === "automation" && <AutomationHealth />}
       {adminListTabs[module.key] && (
-        <Choice
-          label="View"
-          value={tab}
-          values={adminListTabs[module.key].filter(
+        <GrowthTabs
+          active={tab}
+          options={adminListTabs[module.key].filter(
             (value) =>
               value !== "Pending Approvals" ||
               can("settlements.read") ||
@@ -374,6 +448,12 @@ function AdminModuleBody({ module, navigation, can, initialTab }: any) {
       )}
       {module.key === "reports" && (
         <>
+          {r.data.metrics && <GrowthMetrics items={[
+            { label: 'New customers', value: r.data.metrics.newCustomers, icon: 'people-outline' },
+            { label: 'Bookings created', value: r.data.metrics.bookings, icon: 'calendar-outline' },
+            { label: 'Posted platform fees', value: money(r.data.metrics.revenue), icon: 'wallet-outline' },
+            { label: 'Average vendor review', value: r.data.metrics.averageRating == null ? '—' : Number(r.data.metrics.averageRating).toFixed(2), icon: 'star-outline' },
+          ]} />}
           <ErrorNotice message={exportAction.error} />
           <Button
             title="Export & share report CSV"
@@ -432,7 +512,12 @@ function AdminModuleBody({ module, navigation, can, initialTab }: any) {
             ])}
         />
       )}
-      {rows.map((row, index) => (
+      {rows.map((row, index) => module.key === 'vendors' ? (
+        <GrowthRow key={id(row)} title={row.businessName || 'Vendor'}
+          subtitle={[human(row.category), row.location, row.pendingDocumentCount ? `${row.pendingDocumentCount} pending documents` : ''].filter(Boolean).join(' · ')}
+          status={row.verification?.isVerified ? 'Verified' : human(row.status)} icon="storefront-outline"
+          onPress={() => navigation.navigate('AdminRecord', { module: 'vendors', record: row })} />
+      ) : (
         <Card
           key={id(row) || row.key || index}
           onPress={() =>

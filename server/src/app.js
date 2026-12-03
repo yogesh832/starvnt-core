@@ -1,5 +1,7 @@
 import { nearbyCustomerRoutes, nearbyVendorRoutes, nearbyAdminRoutes } from './locationCommerce/routes.js';
 import revenueCrmRoutes from './admin/routes/revenueCrm.routes.js';
+import growthProspectRoutes from './admin/routes/growthProspects.routes.js';
+import growthContentRoutes from './admin/routes/growthContent.routes.js';
 import { adminAgreementRoutes } from './foundation/agreement.routes.js';
 import vendorCollaborationRoutes from './external/routes/eventCollaboration.routes.js';
 import adminModerationRoutes from './admin/routes/eventModeration.routes.js';
@@ -111,8 +113,7 @@ export function createApp() {
   // ── EXTERNAL domain: single auth for Customers + Vendors ──────────────────
   app.use('/api/auth', externalAuthRoutes);
   app.use('/api/push', pushRoutes('external'));
-  // ADMIN DISABLED for launch 2026-12-01: admin APIs are off in production.
-  // Set ADMIN_PANEL_ENABLED=true on the server to turn them back on. Tests and local dev keep them.
+  // The Vendor OS image enables its authenticated admin API. Other production images default to off.
   const adminApiEnabled = process.env.NODE_ENV !== 'production' || process.env.ADMIN_PANEL_ENABLED === 'true';
   if (adminApiEnabled) app.use('/api/admin/push', pushRoutes('admin'));
 
@@ -138,6 +139,8 @@ export function createApp() {
   app.use('/api/internal', internalRouter);
 
   if (adminApiEnabled) app.use('/api/admin/crm', revenueCrmRoutes);
+  if (adminApiEnabled) app.use('/api/admin/growth/prospects', growthProspectRoutes);
+  if (adminApiEnabled) app.use('/api/admin/growth/content', growthContentRoutes);
   app.use('/api/vendor/collaboration', vendorCollaborationRoutes);
   if (adminApiEnabled) app.use('/api/admin/collaboration', adminModerationRoutes);
   app.use('/api/vendor/workflow', vendorWorkflowRoutes);
@@ -169,7 +172,7 @@ export function createApp() {
   if (adminApiEnabled) app.use('/api/admin/events', adminEventsRoutes);
   if (adminApiEnabled) app.use('/api/admin/disputes', adminDisputesRoutes);
   if (adminApiEnabled) app.use('/api/admin/policy', adminPolicyRoutes);
-  if (adminApiEnabled) app.use('/api/admin/proposal-studio', adminProposalStudioRoutes);
+  if (process.env.NODE_ENV !== 'production') app.use('/api/admin/proposal-studio', adminProposalStudioRoutes);
   if (adminApiEnabled) app.use('/api/admin/settings', adminSettingsRoutes);
   if (adminApiEnabled) app.use('/api/admin/reports', adminReportsRoutes);
   if (adminApiEnabled) app.use('/api/admin/external-users', adminExternalUsersRoutes);

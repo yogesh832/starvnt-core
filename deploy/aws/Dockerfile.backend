@@ -9,6 +9,7 @@ FROM node:22-alpine
 RUN apk add --no-cache chromium font-dejavu font-noto-bengali
 WORKDIR /app
 ENV NODE_ENV=production
+ENV ADMIN_PANEL_ENABLED=true
 COPY --from=dependencies /app /app
 COPY server ./server
 COPY shared ./shared
