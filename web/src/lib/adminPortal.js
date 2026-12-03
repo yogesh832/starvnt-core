@@ -1,6 +1,9 @@
-const vendorHost = 'vendor.starvnt.com';
-export const VENDOR_ADMIN_LOGIN = `https://${vendorHost}/admin/login`;
+const vendorAdminHosts = ['vendor.starvnt.com', 'localhost', '127.0.0.1', 'vendor.localhost'];
 
 export function isAdminPortalHost(host) {
-  return [vendorHost, 'localhost', '127.0.0.1', 'vendor.localhost'].includes(host);
+  return host === 'partner.starvnt.com' || showsStaffSignIn(host);
+}
+
+export function showsStaffSignIn(host) {
+  return vendorAdminHosts.includes(host);
 }
