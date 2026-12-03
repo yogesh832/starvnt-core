@@ -3,7 +3,7 @@ import './components/auraMark.css';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useExternalAuth } from './auth/ExternalAuthContext.jsx';
-import { AdminAuthProvider, useAdminAuth } from './auth/AdminAuthContext.jsx';
+import { AdminAuthProvider } from './auth/AdminAuthContext.jsx';
 import { LogoWord } from './components/ui.jsx';
 
 import Landing from './pages/customer/Landing.jsx';
@@ -14,8 +14,6 @@ const ExternalLogin = lazy(() => import('./pages/external/Login.jsx'));
 const CustomerPortal = lazy(() => import('./pages/customer/CustomerPortal.jsx'));
 const VendorPortal = lazy(() => import('./pages/vendor/VendorPortal.jsx'));
 const ExperiencePage = lazy(() => import('./pages/ExperiencePage.jsx'));
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin.jsx'));
-const AdminShell = lazy(() => import('./pages/admin/AdminShell.jsx'));
 const DevApiTest = lazy(() => import('./pages/DevApiTest.jsx'));
 const DevSingleClickAuth = lazy(() => import('./pages/DevSingleClickAuth.jsx'));
 const PublicPolicyPage = lazy(() => import('./pages/PublicPolicyPage.jsx'));
@@ -96,14 +94,6 @@ function RequireExternal({ type, children }) {
   return children;
 }
 
-/** Admin guard: separate identity domain entirely. */
-function RequireAdmin({ children }) {
-  const { admin, ready } = useAdminAuth();
-  if (!ready) return <FullScreenLoader />;
-  if (!admin) return <Navigate to="/admin/login" replace />;
-  return children;
-}
-
 function RootRedirect() {
   const { user, ready } = useExternalAuth();
   if (!ready) return <FullScreenLoader />;
@@ -118,15 +108,7 @@ export default function App() {
 function ApplicationRoutes() {
   return (
     <Routes>
-      {/* Public landing — guests plan here, partner/admin subdomains redirect appropriately */}
-      <Route 
-        path="/" 
-        element={
-          window.location.hostname.startsWith('admin.')
-            ? <Navigate to="/admin" replace />
-            : PORTAL_SURFACE === 'VENDOR' ? <Navigate to="/vendor" replace /> : <Landing />
-        } 
-      />
+      <Route path="/" element={PORTAL_SURFACE === 'VENDOR' ? <Navigate to="/vendor" replace /> : <Landing />} />
       {/* External domain — independent customer and vendor build surfaces. */}
       <Route path="/login" element={<ExternalLogin />} />
       <Route path="/signup" element={<ExternalLogin />} />
@@ -146,27 +128,7 @@ function ApplicationRoutes() {
       />
       <Route path="/vendor/*" element={PORTAL_SURFACE === 'VENDOR' || MULTI_SURFACE_TEST_PREVIEW ? <RequireExternal type="VENDOR"><VendorPortal /></RequireExternal> : <Navigate to="/customer" replace />} />
 
-      {/* ADMIN DISABLED for launch 2026-12-01 — uncomment to restore.
-      Internal domain — fully separate admin experience
-      <Route
-        path="/admin/login"
-        element={
-          <AdminAuthProvider>
-            <AdminLogin />
-          </AdminAuthProvider>
-        }
-      />
-      <Route
-        path="/admin/*"
-        element={
-          <AdminAuthProvider>
-            <RequireAdmin>
-              <AdminShell />
-            </RequireAdmin>
-          </AdminAuthProvider>
-        }
-      />
-      */}
+      <Route path="/admin/*" element={<Navigate to="/" replace />} />
 
       {/* Developer POV Test Authentication Routes (/auth-test) */}
       {DEV_TOOLS_ENABLED && <>
