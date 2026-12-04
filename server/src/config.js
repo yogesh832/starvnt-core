@@ -81,9 +81,8 @@ export const config = {
   adminRefreshTtlDays: Number(process.env.ADMIN_REFRESH_TOKEN_TTL_DAYS || 7),
   adminRefreshCookieName: process.env.ADMIN_REFRESH_COOKIE_NAME || "starvnt_admin_rt",
   adminAuthRateLimit: Number(process.env.ADMIN_AUTH_RATE_LIMIT || 10),
-  adminMfaRequiredForSuperAdmin: process.env.ADMIN_MFA_REQUIRED_FOR_SUPER_ADMIN === undefined
-    ? isProduction
-    : String(process.env.ADMIN_MFA_REQUIRED_FOR_SUPER_ADMIN).toLowerCase() === "true",
+  // Password sign-in is the default; MFA can still be explicitly enabled.
+  adminMfaRequiredForSuperAdmin: String(process.env.ADMIN_MFA_REQUIRED_FOR_SUPER_ADMIN || "").toLowerCase() === "true",
   adminMfaIssuer: process.env.ADMIN_MFA_ISSUER || "STARVNT Core",
 
   // ── Super admin bootstrap ──
