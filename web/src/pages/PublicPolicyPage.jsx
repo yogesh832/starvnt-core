@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { LogoWord } from '../components/ui.jsx';
 import { PORTAL_SURFACE } from '../lib/portalAccess.js';
 import { useSignupDocuments } from '../lib/useSignupDocuments.js';
+import PrivacyPolicy from './PrivacyPolicy.jsx';
 
 const pages = {
   privacy: { title: 'Privacy Policy', companion: 'Terms of Service', companionPath: '/terms' },
@@ -16,6 +17,9 @@ export default function PublicPolicyPage({ kind = 'privacy' }) {
   const accountType = audience === 'vendor' ? 'VENDOR' : audience === 'customer' ? 'CUSTOMER' : PORTAL_SURFACE;
   const { documents, loading, error } = useSignupDocuments(accountType);
   const document = documents?.find(row => row.kind === kind);
+  if (kind === 'privacy' && accountType === 'CUSTOMER' && !loading && !document) {
+    return <PrivacyPolicy />;
+  }
   const title = kind === 'terms' && accountType === 'VENDOR' ? 'Vendor Terms' : page.title;
   const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || 'support@starvnt.com';
   return <main className="min-h-screen bg-[#f7f7fb] px-4 py-8 sm:px-8">

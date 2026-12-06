@@ -116,6 +116,7 @@ function ApplicationRoutes() {
       <Route path="/experience/:token" element={<ExperiencePage />} />
       <Route path="/event-share/:token/:view" element={<PublicEventContent />} />
       <Route path="/privacy" element={<PublicPolicyPage kind="privacy" />} />
+      <Route path="/privacy-policy" element={<PublicPolicyPage kind="privacy" />} />
       <Route path="/terms" element={<PublicPolicyPage kind="terms" />} />
       <Route path="/vendors/:vendorId" element={<PublicVendorProfile />} />
       <Route
