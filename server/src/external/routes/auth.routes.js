@@ -33,6 +33,7 @@ import {
   normalizePhone,
 } from "../services/otp.service.js";
 import { checkSignupAcceptance, signupDocuments } from "../../foundation/signupDocuments.js";
+import { notifyCustomer, notifyVendor } from "../../notifications/notification.service.js";
 
 const router = Router();
 router.use(nativeAuthTransport(config.refreshCookieName));
@@ -210,6 +211,33 @@ async function createSession(user, req, accountType = user.accountType) {
     accountType,
   });
   user.$locals.activeAccountType = accountType;
+  const firstName = String(user.name || "").trim().split(/\s+/)[0];
+  const nameSuffix = firstName ? `, ${firstName}` : "";
+  try {
+    if (accountType === "VENDOR" && user.vendorOrganization) {
+      await notifyVendor({
+        vendorId: user.vendorOrganization,
+        type: "SYSTEM",
+        priority: "HIGH",
+        templateId: "welcome_vendor",
+        variables: { name_suffix: nameSuffix },
+        link: "/vendor/dashboard",
+        idempotencyKey: `welcome:vendor:${session._id}`,
+      });
+    } else if (accountType === "CUSTOMER") {
+      await notifyCustomer({
+        customerId: user._id,
+        type: "system",
+        priority: "HIGH",
+        templateId: "welcome_customer",
+        variables: { name_suffix: nameSuffix },
+        actionUrl: "/customer",
+        idempotencyKey: `welcome:customer:${session._id}`,
+      });
+    }
+  } catch (err) {
+    console.warn("[auth:welcome-notification]", err?.message || err);
+  }
   return { session, refreshToken };
 }
 

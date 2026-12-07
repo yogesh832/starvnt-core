@@ -1,9 +1,8 @@
 import { config } from "../../config.js";
 import { OtpVerification } from "../models/OtpVerification.js";
 import { ExternalUser } from "../models/ExternalUser.js";
-import nodemailer from "nodemailer";
-import { Resend } from "resend";
 import { randomInt } from "node:crypto";
+import { sendViaResend, sendViaSmtp } from "../../notifications/channels.service.js";
 
 /**
  * Normalizes email by trimming and converting to lowercase.
@@ -59,69 +58,6 @@ function buildOtpMail({ otp, type = "signup" }) {
   return { subject, text, html };
 }
 
-async function sendViaResend({ to, otp, type }) {
-  if (!config.resendApiKey || !config.resendSenderEmail) {
-    return false;
-  }
-
-  const resend = new Resend(config.resendApiKey);
-  const mail = buildOtpMail({ otp, type });
-  const { data, error } = await resend.emails.send({
-    from: `StarVnt Entertainment <${config.resendSenderEmail}>`,
-    to: [to],
-    subject: mail.subject,
-    text: mail.text,
-    html: mail.html,
-  });
-
-  if (error) {
-    const err = new Error(error.message || "Resend email failed");
-    err.provider = "resend";
-    throw err;
-  }
-
-  if (!data?.id) throw Object.assign(new Error('Email provider did not acknowledge the message.'), { provider: 'resend' });
-  return { provider: 'resend', status: 'accepted', messageId: data.id, inboxConfirmed: false };
-}
-
-async function sendViaSmtp({ to, otp, type }) {
-  if (
-    !config.emailServerHost ||
-    !config.emailServerUser ||
-    !config.emailServerPassword ||
-    !config.emailFrom
-  ) {
-    return false;
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: config.emailServerHost,
-    port: config.emailServerPort,
-    secure: config.emailServerPort === 465,
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-    auth: {
-      user: config.emailServerUser,
-      pass: config.emailServerPassword,
-    },
-  });
-  const mail = buildOtpMail({ otp, type });
-
-  const result = await transporter.sendMail({
-    from: `STARVNT <${config.emailFrom}>`,
-    to,
-    subject: mail.subject,
-    text: mail.text,
-    html: mail.html,
-  });
-  const address = value => normalizeEmail(typeof value === 'string' ? value : value?.address);
-  const accepted = (result.accepted || []).some(value => address(value) === normalizeEmail(to));
-  const rejected = [...(result.rejected || []), ...(result.pending || [])].some(value => address(value) === normalizeEmail(to));
-  if (!accepted || rejected) throw Object.assign(new Error('SMTP_RECIPIENT_NOT_ACCEPTED'), { code: 'EENVELOPE' });
-  return { provider: 'smtp', status: 'accepted', messageId: result.messageId || null, inboxConfirmed: false };
-}
-
 /**
  * Generates and sends a 6-digit email OTP via the configured mail provider,
  * saving challenge to OtpVerification collection.
@@ -167,9 +103,10 @@ export async function sendEmailOtp(email, type = "signup") {
 
   let delivery;
   try {
-    const sentWithResend = await sendViaResend({ to: normalized, otp, type });
+    const mail = buildOtpMail({ otp, type });
+    const sentWithResend = await sendViaResend({ to: normalized, ...mail });
     if (!sentWithResend) {
-      const sentWithSmtp = await sendViaSmtp({ to: normalized, otp, type });
+      const sentWithSmtp = await sendViaSmtp({ to: normalized, ...mail });
       if (!sentWithSmtp) throw new Error("EMAIL_OTP_NOT_CONFIGURED");
       delivery = sentWithSmtp;
     } else delivery = sentWithResend;

@@ -6,14 +6,23 @@ import {
   markWorkerStarted,
   markWorkerSuccess,
 } from "../workers/workerHealth.js";
+let wake = null;
+export function wakePushWorker() {
+  wake?.();
+}
 export function startPushWorker() {
   const enabled = config.pushEnabled && !!config.pushProjectId;
   configureWorker("mobile-push", { enabled });
   if (!enabled) return;
   let busy = false;
+  let rerun = false;
   let retryAfter = 0;
   const run = async () => {
-    if (busy || Date.now() < retryAfter) return;
+    if (Date.now() < retryAfter) return;
+    if (busy) {
+      rerun = true;
+      return;
+    }
     busy = true;
     const start = Date.now();
     markWorkerStarted("mobile-push");
@@ -31,7 +40,14 @@ export function startPushWorker() {
       console.warn("[worker:mobile-push]", err.message);
     } finally {
       busy = false;
+      if (rerun) {
+        rerun = false;
+        setTimeout(run, 50).unref();
+      }
     }
+  };
+  wake = () => {
+    setTimeout(run, 0).unref();
   };
   setInterval(run, config.pushWorkerIntervalMs).unref();
   setTimeout(run, 3000).unref();

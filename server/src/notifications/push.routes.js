@@ -7,6 +7,7 @@ import { activeAccountType } from "../external/models/ExternalUser.js";
 import { requireAdminAuth } from "../admin/middleware/requireAdminAuth.js";
 import { PushJob, PushSubscription } from "./push.models.js";
 import { registration } from "./push.contract.js";
+import { wakePushWorker } from "./push.worker.js";
 
 const installationPattern = /^[0-9a-f-]{36}$/i;
 const testWindow = 5 * 60 * 1000;
@@ -73,6 +74,7 @@ export function pushRoutes(domain) {
         job = await PushJob.findOne(key).select("status").lean();
         if (!job) throw err;
       }
+      wakePushWorker();
       res.status(202).json({ status: job.status });
     } catch (err) { next(err); }
   });
@@ -104,6 +106,9 @@ export function pushRoutes(domain) {
         String(existing.sessionId) === String(session._id) &&
         existing.surface === surface;
       const now = new Date();
+      const sessionCreatedAt = session?.createdAt ? new Date(session.createdAt).getTime() : NaN;
+      const freshLogin = Number.isFinite(sessionCreatedAt) && now.getTime() - sessionCreatedAt >= 0 && now.getTime() - sessionCreatedAt < 120000;
+      const boundAt = freshLogin ? new Date(sessionCreatedAt - 1000) : now;
       const update = {
         ...input,
         enabled: true,
@@ -112,7 +117,7 @@ export function pushRoutes(domain) {
         expiresAt: session.expiresAt,
         ...(same
           ? {}
-          : { bindingId: crypto.randomUUID(), boundAt: now, cursor: {} }),
+          : { bindingId: crypto.randomUUID(), boundAt, cursor: {} }),
       };
       // A refreshed provider token replaces the previous installation token for this domain.
       await PushSubscription.deleteMany({
@@ -125,6 +130,7 @@ export function pushRoutes(domain) {
         { $set: update },
         { upsert: true, new: true, runValidators: true },
       );
+      wakePushWorker();
       res.json({ ok: true, bindingId: saved.bindingId });
     } catch (err) {
       if (err.status)
