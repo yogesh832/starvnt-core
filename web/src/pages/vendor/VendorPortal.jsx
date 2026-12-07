@@ -378,7 +378,7 @@ export default function VendorPortal() {
 
   const navItems = [
     { to: 'dashboard', label: 'Home', icon: 'dashboard' },
-    // { to: 'enquiries', label: 'Leads & CRM', icon: 'message', badge: navBadge('enquiries', badgeCounts.enquiriesCount) },
+    { to: 'enquiries', label: 'Enquiries', icon: 'message', badge: navBadge('enquiries', badgeCounts.enquiriesCount) },
     { to: 'quotes', label: 'Quotes & Proposals', icon: 'quotes', badge: navBadge('quotes', badgeCounts.quotesCount) },
     { to: 'bookings', label: 'Bookings & Operations', icon: 'bookings', badge: navBadge('bookings', badgeCounts.bookingsCount) },
     { to: 'payments', label: 'Finance & Payments', icon: 'payments' },
