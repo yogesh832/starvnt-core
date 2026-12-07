@@ -1,4 +1,4 @@
-export const PUSH_CHANNEL = "starvnt-updates";
+export const PUSH_CHANNEL = "starvnt-updates-v2";
 export function registration(body, identity, projectId) {
   if (!projectId)
     throw Object.assign(new Error("Push delivery is not configured."), {
