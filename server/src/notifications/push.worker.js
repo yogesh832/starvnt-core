@@ -20,10 +20,12 @@ export function startPushWorker() {
     try {
       const result = await runPushBatch();
       if (result.configurationError)
+        throw new Error("PUSH_EXPO_AUTHORIZATION_INVALID");
+      if (result.credentialErrors)
         throw new Error("PUSH_PROVIDER_CREDENTIALS_INVALID");
       markWorkerSuccess("mobile-push", Date.now() - start);
     } catch (err) {
-      if (err.message === "PUSH_PROVIDER_CREDENTIALS_INVALID")
+      if (err.message === "PUSH_EXPO_AUTHORIZATION_INVALID")
         retryAfter = Date.now() + 300000;
       markWorkerError("mobile-push", err, Date.now() - start);
       console.warn("[worker:mobile-push]", err.message);

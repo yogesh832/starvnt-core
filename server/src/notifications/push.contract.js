@@ -4,13 +4,16 @@ export function registration(body, identity, projectId) {
     throw Object.assign(new Error("Push delivery is not configured."), {
       status: 503,
     });
+  if (body.projectId !== projectId)
+    throw Object.assign(new Error("This app build belongs to a different push project than the server."), {
+      status: 400, code: "PUSH_PROJECT_MISMATCH",
+    });
   if (
     !/^[a-f0-9-]{36}$/i.test(body.installationId || "") ||
     !/^(ExponentPushToken|ExpoPushToken)\[[a-zA-Z0-9_-]+\]$/.test(
       body.token || "",
     ) ||
-    !["android", "ios"].includes(body.platform) ||
-    body.projectId !== projectId
+    !["android", "ios"].includes(body.platform)
   ) {
     throw Object.assign(new Error("Invalid push registration."), {
       status: 400,

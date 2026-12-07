@@ -387,8 +387,9 @@ export async function deliverOne(
   }
 }
 
-export async function runPushBatch() {
+export async function runPushBatch({ deliver = deliverOne } = {}) {
   let configurationError = false;
+  let credentialErrors = 0;
   const bindings = PushSubscription.find({
     enabled: true,
     expiresAt: { $gt: new Date() },
@@ -425,18 +426,16 @@ export async function runPushBatch() {
       { sort: { priorityRank: 1, nextAttemptAt: 1 }, new: true },
     ).lean();
     if (!job) break;
-    const result = await deliverOne(job);
-    if (
-      [
-        "InvalidCredentials",
-        "MismatchSenderId",
-        "EXPO_HTTP_401",
-        "EXPO_HTTP_403",
-      ].includes(result?.lastError)
-    ) {
+    const result = await deliver(job);
+    if (["InvalidCredentials", "MismatchSenderId"].includes(result?.lastError)) {
+      // Provider credentials can fail for one platform or build. The failing
+      // job already has its own backoff, so the other devices can still drain.
+      credentialErrors++;
+    }
+    if (["EXPO_HTTP_401", "EXPO_HTTP_403"].includes(result?.lastError)) {
       configurationError = true;
       break;
     }
   }
-  return { configurationError };
+  return { configurationError, credentialErrors };
 }
