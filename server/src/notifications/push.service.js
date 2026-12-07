@@ -305,6 +305,7 @@ export async function deliverOne(
     if (recent >= 5) return finish({ status: 'QUEUED', nextAttemptAt: new Date(Date.now() + 60000), lastError: 'THROTTLED', attempts: Math.max(0, (job.attempts || 1) - 1) });
   }
   const receipt = !!job.ticketId;
+  const deviceTest = job.type === "device_push_test";
   const tokenHash = crypto
     .createHash("sha256")
     .update(binding.token)
@@ -328,7 +329,7 @@ export async function deliverOne(
       return finish({
         status: "RECEIPT",
         receiptAttempts: (job.receiptAttempts || 0) + 1,
-        nextAttemptAt: new Date(Date.now() + 600000),
+        nextAttemptAt: new Date(Date.now() + (deviceTest && (job.receiptAttempts || 0) < 5 ? 30000 : 600000)),
       });
     }
     if (!result || !["ok", "error"].includes(result.status))
@@ -367,7 +368,7 @@ export async function deliverOne(
       status: "RECEIPT",
       ticketId: result.id,
       tokenHash,
-      nextAttemptAt: new Date(Date.now() + 900000),
+      nextAttemptAt: new Date(Date.now() + (deviceTest ? 15000 : 900000)),
       lastError: "",
     });
   } catch (err) {

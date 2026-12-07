@@ -71,6 +71,15 @@ test('device diagnostics reflect configuration and queue a test only for its cur
     return [{ status: 'ok', id: 'fixture-ticket' }];
   } });
   assert.equal(sent.status, 'RECEIPT');
+  assert.ok(new Date(sent.nextAttemptAt).getTime() - Date.now() <= 15000);
+  const pending = await deliverOne(await PushJob.findById(job._id).lean(), { request: async (endpoint, body) => {
+    assert.equal(endpoint, 'getReceipts');
+    assert.deepEqual(body, { ids: ['fixture-ticket'] });
+    return {};
+  } });
+  assert.equal(pending.status, 'RECEIPT');
+  assert.ok(new Date(pending.nextAttemptAt).getTime() - Date.now() <= 30000);
+  assert.equal((await PushJob.findById(job._id).lean()).ticketId, 'fixture-ticket');
   await deliverOne(await PushJob.findById(job._id).lean(), { request: async (endpoint) => {
     assert.equal(endpoint, 'getReceipts');
     return { 'fixture-ticket': { status: 'ok' } };
