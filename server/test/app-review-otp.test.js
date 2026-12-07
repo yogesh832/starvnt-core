@@ -5,6 +5,7 @@ import { transformSync } from 'esbuild';
 
 function fixture({ reviewAccountExists = true } = {}) {
   const records = new Map();
+  const mail = [];
   const config = {
     appReviewEmail: 'indus-review@starvnt.com',
     appReviewOtp: '74829163',
@@ -32,8 +33,13 @@ function fixture({ reviewAccountExists = true } = {}) {
     '../../config.js': { config },
     '../models/OtpVerification.js': { OtpVerification },
     '../models/ExternalUser.js': { ExternalUser: { exists: async ({ email }) => reviewAccountExists && email === config.appReviewEmail } },
-    nodemailer: { createTransport: () => ({ sendMail: async ({ to }) => ({ accepted: [to], rejected: [] }) }) },
-    resend: { Resend: class {} },
+    '../../notifications/channels.service.js': {
+      sendViaResend: async () => false,
+      sendViaSmtp: async ({ to, text }) => {
+        mail.push({ to, text });
+        return { provider: 'smtp', status: 'accepted', inboxConfirmed: false };
+      },
+    },
     'node:crypto': { randomInt: () => 345678 },
   };
   const source = readFileSync(new URL('../src/external/services/emailOtp.service.js', import.meta.url), 'utf8');
@@ -43,7 +49,7 @@ function fixture({ reviewAccountExists = true } = {}) {
     assert.ok(modules[name], `Unexpected dependency: ${name}`);
     return modules[name];
   }, module, module.exports);
-  return { ...module.exports, records };
+  return { ...module.exports, records, mail };
 }
 
 test('review OTP requires a fresh challenge for the exact account and is never emailed', async () => {
@@ -52,6 +58,7 @@ test('review OTP requires a fresh challenge for the exact account and is never e
   const result = await f.sendEmailOtp('indus-review@starvnt.com');
   assert.equal(result.emailSent, false);
   assert.equal(result.delivery.provider, 'app-review');
+  assert.deepEqual(f.mail, []);
   assert.equal(f.records.get('indus-review@starvnt.com').otp, '74829163');
   assert.equal((await f.verifyEmailOtp('indus-review@starvnt.com', '74829163')).valid, true);
 });
@@ -71,6 +78,9 @@ test('matching email without a review-account marker still uses a normal emailed
   const result = await f.sendEmailOtp('indus-review@starvnt.com');
   assert.equal(result.emailSent, true);
   assert.equal(result.delivery.provider, 'smtp');
+  assert.equal(f.mail.length, 1);
+  assert.equal(f.mail[0].to, 'indus-review@starvnt.com');
+  assert.match(f.mail[0].text, /345678/);
   assert.equal(f.records.get('indus-review@starvnt.com').otp, '345678');
   assert.equal((await f.verifyEmailOtp('indus-review@starvnt.com', '74829163')).valid, false);
 });
