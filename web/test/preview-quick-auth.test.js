@@ -20,7 +20,7 @@ test('customer-dev preview accepts each quick-auth role on its dashboard', async
   assert.equal(api.token, 'test-token');
   await assert.rejects(
     acceptPortalSession({ user: vendor }, api, () => true, activePortalSurface('/customer')),
-    /vendor dashboard/i,
+    /partner dashboard/i,
   );
   assert.equal(api.token, null);
 });

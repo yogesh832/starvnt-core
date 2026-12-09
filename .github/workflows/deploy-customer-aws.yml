@@ -30,7 +30,7 @@ jobs:
         env:
           VITE_API_URL: https://app.starvnt.com
           VITE_CUSTOMER_PORTAL_URL: https://starvnt.com
-          VITE_VENDOR_PORTAL_URL: https://vendor.starvnt.com
+          VITE_VENDOR_PORTAL_URL: https://partner.starvnt.com
         run: npm run build -w web
       - name: Build production container
         run: docker build --tag starvnt-customer:ci --build-arg DEPLOY_SHA=ci --file deploy/aws/Dockerfile.customer .
@@ -90,5 +90,5 @@ jobs:
           actual=$(curl --fail --silent https://customer-preview.starvnt.com/deployment.json | jq -r .commit)
           [[ "$actual" == "$DEPLOY_SHA" ]]
           curl --fail --silent https://app.starvnt.com/api/health
-          curl --fail --silent https://vendor.starvnt.com/ >/dev/null
+          curl --fail --silent https://partner.starvnt.com/ >/dev/null
           echo "### Customer release $DEPLOY_SHA" >> "$GITHUB_STEP_SUMMARY"

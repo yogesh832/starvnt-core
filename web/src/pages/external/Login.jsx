@@ -39,7 +39,6 @@ export default function ExternalLogin() {
     loginWithOtp,
     loginWithWidgetOtp,
     user,
-    sessionError,
     clearSessionError,
   } = useExternalAuth();
   const { dark, toggle: toggleTheme } = useTheme();
@@ -103,7 +102,7 @@ export default function ExternalLogin() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
   const [portalMismatch, setPortalMismatch] = useState(null);
-  const mismatch = portalMismatch || sessionError;
+  const mismatch = portalMismatch;
   const [busy, setBusy] = useState(false);
   const googleBtnRef = useRef(null);
   function clearLoginError() {
@@ -170,7 +169,7 @@ export default function ExternalLogin() {
     return () => { cancelled = true; };
   }, [authMethod]);
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => { clearLoginError(); setForm({ ...form, [k]: e.target.value }); };
 
   // ── Handler 1: Email & Password ───────────────────────────────────────────
   async function handleEmailSubmit(e) {
@@ -241,7 +240,7 @@ export default function ExternalLogin() {
         INVALID_CREDENTIALS: "Incorrect email or password.",
         ACCOUNT_TYPE_MISMATCH:
           err.data?.message || "Please sign in to your customer account.",
-        EMAIL_IN_USE: `That email is already registered — sign in on this tab to use it as a ${accountType === "VENDOR" ? "vendor" : "customer"}.`,
+        EMAIL_IN_USE: `That email is already registered — sign in on this tab to use it as a ${accountType === "VENDOR" ? "partner" : "customer"}.`,
         WEAK_PASSWORD: "Password needs 8+ chars with a letter and a number.",
         BUSINESS_NAME_REQUIRED: "Please add your brand / business name.",
         RATE_LIMITED: "Too many attempts — wait a few minutes and retry.",
@@ -532,7 +531,7 @@ export default function ExternalLogin() {
               <LogoWord
                 light={true}
                 sub={
-                  accountType === "VENDOR" ? "Vendor OS" : "Events. Simplified."
+                  accountType === "VENDOR" ? "Partner OS" : "Events. Simplified."
                 }
               />
               <span className="text-[11px] font-bold text-white/90 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
@@ -554,7 +553,7 @@ export default function ExternalLogin() {
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                 {mode === "login"
                   ? accountType === "VENDOR"
-                    ? "Welcome back to Vendor OS."
+                    ? "Welcome back to Partner OS."
                     : "Welcome back."
                   : accountType === "VENDOR"
                     ? "Scale your Event Studio."
@@ -564,7 +563,7 @@ export default function ExternalLogin() {
               <p className="mt-2.5 text-white/85 text-xs sm:text-sm leading-relaxed max-w-sm">
                 {accountType === "VENDOR"
                   ? "Manage client enquiries, send quotes, and review booking and payment records."
-                  : "Sign in to plan your event, review vendor quotes, and manage booking details."}
+                  : "Sign in to plan your event, review partner quotes, and manage booking details."}
               </p>
 
               {/* Trust highlights */}
@@ -609,7 +608,7 @@ export default function ExternalLogin() {
                     ) : (
                       <>
                         <b className="font-semibold text-white">
-                          Vendor profiles and services
+                          Partner profiles and services
                         </b>{" "}
                         for your event
                       </>
@@ -662,12 +661,12 @@ export default function ExternalLogin() {
                   </h2>
                   <p className="text-xs text-muted mt-0.5">
                     {accountType === "VENDOR"
-                      ? "Operating as Verified Vendor / Brand"
+                      ? "Operating as Verified Partner / Brand"
                       : "Plan and manage your events"}
                   </p>
                 </div>
 
-                <span className="rounded-xl bg-lavender px-3 py-1.5 text-xs font-bold text-navy">{accountType === 'VENDOR' ? 'Vendor OS' : 'Customer OS'}</span>
+                <span className="rounded-xl bg-lavender px-3 py-1.5 text-xs font-bold text-navy">{accountType === 'VENDOR' ? 'Partner OS' : 'Customer OS'}</span>
               </div>
 
               {/* 3 Authentication Option Tabs */}
@@ -771,7 +770,7 @@ export default function ExternalLogin() {
                   <button type="button" className="underline" onClick={() => setDocumentsRevision(value => value + 1)}>Signup documents unavailable. Retry</button>}
                 {signupDocuments.required && documentReferences.length === 2 && <>
                   <div className="flex flex-wrap gap-4">
-                    <a className="underline" href={`/terms?for=${accountType.toLowerCase()}`} target="_blank" rel="noreferrer">{accountType === 'VENDOR' ? 'Vendor Terms' : 'Terms of Service'}</a>
+                    <a className="underline" href={`/terms?for=${accountType.toLowerCase()}`} target="_blank" rel="noreferrer">{accountType === 'VENDOR' ? 'Partner Terms' : 'Terms of Service'}</a>
                     <a className="underline" href={`/privacy?for=${accountType.toLowerCase()}`} target="_blank" rel="noreferrer">Privacy Policy</a>
                   </div>
                   <label className="flex min-h-11 items-center gap-2">
@@ -783,8 +782,8 @@ export default function ExternalLogin() {
               {/* Email OTP delivery notice */}
               {authMethod === "EMAIL" && emailOtpSent && !emailOtpVerified && emailDeliveryNotice && <p role="status" className="mb-3 rounded-xl bg-primary/10 p-3 text-sm text-ink dark:text-slate-200">{emailDeliveryNotice}</p>}
 
-              {/* Portal mismatch — session had a vendor account; show a friendly redirect notice */}
-              {mismatch && !error && (
+              {/* Portal mismatch is shown only after an explicit sign-in attempt. */}
+              {mismatch && (
                 <div role="status" className="mt-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 flex items-start gap-3 animate-fade">
                   <span className="text-amber-500 mt-0.5 shrink-0">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -792,20 +791,20 @@ export default function ExternalLogin() {
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-amber-800">You were signed in as a {mismatch.accountType === 'VENDOR' ? 'Vendor' : 'Customer'}.</p>
-                    <p className="text-[11px] text-amber-700 mt-0.5">Sign in below as a customer, or go to the {mismatch.accountType === 'VENDOR' ? 'Vendor' : 'Customer'} portal.</p>
+                    <p className="text-xs font-semibold text-amber-800">This account is registered as a {mismatch.accountType === 'VENDOR' ? 'Partner' : 'Customer'}.</p>
+                    <p className="text-[11px] text-amber-700 mt-0.5">Sign in below as a customer, or go to the {mismatch.accountType === 'VENDOR' ? 'Partner' : 'Customer'} portal.</p>
                     <a
                       className="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-amber-800 underline underline-offset-2"
                       href={portalLoginUrl(mismatch.accountType)}
                     >
-                      Go to {mismatch.accountType === 'VENDOR' ? 'Vendor' : 'Customer'} portal →
+                      Go to {mismatch.accountType === 'VENDOR' ? 'Partner' : 'Customer'} portal →
                     </a>
                   </div>
                 </div>
               )}
 
               {/* Login / form error */}
-              {error && (
+              {error && !mismatch && (
                 <div role="alert" className="mt-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2 animate-fade">
                   <svg
                     className="w-4 h-4 text-rose-500 shrink-0 mt-0.5"
@@ -1218,7 +1217,7 @@ export default function ExternalLogin() {
                       >
                         {busy
                           ? "Verifying OTP…"
-                          : `Verify & Sign In as ${accountType === "VENDOR" ? "Vendor" : "Customer"}`}
+                          : `Verify & Sign In as ${accountType === "VENDOR" ? "Partner" : "Customer"}`}
                       </button>
 
                       <div className="flex justify-between items-center text-xs text-muted pt-1">
@@ -1248,7 +1247,7 @@ export default function ExternalLogin() {
                   {mode === "register" && accountType === "VENDOR" && (
                     <div className="space-y-3 p-3 bg-gray-50 rounded-2xl border border-gray-200/80 mb-3">
                       <div className="text-xs font-bold text-navy">
-                        Vendor Registration Details:
+                        Partner Registration Details:
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-ink/80 mb-1">
@@ -1322,7 +1321,7 @@ export default function ExternalLogin() {
                     </svg>
                     {busy
                       ? "Authenticating…"
-                      : `Continue with Google as ${accountType === "VENDOR" ? "Vendor" : "Customer"}`}
+                      : `Continue with Google as ${accountType === "VENDOR" ? "Partner" : "Customer"}`}
                   </button>
                 </div>
               )}
