@@ -47,7 +47,7 @@ test('native portal link strips secrets and rejects unsafe destination protocols
     process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = 'https://vendor.example.test/x?token=secret';
     assert.equal(portalLoginUrl('VENDOR'), 'https://vendor.example.test/login');
     process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = 'javascript:alert(1)';
-    assert.equal(portalLoginUrl('VENDOR'), 'https://vendor.starvnt.com/login');
+    assert.equal(portalLoginUrl('VENDOR'), 'https://partner.starvnt.com/login');
   } finally { if (original === undefined) delete process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL; else process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = original; }
 });
 
