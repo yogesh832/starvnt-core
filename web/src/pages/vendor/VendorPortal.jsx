@@ -414,7 +414,7 @@ export default function VendorPortal() {
       <aside id="vendor-navigation" ref={navigationPanel} aria-label="Vendor navigation" role={navOpen && compactNavigation ? 'dialog' : undefined} aria-modal={navOpen && compactNavigation ? true : undefined} data-collapsed={isSidebarMini} className={`vendor-sidebar fixed md:static top-0 left-0 h-full min-h-0 z-40 bg-white flex flex-col shrink-0 border-r border-gray-100 transition-all duration-300 ease-in-out ${isSidebarMini ? 'lg:w-20 w-64' : 'w-64'} ${navOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible md:visible -translate-x-full md:translate-x-0'}`}>
         <div className={`vendor-sidebar-brand px-4 py-4 flex items-center ${isSidebarMini ? 'lg:justify-center' : 'justify-between'} border-b border-gray-100 lg:border-none relative h-[68px] shrink-0`}>
           <div className={`vendor-sidebar-word ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
-            <LogoWord sub="Vendor OS" />
+            <LogoWord sub="Partner OS" />
           </div>
           <div className={`vendor-sidebar-mark ${isSidebarMini ? 'hidden lg:grid' : 'hidden'} place-items-center shrink-0`}><LogoMark size={28} /></div>
           <button
@@ -473,7 +473,7 @@ export default function VendorPortal() {
           )}
           <div className={`vendor-sidebar-account-text flex-1 min-w-0 ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
             <div className="text-xs font-bold truncate text-navy">{businessName || user?.fullName}</div>
-            <div className="text-[10px] text-muted truncate">{category ? `Vendor · ${category}` : user?.email}</div>
+            <div className="text-[10px] text-muted truncate">{category ? `Partner · ${category}` : user?.email}</div>
           </div>
           <button
             onClick={handleLogout}
@@ -508,7 +508,7 @@ export default function VendorPortal() {
             <VendorGlobalSearch />
           </div>
 
-          <span className="lg:hidden text-sm font-bold text-navy truncate">Vendor Business OS</span>
+          <span className="lg:hidden text-sm font-bold text-navy truncate">Partner Business OS</span>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 ml-auto shrink-0">
             {/* Aura+ assistant */}
@@ -596,7 +596,7 @@ export default function VendorPortal() {
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-muted truncate max-w-[150px]">Vendor • {category || 'Profile Incomplete'}</div>
+                  <div className="text-[10px] text-muted truncate max-w-[150px]">Partner • {category || 'Profile Incomplete'}</div>
                 </div>
                 <Icon name="chevronDown" size={14} className={`hidden sm:block text-muted transition ${profileOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -705,7 +705,7 @@ export default function VendorPortal() {
                 3. Ticket orders & ticket payments
                 4. Ticket refunds & ticket settlements
                 5. Ticketing-specific workflows, admissions & scanner modules
-                Keep ordinary vendor quotes, client bookings and service payments separate. */}
+                Keep ordinary partner quotes, client bookings and service payments separate. */}
             {VENDOR_QR_ENABLED && <Route path="experience-qr" element={<CustomerGrowth mode="qr" />} />}
             <Route path="growth" element={<CustomerGrowth mode="growth" />} />
             <Route path="seo" element={<SeoGrowth />} />

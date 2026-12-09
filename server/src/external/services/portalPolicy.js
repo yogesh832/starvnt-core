@@ -1,3 +1,4 @@
+import { partnerPortalOrigin } from '../../../../shared/portalBranding.js';
 import { config } from '../../config.js';
 
 const surfaces = ['CUSTOMER', 'VENDOR'];
@@ -17,13 +18,13 @@ export function requestedSurface(req, allowBody = true) {
 }
 
 export function portalMismatch(accountType) {
-  const label = accountType === 'VENDOR' ? 'vendor' : 'customer';
-  const configured = config[`${label}PortalUrl`];
+  const label = accountType === 'VENDOR' ? 'partner' : 'customer';
+  const configured = config[`${accountType.toLowerCase()}PortalUrl`];
   let url;
   try {
-    url = new URL(configured);
+    url = new URL(accountType === 'VENDOR' ? partnerPortalOrigin(configured) : configured);
     if (url.protocol !== 'https:' && !(['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol === 'http:')) throw new Error();
-  } catch { url = new URL(accountType === 'CUSTOMER' ? 'https://starvnt-core.vercel.app' : 'https://vendor.starvnt.com'); }
+  } catch { url = new URL(accountType === 'CUSTOMER' ? 'https://starvnt-core.vercel.app' : 'https://partner.starvnt.com'); }
   url.pathname = '/login'; url.search = ''; url.hash = '';
   return {
     error: 'ACCOUNT_TYPE_MISMATCH', accountType,

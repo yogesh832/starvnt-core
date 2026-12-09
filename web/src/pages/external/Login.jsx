@@ -266,8 +266,8 @@ export default function ExternalLogin() {
       const map = {
         INVALID_CREDENTIALS: "Incorrect email or password.",
         ACCOUNT_TYPE_MISMATCH:
-          err.data?.message || "Choose the Customer or Vendor tab for this account and try again.",
-        EMAIL_IN_USE: "That email is already registered. Choose the matching Customer or Vendor tab to sign in.",
+          err.data?.message || "Choose the Customer or Partner tab for this account and try again.",
+        EMAIL_IN_USE: "That email is already registered. Choose the matching Customer or Partner tab to sign in.",
         WEAK_PASSWORD: "Password needs 8+ chars with a letter and a number.",
         BUSINESS_NAME_REQUIRED: "Please add your brand / business name.",
         RATE_LIMITED: "Too many attempts — wait a few minutes and retry.",
@@ -359,7 +359,7 @@ export default function ExternalLogin() {
       setPortalMismatch(err.data?.error === 'ACCOUNT_TYPE_MISMATCH' ? err.data : null);
       setError(
         err.data?.error === "ACCOUNT_TYPE_MISMATCH"
-          ? err.data?.message || "Choose the Customer or Vendor tab for this account and try again."
+          ? err.data?.message || "Choose the Customer or Partner tab for this account and try again."
           : err.message || err.data?.error || "Google sign-in failed.",
       );
     } finally {
@@ -448,7 +448,7 @@ export default function ExternalLogin() {
             setPortalMismatch(err.data?.error === 'ACCOUNT_TYPE_MISMATCH' ? err.data : null);
             setError(
               err.data?.error === "ACCOUNT_TYPE_MISMATCH"
-                ? err.data?.message || "Choose the Customer or Vendor tab for this account and try again."
+                ? err.data?.message || "Choose the Customer or Partner tab for this account and try again."
                 : err.message || err.data?.error || "OTP verification failed.",
             );
           } finally {
@@ -519,7 +519,7 @@ export default function ExternalLogin() {
         OTP_EXPIRED_OR_NOT_FOUND: "OTP expired. Please request a new one.",
         TOO_MANY_ATTEMPTS: "Too many failed attempts. Request a new OTP.",
         ACCOUNT_TYPE_MISMATCH:
-          err.data?.message || "Choose the Customer or Vendor tab for this account and try again.",
+          err.data?.message || "Choose the Customer or Partner tab for this account and try again.",
       };
       setError(
         map[err.data?.error] || err.message || "OTP verification failed.",
@@ -558,7 +558,7 @@ export default function ExternalLogin() {
               <LogoWord
                 light={true}
                 sub={
-                  accountType === "VENDOR" ? "Vendor OS" : "Events. Simplified."
+                  accountType === "VENDOR" ? "Partner OS" : "Events. Simplified."
                 }
               />
               <span className="text-[11px] font-bold text-white/90 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
@@ -580,7 +580,7 @@ export default function ExternalLogin() {
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                 {mode === "login"
                   ? accountType === "VENDOR"
-                    ? "Welcome back to Vendor OS."
+                    ? "Welcome back to Partner OS."
                     : "Welcome back."
                   : accountType === "VENDOR"
                     ? "Scale your Event Studio."
@@ -590,7 +590,7 @@ export default function ExternalLogin() {
               <p className="mt-2.5 text-white/85 text-xs sm:text-sm leading-relaxed max-w-sm">
                 {accountType === "VENDOR"
                   ? "Manage client enquiries, send quotes, and review booking and payment records."
-                  : "Sign in to plan your event, review vendor quotes, and manage booking details."}
+                  : "Sign in to plan your event, review partner quotes, and manage booking details."}
               </p>
 
               {/* Trust highlights */}
@@ -635,7 +635,7 @@ export default function ExternalLogin() {
                     ) : (
                       <>
                         <b className="font-semibold text-white">
-                          Vendor profiles and services
+                          Partner profiles and services
                         </b>{" "}
                         for your event
                       </>
@@ -708,11 +708,11 @@ export default function ExternalLogin() {
                 <div>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-navy tracking-tight">
                     {mode === "login"
-                      ? `${accountType === 'VENDOR' ? 'Vendor' : 'Customer'} Sign in`
-                      : `Create ${accountType === 'VENDOR' ? 'Vendor' : 'Customer'} Account`}
+                      ? `${accountType === 'VENDOR' ? 'Partner' : 'Customer'} Sign in`
+                      : `Create ${accountType === 'VENDOR' ? 'Partner' : 'Customer'} Account`}
                   </h2>
                   <p className="text-xs text-muted mt-0.5">
-                    {accountType === 'VENDOR' ? 'For your business and vendor services' : 'Plan and manage your events'}
+                    {accountType === 'VENDOR' ? 'For your business and partner services' : 'Plan and manage your events'}
                   </p>
                 </div>
 
@@ -830,7 +830,7 @@ export default function ExternalLogin() {
                       d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <div><span>{mismatch?.message || error}</span>{mismatch && <a className="block mt-2 font-bold underline" href={portalLoginUrl(mismatch.accountType)}>Go to {mismatch.accountType === 'VENDOR' ? 'vendor' : 'customer'} dashboard login →</a>}</div>
+                  <div><span>{mismatch?.message || error}</span>{mismatch && <a className="block mt-2 font-bold underline" href={portalLoginUrl(mismatch.accountType)}>Go to {mismatch.accountType === 'VENDOR' ? 'partner' : 'customer'} dashboard login →</a>}</div>
                 </div>
               )}
 
@@ -840,7 +840,7 @@ export default function ExternalLogin() {
                   <button type="button" className="underline" onClick={() => setDocumentsRevision(value => value + 1)}>Signup documents unavailable. Retry</button>}
                 {signupDocuments.required && documentReferences.length === 2 && <>
                   <div className="flex flex-wrap gap-4">
-                    <a className="underline" href="/terms?for=vendor" target="_blank" rel="noreferrer">Vendor Terms</a>
+                    <a className="underline" href="/terms?for=vendor" target="_blank" rel="noreferrer">Partner Terms</a>
                     <a className="underline" href="/privacy?for=vendor" target="_blank" rel="noreferrer">Privacy Policy</a>
                   </div>
                   <label className="flex min-h-11 items-center gap-2">
@@ -1204,7 +1204,7 @@ export default function ExternalLogin() {
                       >
                         {busy
                           ? "Verifying OTP…"
-                          : `Verify & Sign In as ${accountType === "VENDOR" ? "Vendor" : "Customer"}`}
+                          : `Verify & Sign In as ${accountType === "VENDOR" ? "Partner" : "Customer"}`}
                       </button>
 
                       <div className="flex justify-between items-center text-xs text-muted pt-1">
@@ -1234,7 +1234,7 @@ export default function ExternalLogin() {
                   {mode === "register" && accountType === "VENDOR" && (
                     <div className="space-y-3 p-3 bg-gray-50 rounded-2xl border border-gray-200/80 mb-3">
                       <div className="text-xs font-bold text-navy">
-                        Vendor Registration Details:
+                        Partner Registration Details:
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-ink/80 mb-1">
@@ -1308,7 +1308,7 @@ export default function ExternalLogin() {
                     </svg>
                     {busy
                       ? "Authenticating…"
-                      : `Continue with Google as ${accountType === "VENDOR" ? "Vendor" : "Customer"}`}
+                      : `Continue with Google as ${accountType === "VENDOR" ? "Partner" : "Customer"}`}
                   </button>
                 </div>
               )}

@@ -268,7 +268,7 @@ try {
     check(`Production ${path} has a visible protected sign-in destination`, (await guestPage.locator('body').innerText()).trim().length > 100, true);
   }
   await guestPage.goto('http://127.0.0.1:5197/login?as=customer&next=/customer', { waitUntil: 'domcontentloaded' });
-  await guestPage.getByRole('heading', { name: 'Vendor Sign in', exact: true }).waitFor();
+  await guestPage.getByRole('heading', { name: 'Partner Sign in', exact: true }).waitFor();
   check('A fresh visit to the legacy customer login URL shows no account mismatch', await guestPage.getByRole('link', { name: 'Go to customer dashboard login', exact: false }).count(), 0);
   await guestPage.goto('http://127.0.0.1:5197/auth-test', { waitUntil: 'domcontentloaded' });
   await guestPage.waitForURL('**/login');
@@ -296,7 +296,7 @@ try {
   customerPage.on('pageerror', error => customerErrors.push(error.message));
   customerPage.on('console', message => { if (message.type() === 'error') report.customerConsole.push(message.text()); });
   await customerPage.goto('http://127.0.0.1:5197/login?as=customer&next=/customer', { waitUntil: 'domcontentloaded' });
-  await customerPage.getByRole('heading', { name: 'Vendor Sign in', exact: true }).waitFor();
+  await customerPage.getByRole('heading', { name: 'Partner Sign in', exact: true }).waitFor();
   await customerPage.waitForFunction(() => localStorage.getItem('starvnt_external_access_token') === null);
   check('Vendor OS clears a saved customer identity', await customerPage.evaluate(() => localStorage.getItem('starvnt_external_access_token')), null);
   const customerPortalLink = customerPage.getByRole('link', { name: 'Go to customer dashboard login', exact: false });

@@ -56,7 +56,7 @@ for (const actual of ['CUSTOMER', 'VENDOR']) {
       const response = await post(path).send({ ...payload, accountType: wrong }).expect(403);
       assert.equal(response.body.error, 'ACCOUNT_TYPE_MISMATCH', path);
       assert.equal(response.body.accountType, actual, path);
-      assert.match(response.body.message, new RegExp(actual.toLowerCase()));
+      assert.match(response.body.message, new RegExp(actual === 'VENDOR' ? 'partner' : 'customer'));
       assert.equal(response.body.loginUrl, portalMismatch(actual).loginUrl);
       assert.equal(response.body.accessToken, undefined);
       assert.equal(response.body.refreshToken, undefined);
@@ -129,8 +129,11 @@ test('portal destinations use configured trusted URLs and ignore unsafe protocol
   try {
     config.vendorPortalUrl = 'https://vendor.example.test/old?token=never#fragment';
     assert.equal(portalMismatch('VENDOR').loginUrl, 'https://vendor.example.test/login');
+    config.vendorPortalUrl = 'https://vendor.starvnt.com/login?token=never';
+    assert.equal(portalMismatch('VENDOR').loginUrl, 'https://partner.starvnt.com/login');
+    assert.match(portalMismatch('VENDOR').message, /registered as a partner/);
     config.vendorPortalUrl = 'javascript:alert(1)';
-    assert.equal(portalMismatch('VENDOR').loginUrl, 'https://vendor.starvnt.com/login');
+    assert.equal(portalMismatch('VENDOR').loginUrl, 'https://partner.starvnt.com/login');
   } finally { config.vendorPortalUrl = original; }
 });
 

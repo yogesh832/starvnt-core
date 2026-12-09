@@ -30,7 +30,7 @@ export function VendorSearch({ navigation }: any) {
         const target = vendorDestination(record.url);
         return <Card key={record.id}><Txt bold>{record.title}</Txt><Txt>{[record.status, record.date, record.reference, record.invoiceReference].filter(Boolean).join(' · ')}</Txt>
           {target && <Button title={`Open ${record.title}`} secondary onPress={() => navigation.navigate(target.screen, target.params)} />}
-          {section.type === 'customers' && <Button title="Open customer directory on web" secondary onPress={() => void Linking.openURL('https://vendor.starvnt.com/vendor/customers')} />}
+          {section.type === 'customers' && <Button title="Open customer directory on web" secondary onPress={() => void Linking.openURL('https://partner.starvnt.com/vendor/customers')} />}
         </Card>;
       })}
     </Card>)}

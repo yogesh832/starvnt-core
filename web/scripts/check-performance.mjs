@@ -53,7 +53,7 @@ for (const source of Array.from(html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)
 }
 const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || 'null');
 assert.equal(schema?.['@type'], 'WebSite');
-assert.equal(schema?.url, 'https://vendor.starvnt.com/');
+assert.equal(schema?.url, 'https://partner.starvnt.com/');
 
 console.log(JSON.stringify({
   initialCss: { bytes: statSync(initialCss).size, gzipBytes: gzipSync(common).length },

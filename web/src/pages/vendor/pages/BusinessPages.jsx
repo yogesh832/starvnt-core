@@ -4309,7 +4309,7 @@ export function ProfilePage({ user, business = "", defaultTab = "profile" }) {
       wide
       title={
         <span className="flex flex-wrap items-center gap-2.5">
-          <span>Vendor Profile & Business Hub</span>
+          <span>Partner Profile & Business Hub</span>
           {googleRating?.rating && (
             <span className="inline-flex max-w-full flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold shadow-xs">
               <span className="text-amber-500 font-extrabold text-sm">★</span>
