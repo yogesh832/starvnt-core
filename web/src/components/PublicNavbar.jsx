@@ -33,7 +33,7 @@ export default function PublicNavbar({ onPlanClick, onAuraClick, activePage = 'l
         <a href="/#experiences" className="transition hover:text-sky-300">Experiences</a>
         <a href="/#how-it-works" className="transition hover:text-sky-300">How it works</a>
         <button type="button" onClick={handleAura} className="transition hover:text-sky-300">Aura+</button>
-        <a href="https://vendor.starvnt.com/signup?as=vendor" className="transition hover:text-sky-300">For partners</a>
+        <a href="https://partner.starvnt.com/signup?as=vendor" className="transition hover:text-sky-300">For partners</a>
       </nav>
       <div className="hidden shrink-0 items-center gap-3 xl:flex">
         {user ? <button type="button" onClick={() => navigate('/customer')} className="text-sm font-semibold text-inherit hover:text-sky-300">My dashboard</button> : <Link to={activePage === 'login' ? '/' : '/login?as=customer'} className="text-sm font-semibold text-inherit hover:text-sky-300">{activePage === 'login' ? 'Explore' : 'Sign in'}</Link>}
@@ -46,7 +46,7 @@ export default function PublicNavbar({ onPlanClick, onAuraClick, activePage = 'l
           <a href="/#experiences" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Experiences</a>
           <a href="/#how-it-works" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">How it works</a>
           <button type="button" onClick={handleAura} className="rounded-xl px-3 py-2.5 text-left hover:bg-white/10">Ask Aura+</button>
-          <a href="https://vendor.starvnt.com/signup?as=vendor" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">For partners</a>
+          <a href="https://partner.starvnt.com/signup?as=vendor" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">For partners</a>
           {user ? <button type="button" onClick={() => navigate('/customer')} className="rounded-xl px-3 py-2.5 text-left hover:bg-white/10">My dashboard</button> : <Link to="/login?as=customer" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Sign in</Link>}
           <div className="my-1 border-t border-white/10" />
           <div className="flex items-center justify-between gap-3 px-1">{themeButton}<button type="button" onClick={handlePlan} className={`flex-1 rounded-xl px-4 py-3 text-sm font-bold text-white ${marketing ? 'bg-gradient-to-r from-blue-600 to-sky-500' : 'bg-primary'}`}>Plan an Event</button></div>

@@ -36,8 +36,9 @@ export function ExternalAuthProvider({ children }) {
         const data = await externalApi.refresh();
         if (data?.user) await storeSession(data, expected);
       } catch (error) {
-        if (error.data?.error === 'ACCOUNT_TYPE_MISMATCH') setSessionError(error.data);
-        if (expected === sessionRevision.current) { externalApi.setToken(null); setUser(null); }
+        // Background refresh is not a user sign-in attempt. Drop a wrong-role
+        // or stale session without displaying a portal warning on a fresh form.
+        if (expected === sessionRevision.current) { externalApi.setToken(null); setUser(null); setSessionError(null); }
       } finally {
         setReady(true);
       }

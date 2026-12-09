@@ -10,8 +10,8 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
       {showTrustStrip && (
         <div className="bg-white/85 dark:bg-[#1a1d2e]/85 backdrop-blur-xs border-t border-b border-gray-100 dark:border-gray-800 py-6 px-6 sm:px-12">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-6">
-            <div className="text-sm font-bold text-muted">Plan event details, discover vendor services, and manage booking information in one place.</div>
-            <div className="text-xs text-muted">Availability depends on each vendor’s listed service coverage.</div>
+            <div className="text-sm font-bold text-muted">Plan event details, discover partner services, and manage booking information in one place.</div>
+            <div className="text-xs text-muted">Availability depends on each partner’s listed service coverage.</div>
           </div>
         </div>
       )}
@@ -25,7 +25,7 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
               <LogoWord light={marketing && dark} />
             </Link>
             <p className="text-xs sm:text-sm text-muted max-w-sm leading-relaxed">
-              Tools for planning events, discovering vendor services, and managing booking details.
+              Tools for planning events, discovering partner services, and managing booking details.
             </p>
             <p className="pt-1 text-xs text-muted">Payment status is shown after provider confirmation.</p>
           </div>
@@ -47,7 +47,7 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
                 <a href="/#plan-event" className="hover:text-primary transition">Plan your event</a>
               </li>
               <li>
-                <a href="https://vendor.starvnt.com/signup?as=vendor" className="hover:text-primary transition">Become a partner</a>
+                <a href="https://partner.starvnt.com/signup?as=vendor" className="hover:text-primary transition">Become a partner</a>
               </li>
             </ul>
           </div>
@@ -73,7 +73,7 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
         {/* Bottom Bar */}
         <div className="max-w-7xl mx-auto mt-10 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-end gap-4 text-xs text-muted">
           <div className="flex items-center gap-6">
-            <span>Vendor coverage varies by service and location.</span>
+            <span>Partner coverage varies by service and location.</span>
             <span className="text-primary font-semibold">Events. Simplified.</span>
           </div>
         </div>
