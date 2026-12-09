@@ -1,3 +1,4 @@
+import { partnerPortalOrigin, isLegacyPartnerHost } from '../../shared/portalBranding.js';
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -19,14 +20,14 @@ function parseOrigins(value) {
   // not its /test-auth path; keep this exact host even when CLIENT_ORIGINS is
   // supplied by the production server's private environment file.
   origins.push('https://starvnt-core-sp5l.vercel.app');
-  for (const portal of [process.env.CUSTOMER_PORTAL_URL || 'https://starvnt-core.vercel.app', process.env.VENDOR_PORTAL_URL || 'https://vendor.starvnt.com']) {
+  for (const portal of [process.env.CUSTOMER_PORTAL_URL || 'https://starvnt-core.vercel.app', partnerPortalOrigin(process.env.VENDOR_PORTAL_URL)]) {
     try { const url = new URL(portal); if (['https:', 'http:'].includes(url.protocol)) origins.push(url.origin); } catch { /* Ignore invalid configured origins. */ }
   }
   // Include common deployment preview domains
   for (const extra of ['https://starvnt-core-sp5l.vercel.app']) {
     origins.push(extra);
   }
-  return [...new Set(origins)];
+  return [...new Set(origins)].filter(origin => { try { return !isLegacyPartnerHost(new URL(origin).hostname); } catch { return false; } });
 }
 
 export function devToolsAllowed(env = process.env) {
@@ -52,7 +53,7 @@ const cookieSecure =
 export const config = {
   vendorQrEnabled: VENDOR_QR_ENABLED,
   customerPortalUrl: process.env.CUSTOMER_PORTAL_URL || 'https://starvnt-core.vercel.app',
-  vendorPortalUrl: process.env.VENDOR_PORTAL_URL || 'https://vendor.starvnt.com',
+  vendorPortalUrl: partnerPortalOrigin(process.env.VENDOR_PORTAL_URL),
   pushEnabled: String(process.env.PUSH_ENABLED || '').toLowerCase() === 'true',
   pushProjectId: process.env.EXPO_EAS_PROJECT_ID || process.env.EXPO_PUBLIC_EAS_PROJECT_ID || '',
   expoPushAccessToken: process.env.EXPO_PUSH_ACCESS_TOKEN || '',

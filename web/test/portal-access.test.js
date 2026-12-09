@@ -44,3 +44,10 @@ test('refresh sends the product surface and propagates a wrong-portal error for 
     assert.equal(api.getToken(), null);
   } finally { globalThis.fetch = original; }
 });
+
+
+test('Partner login replaces the retired domain even when an old deployment setting is present', () => {
+  assert.equal(portalLoginUrl('VENDOR', {}), 'https://partner.starvnt.com/login');
+  assert.equal(portalLoginUrl('VENDOR', { VENDOR: 'https://vendor.starvnt.com/login?token=old#fragment' }), 'https://partner.starvnt.com/login');
+  assert.equal(portalLoginUrl('VENDOR', { VENDOR: 'javascript:alert(1)' }), 'https://partner.starvnt.com/login');
+});

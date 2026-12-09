@@ -50,3 +50,14 @@ test('native portal link strips secrets and rejects unsafe destination protocols
     assert.equal(portalLoginUrl('VENDOR'), 'https://vendor.starvnt.com/login');
   } finally { if (original === undefined) delete process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL; else process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = original; }
 });
+
+test('native Partner portal ignores a retired production URL setting', () => {
+  const before = process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL;
+  try {
+    process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = 'https://vendor.starvnt.com/old?token=never';
+    assert.equal(portalLoginUrl('VENDOR'), 'https://partner.starvnt.com/login');
+  } finally {
+    if (before === undefined) delete process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL;
+    else process.env.EXPO_PUBLIC_VENDOR_PORTAL_URL = before;
+  }
+});

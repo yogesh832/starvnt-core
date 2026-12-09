@@ -65,7 +65,7 @@ healthy=false
 for attempt in $(seq 1 30); do
   if curl --fail --silent --max-time 10 https://app.starvnt.com/api/health \
       | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ok") is True' 2>/dev/null \
-    && curl --fail --silent --max-time 10 https://vendor.starvnt.com/deployment.json \
+    && curl --fail --silent --max-time 10 https://partner.starvnt.com/deployment.json \
       | python3 -c 'import json,sys; assert json.load(sys.stdin).get("commit")==sys.argv[1]' "$sha" 2>/dev/null; then
     healthy=true
     break

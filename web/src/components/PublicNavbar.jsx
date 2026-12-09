@@ -32,7 +32,7 @@ export default function PublicNavbar({ onPlanClick, activePage = 'landing' }) {
           How it works
         </a>
         <Link to="/login?as=vendor" className="hover:text-primary transition">
-          For Vendors
+          For Partners
         </Link>
       </nav>
 

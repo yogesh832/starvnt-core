@@ -8,7 +8,7 @@ This runbook is the definitive step-by-step guide to standing up **StarVnt** (Ad
 
 * **Frontend**: React + Vite SPA with subdomain-based routing:
   * Customer App: `starvnt.com` / `customers.starvnt.com`
-  * Vendor OS: `vendor.starvnt.com` / `partner.starvnt.com`
+  * Vendor OS: `partner.starvnt.com`
   * Admin Console: `admin.starvnt.com`
 * **Backend API**: Node.js 22 + Express unified backend on `api.starvnt.com`
 * **Database**: MongoDB Atlas on AWS Mumbai (`ap-south-1`) with dual-domain database isolation:
@@ -155,7 +155,7 @@ content-type: application/json; charset=utf-8
    * Send a test message: *"Plan a 200-guest wedding in Mumbai for December."*
    * Verify that Aura+ responds with streaming suggestions and category breakdowns.
 2. **Vendor Portal Test**:
-   * Navigate to `https://vendor.starvnt.com`.
+   * Navigate to `https://partner.starvnt.com`.
    * Register or log in with vendor credentials.
    * Check portfolio image uploads and calendar availability.
 3. **Admin Console Test**:

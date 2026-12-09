@@ -9,4 +9,4 @@ Disallow: /auth-test
 Disallow: /dev/
 Disallow: /event-share/
 
-Sitemap: https://vendor.starvnt.com/sitemap.xml
+Sitemap: https://partner.starvnt.com/sitemap.xml

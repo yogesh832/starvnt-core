@@ -46,8 +46,8 @@ green. A passing build alone does not prove that production was deployed.
 
 `app.starvnt.com` serves the backend. Public privacy paths and their static
 assets must be routed to the frontend so the published policy URL also works.
-`vendor.starvnt.com` and `partner.starvnt.com` serve the Vendor OS frontend
-and proxy API requests to the backend. The workflow checks both hostnames,
+`partner.starvnt.com` serves the Partner OS frontend
+and proxy API requests to the backend. The workflow checks the canonical hostname,
 including the deployed revision and API health through the partner hostname.
 
 ## Recovery
