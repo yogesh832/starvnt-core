@@ -30,6 +30,12 @@
 .sv-sidebar-actions .sv-sidebar-action+.sv-sidebar-action:hover{background:#1a3955}
 .sv-sidebar-scroll{flex:1;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#315273 transparent;padding:12px 14px;scroll-padding:16px}
 .sv-sidebar-scroll::-webkit-scrollbar{width:4px}.sv-sidebar-scroll::-webkit-scrollbar-thumb{background:#315273;border-radius:8px}
+/* Partner navigation keeps an easy-to-grab native scrollbar visible at rest. */
+.sv-sidebar[data-platform=partner] .sv-sidebar-scroll{overflow-y:scroll;scrollbar-width:auto;scrollbar-gutter:stable;scrollbar-color:#6cb9e5 #14283f}
+.sv-sidebar[data-platform=partner] .sv-sidebar-scroll::-webkit-scrollbar{width:14px}
+.sv-sidebar[data-platform=partner] .sv-sidebar-scroll::-webkit-scrollbar-track{background:#14283f;border-radius:9px}
+.sv-sidebar[data-platform=partner] .sv-sidebar-scroll::-webkit-scrollbar-thumb{background:#6cb9e5;border:3px solid #14283f;border-radius:9px;min-height:44px}
+.sv-sidebar[data-platform=partner] .sv-sidebar-scroll::-webkit-scrollbar-thumb:hover{background:#a5e6ff}
 .sv-sidebar-group+.sv-sidebar-group{margin-top:18px}
 .sv-sidebar-group h2{font-size:9px;line-height:20px;color:#8da9c7;font-weight:700;text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:0 0 6px;white-space:nowrap}
 .sv-sidebar-group .sv-sidebar-item+.sv-sidebar-item{margin-top:3px}
@@ -57,6 +63,7 @@ html #root :is(.vendor-shell,.customer-shell) .sv-sidebar-slot .sv-sidebar .sv-s
  .sv-sidebar[data-collapsed=true] :is(.sv-sidebar-word,.sv-sidebar-label){width:0;flex:0;opacity:0;position:absolute;pointer-events:none}
  .sv-sidebar[data-collapsed=true] .sv-sidebar-toggle{justify-content:center;padding:8px;margin-inline:18px}
  .sv-sidebar[data-collapsed=true] :is(.sv-sidebar-scroll,.sv-sidebar-actions){padding-inline:16px}
+ .sv-sidebar[data-platform=partner][data-collapsed=true] .sv-sidebar-scroll{padding-inline:16px 0}
  .sv-sidebar[data-collapsed=true] .sv-sidebar-item{width:48px;padding:11px 13px}
  .sv-sidebar[data-collapsed=true] .sv-sidebar-group h2{height:12px;font-size:0;padding:0;margin:0 8px 10px;border-bottom:1px solid #31527380}
  .sv-sidebar[data-collapsed=true] .sv-sidebar-badge{position:absolute;top:4px;right:4px;min-width:7px;width:7px;height:7px;border-radius:50%;font-size:0;padding:0;background:#53d7f8;box-shadow:0 0 0 2px #0b182b}

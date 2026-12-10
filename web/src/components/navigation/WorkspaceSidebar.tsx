@@ -148,7 +148,7 @@ export default function WorkspaceSidebar(props: SidebarProps) {
   }
   return <div className="sv-sidebar-slot" data-collapsed={collapsed}>
     <div className="sv-sidebar-overlay" data-open={drawerOpen} aria-hidden="true" onClick={close} />
-    <aside ref={panel} id={id} className="sv-sidebar" data-open={drawerOpen} data-collapsed={collapsed} role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined} aria-label={`${platform === 'partner' ? 'Partner' : 'Customer'} navigation`} aria-hidden={!desktop && !drawerOpen || undefined}>
+    <aside ref={panel} id={id} className="sv-sidebar" data-platform={platform} data-open={drawerOpen} data-collapsed={collapsed} role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined} aria-label={`${platform === 'partner' ? 'Partner' : 'Customer'} navigation`} aria-hidden={!desktop && !drawerOpen || undefined}>
       <div className="sv-sidebar-brand">
         <Link to={platform === 'partner' ? '/vendor/dashboard' : '/customer'} onClick={close} aria-label="STARVNT workspace home" className="sv-sidebar-logo">{props.logo}<span className="sv-sidebar-word"><strong>STARVNT</strong><small>{platform === 'partner' ? 'PARTNER WORKSPACE' : 'YOUR EVENT WORKSPACE'}</small></span></Link>
         <button type="button" className="sv-sidebar-close" ref={closeButton} onClick={close} aria-label="Close navigation"><X size={20} /></button>
