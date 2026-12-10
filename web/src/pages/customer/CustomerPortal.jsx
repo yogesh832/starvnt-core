@@ -1,3 +1,6 @@
+import WorkspaceSidebar, { sidebarActionIcons } from '../../components/navigation/WorkspaceSidebar.tsx';
+import SidebarIcon from '../../components/navigation/SidebarIcon.tsx';
+import { SIDEBAR_GROUPS, SIDEBAR_BY_KEY } from './customerNavigation.ts';
 
 
 import AuraMark from '../../components/AuraMark.jsx';
@@ -50,34 +53,6 @@ const EventCollaborationPage = lazy(() => import('./EventCollaborationPage.jsx')
 const CircleInvitationsPage = lazy(() => import('./EventCollaborationPage.jsx').then(module => ({ default: module.CircleInvitationsPage })));
 
 /* Sidebar (reference screen set 4). Per-event sections open the current event. */
-const SIDEBAR = [
-  { key: 'me', label: 'My Account', icon: 'profile', to: '/customer/me' },
-  { key: 'home', label: 'Home', icon: 'dashboard', to: '/customer' },
-  { key: 'new', label: 'New Event', icon: 'plus', to: '/customer/events/new' },
-  { key: 'discovery', label: 'Discover', icon: 'star', to: '/customer/discovery' },
-  { key: 'nearby', label: 'Nearby services', icon: 'vendors', to: '/customer/nearby' },
-  { key: 'aura', label: 'Aura+', icon: 'aura', to: '/customer/aura' },
-  { key: 'events', label: 'My Events', icon: 'events', to: '/customer/events' },
-  { key: 'messages', label: 'Updates', icon: 'message', to: '/customer/updates', badge: true },
-  { key: 'proposals', label: 'Event Proposals', icon: 'documents', to: '/customer/go/proposals' },
-  { key: 'quotes', label: 'Plans & Quotes', icon: 'quotes', to: '/customer/go/quotes' },
-  { key: 'bookings', label: 'Bookings', icon: 'bookings', to: '/customer/go/bookings' },
-  { key: 'payments', label: 'Payments', icon: 'payments', to: '/customer/go/payments' },
-  { key: 'vendors', label: 'My Vendors', icon: 'vendors', to: '/customer/go/vendors' },
-  { key: 'timeline', label: 'Event Timeline', icon: 'calendar', to: '/customer/go/timeline' },
-  { key: 'documents', label: 'Documents', icon: 'documents', to: '/customer/documents' },
-  { key: 'favorites', label: 'Saved items', icon: 'star', to: '/customer/favorites' },
-  { key: 'settings', label: 'Settings', icon: 'settings', to: '/customer/settings' },
-];
-
-const SIDEBAR_GROUPS = [
-  { label: 'Workspace', keys: ['home', 'events', 'aura', 'messages', 'me'] },
-  { label: 'Explore & plan', keys: ['new', 'nearby', 'discovery'] },
-  { label: 'Current Event', keys: ['proposals', 'quotes', 'bookings', 'payments', 'vendors', 'timeline'] },
-  { label: 'Library', keys: ['documents', 'favorites', 'settings'] },
-];
-const SIDEBAR_BY_KEY = Object.fromEntries(SIDEBAR.map((item) => [item.key, item]));
-
 /* Mobile bottom bar keeps five primary destinations. */
 const MOBILE_NAV = [
   { key: 'home', label: 'Home', icon: 'dashboard', to: '/customer' },
@@ -218,7 +193,7 @@ function Shell() {
   const { user, logout } = useExternalAuth();
   const { dark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { current, error: eventLoadError, refresh: refreshEvents } = useCurrentEvent();
   const firstName = user?.fullName?.split(' ')[0] || 'there';
   const tab = activeKey(pathname);
@@ -226,33 +201,9 @@ function Shell() {
 
   const [unread, setUnread] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const drawerRef = useRef(null);
+  const shellContentRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const menuNavigate = (to) => { setMenuOpen(false); navigate(to); };
 
-  useEffect(() => { setMenuOpen(false); }, [pathname, search]);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const drawer = drawerRef.current;
-    drawer?.querySelector('[data-close-menu]')?.focus();
-    const keys = (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); setMenuOpen(false); }
-      if (event.key !== 'Tab') return;
-      const buttons = [...(drawer?.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]') || [])].filter(el => el.getClientRects().length);
-      const first = buttons[0], last = buttons.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    };
-    const desktop = window.matchMedia('(min-width: 768px)');
-    const resized = () => { if (desktop.matches) setMenuOpen(false); };
-    document.addEventListener('keydown', keys);
-    desktop.addEventListener('change', resized);
-    return () => {
-      document.removeEventListener('keydown', keys);
-      desktop.removeEventListener('change', resized);
-      menuButtonRef.current?.focus();
-    };
-  }, [menuOpen]);
   const refreshUnread = useCallback(() => {
     customerApi.home().then((h) => setUnread(h.unreadUpdates || 0)).catch(() => {});
   }, []);
@@ -276,74 +227,27 @@ function Shell() {
   }, [refreshUnread]);
 
   return (
-    <div className="customer-shell h-screen bg-lavender dark:bg-[#0b0d14] flex overflow-hidden">
-      {menuOpen && <button type="button" tabIndex={-1} aria-label="Close customer navigation backdrop" onClick={() => setMenuOpen(false)} className="md:hidden fixed inset-0 z-40 bg-navy/50 backdrop-blur-sm" />}
-      {/* The same navigation serves desktop and the mobile drawer. */}
-      <aside ref={drawerRef} id="customer-navigation" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen ? true : undefined} aria-label="Customer navigation" className={`customer-sidebar ${menuOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100vw-3rem))] shadow-2xl' : 'hidden'} md:static md:flex md:w-16 lg:w-60 bg-white dark:bg-[#161926] border-r border-gray-100 dark:border-gray-800/80 flex-col py-4 px-3 md:px-2 lg:px-3 shrink-0 min-h-0`}>
-        <div className="customer-sidebar-brand flex items-center justify-between gap-2 mb-5">
-          <button onClick={() => menuNavigate('/customer')} aria-label="Customer home" className="px-1 text-left">
-            <div className="block md:hidden lg:block"><LogoWord size="text-base" /></div>
-            <div className="hidden md:grid lg:hidden place-items-center text-primary"><LogoMark size={24} /></div>
-          </button>
-          <button type="button" data-close-menu onClick={() => setMenuOpen(false)} aria-label="Close customer navigation" className="md:hidden h-10 w-10 shrink-0 grid place-items-center rounded-xl text-muted dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/10"><Icon name="close" size={20} /></button>
-        </div>
-        <nav aria-label="Customer sections" className="customer-sidebar-scroll flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-4">
-          {SIDEBAR_GROUPS.filter(group => group.label !== 'Current Event' || current).map((group) => (
-            <div key={group.label} className="customer-sidebar-group space-y-1">
-              <div className="block md:hidden lg:block px-3 pb-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted dark:text-slate-500">
-                {group.label}
-              </div>
-              {group.keys.map((key) => {
-                const n = SIDEBAR_BY_KEY[key];
-                if (!n) return null;
-                const active = tab === n.key;
-                return (
-                  <button
-                    key={n.key}
-                    type="button"
-                    onClick={() => menuNavigate(n.to)}
-                    aria-current={active ? 'page' : undefined}
-                    aria-label={n.badge && unread ? `${n.label}, ${unread} unread` : n.label}
-                    title={n.label}
-                    className={`customer-sidebar-item w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13px] font-semibold transition ${
-                      active
-                        ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                        : 'text-ink/80 dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/5'
-                    }`}
-                  >
-                    <span className={`grid place-items-center shrink-0 ${active ? 'text-white' : 'text-muted dark:text-slate-400'}`}><Icon name={n.key === 'aura' ? 'aura' : n.icon} size={n.key === 'aura' ? 20 : 16} /></span>
-                    <span className="inline md:hidden lg:inline truncate">{n.label}</span>
-                    {n.badge && <span className="ml-auto inline md:hidden lg:inline"><Badge n={unread} /></span>}
-                    {n.badge && unread > 0 && <span aria-hidden="true" className="customer-sidebar-unread" />}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-        <button
-          onClick={() => menuNavigate('/customer/aura?new=1')}
-          className="flex md:hidden lg:flex mt-4 mx-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-primary to-sky-500 text-white text-xs font-bold py-3 shadow-sm shadow-primary/25 hover:brightness-110 transition"
-        >
-          <Icon name="aura" size={13} /> Plan with Aura+
-        </button>
-        <div className="customer-sidebar-account mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2.5 px-1 lg:px-2">
-          <button type="button" onClick={() => menuNavigate('/customer/me')} aria-label="My account" title="My account" className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-2xl hover:bg-lavender dark:hover:bg-white/5 p-1.5 transition">
-            <Avatar user={user} firstName={firstName} />
-            <div className="block md:hidden lg:block flex-1 min-w-0">
-              <div className="text-xs font-bold text-navy dark:text-white truncate">{user?.fullName || firstName}</div>
-              <div className="text-[9px] text-muted dark:text-slate-400 truncate">{user?.email}</div>
-            </div>
-          </button>
-          <button type="button" onClick={toggleTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'} className="grid md:hidden lg:grid w-8 h-8 shrink-0 place-items-center rounded-xl text-muted dark:text-slate-300 hover:bg-lavender dark:hover:bg-white/10"><Icon name={dark ? 'sun' : 'moon'} size={17} /></button>
-          <button type="button" onClick={() => { setMenuOpen(false); logout(); }} aria-label="Log out" title="Log out" className="grid md:hidden lg:grid w-8 h-8 place-items-center rounded-xl text-muted dark:text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition">
-            <Icon name="logout" size={15} />
-          </button>
-        </div>
-      </aside>
+    <div className="customer-shell h-dvh bg-lavender dark:bg-[#0b0d14] flex overflow-hidden">
+      <WorkspaceSidebar
+        platform="customer" id="customer-navigation" open={menuOpen} onOpenChange={setMenuOpen}
+        triggerRef={menuButtonRef} contentRef={shellContentRef} logo={<LogoMark size={34} />}
+        groups={SIDEBAR_GROUPS.filter(group => group.label !== 'Current Event' || current).map(group => ({
+          label: group.label,
+          items: group.keys.map(key => SIDEBAR_BY_KEY[key]).filter(Boolean).map(item => ({ ...item,
+            active: tab === item.key, icon: <SidebarIcon name={item.icon} />, badge: item.badge ? unread : undefined,
+          })),
+        }))}
+        actions={[
+          { key: 'new-event', label: 'New Event', to: '/customer/events/new', icon: sidebarActionIcons.newEvent },
+          { key: 'plan-aura', label: 'Plan with Aura+', to: '/customer/aura?new=1', icon: sidebarActionIcons.aura },
+        ]}
+        account={{ name: user?.fullName || firstName, detail: user?.email, avatar: user?.avatarUrl, to: '/customer/me' }}
+        onLogout={logout}
+        themeAction={<button type="button" onClick={toggleTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}><Icon name={dark ? 'sun' : 'moon'} size={18} /></button>}
+      />
 
       {/* Main column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div ref={shellContentRef} className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
         <TopBar user={user} firstName={firstName} unread={unread} logout={logout} />
         {/* Mobile top bar */}
         <header className="md:hidden bg-white dark:bg-[#161926] border-b border-gray-100 dark:border-gray-800 px-3 py-2 flex items-center gap-2 shrink-0">
