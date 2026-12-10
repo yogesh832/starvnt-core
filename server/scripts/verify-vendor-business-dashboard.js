@@ -123,7 +123,7 @@ try {
     const sidebar = document.querySelector('aside');
     const rect = sidebar.getBoundingClientRect();
     const account = sidebar.lastElementChild.getBoundingClientRect();
-    const header = sidebar.nextElementSibling.querySelector('header').getBoundingClientRect();
+    const header = document.querySelector('.vendor-shell header').getBoundingClientRect();
     return { sidebarTop: rect.top, sidebarBottom: rect.bottom, headerTop: header.top,
       accountBottom: account.bottom, windowY: scrollY, documentHeight: document.documentElement.scrollHeight, viewport: innerHeight };
   });
@@ -139,9 +139,9 @@ try {
   await page.locator('aside nav').evaluate(element => { element.scrollTop = 0; });
   await page.getByRole('button', { name: 'Collapse navigation', exact: true }).click();
   await page.waitForFunction(() => Math.abs(document.querySelector('aside').getBoundingClientRect().width - 80) < 1);
-  check('Collapsed sidebar remains pinned while dashboard is scrolled', await page.locator('.vendor-shell > aside').evaluate(element => element.getBoundingClientRect().top), 0);
+  check('Collapsed sidebar remains pinned while dashboard is scrolled', await page.locator('.vendor-shell .sv-sidebar').evaluate(element => element.getBoundingClientRect().top), 0);
   await page.getByRole('button', { name: 'Expand navigation', exact: true }).click();
-  await page.waitForFunction(() => Math.abs(document.querySelector('aside').getBoundingClientRect().width - 256) < 1);
+  await page.waitForFunction(() => Math.abs(document.querySelector('aside').getBoundingClientRect().width - 272) < 1);
   await page.locator('aside nav a[href="/vendor/quotes"]').click();
   await page.getByRole('heading', { name: 'Quotes & Proposals', exact: true }).waitFor();
   check('Changing sidebar section opens at the top of the workspace', await workspace.evaluate(element => element.scrollTop), 0);
@@ -224,7 +224,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => getComputedStyle(document.querySelector('aside')).visibility === 'hidden');
   await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Close menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Close navigation', exact: true }).click();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('aside')).visibility === 'hidden');
   report.checks.push({ name: 'Mobile navigation opens, closes and hides off-screen controls from keyboard focus', passed: true });
   check('Business sections fit the mobile viewport', await page.locator('section[aria-labelledby^="business-"]').evaluateAll(sections => sections.every(section => { const box = section.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth + 1 && section.scrollWidth <= section.clientWidth + 1; })), true);

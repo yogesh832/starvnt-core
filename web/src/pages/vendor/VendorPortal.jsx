@@ -1,3 +1,6 @@
+import WorkspaceSidebar, { sidebarActionIcons } from '../../components/navigation/WorkspaceSidebar.tsx';
+import SidebarIcon from '../../components/navigation/SidebarIcon.tsx';
+import { PARTNER_NAVIGATION_GROUPS } from './partnerNavigation.ts';
 import '../../workspace.css';
 import './vendorOperations.css';
 import VendorGlobalSearch from './VendorGlobalSearch.jsx';
@@ -112,35 +115,9 @@ export default function VendorPortal() {
   // Readiness stays visible first. Aura opens only when the vendor asks, rather
   // than covering the command center automatically on a new account.
   const [navOpen, setNavOpen] = useState(false);
-  const [compactNavigation, setCompactNavigation] = useState(() => window.matchMedia('(max-width: 767px)').matches);
-  const navigationPanel = useRef(null), navigationToggle = useRef(null);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)');
-    const change = () => { setCompactNavigation(media.matches); if (!media.matches) setNavOpen(false); };
-    media.addEventListener('change', change);
-    return () => media.removeEventListener('change', change);
-  }, []);
-  useEffect(() => {
-    if (!navOpen || !compactNavigation) return;
-    const focusMenu = () => { if (!navigationPanel.current?.contains(document.activeElement)) navigationPanel.current?.querySelector('[aria-label="Close menu"]')?.focus({ preventScroll: true }); };
-    const frame = requestAnimationFrame(focusMenu);
-    // Visibility/transform transitions can reject focus during the first frame.
-    const focusAfterOpen = setTimeout(focusMenu, 350);
-    const keyboard = event => {
-      if (event.key === 'Escape') { event.preventDefault(); setNavOpen(false); navigationToggle.current?.focus(); }
-      if (event.key !== 'Tab') return;
-      const controls = [...(navigationPanel.current?.querySelectorAll('a[href], button:not([disabled])') || [])].filter(element => element.getClientRects().length);
-      const first = controls[0], last = controls.at(-1);
-      if (!first) return;
-      if (event.shiftKey && (document.activeElement === first || !navigationPanel.current?.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || !navigationPanel.current?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', keyboard);
-    return () => { cancelAnimationFrame(frame); clearTimeout(focusAfterOpen); document.removeEventListener('keydown', keyboard); };
-  }, [navOpen, compactNavigation]);
+  const navigationToggle = useRef(null), shellContentRef = useRef(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isSidebarMini, setIsSidebarMini] = useState(false);
   const profileRef = useRef(null);
   const sectionReadInFlightRef = useRef(new Set());
   const [businessName, setBusinessName] = useState(user?.fullName ? `${user.fullName}'s Brand` : 'My Brand');
@@ -408,89 +385,21 @@ export default function VendorPortal() {
 
   return (
     <div className="vendor-shell fixed inset-0 h-dvh w-full min-h-0 flex overflow-hidden bg-lavender">
-      {navOpen && <div className="fixed inset-0 bg-navy/40 z-30 md:hidden" onClick={() => { setNavOpen(false); navigationToggle.current?.focus(); }} />}
-
-      {/* Sidebar */}
-      <aside id="vendor-navigation" ref={navigationPanel} aria-label="Vendor navigation" role={navOpen && compactNavigation ? 'dialog' : undefined} aria-modal={navOpen && compactNavigation ? true : undefined} data-collapsed={isSidebarMini} className={`vendor-sidebar fixed md:static top-0 left-0 h-full min-h-0 z-40 bg-white flex flex-col shrink-0 border-r border-gray-100 transition-all duration-300 ease-in-out ${isSidebarMini ? 'lg:w-20 w-64' : 'w-64'} ${navOpen ? 'visible translate-x-0 shadow-2xl' : 'invisible md:visible -translate-x-full md:translate-x-0'}`}>
-        <div className={`vendor-sidebar-brand px-4 py-4 flex items-center ${isSidebarMini ? 'lg:justify-center' : 'justify-between'} border-b border-gray-100 lg:border-none relative h-[68px] shrink-0`}>
-          <div className={`vendor-sidebar-word ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
-            <LogoWord sub="Partner OS" />
-          </div>
-          <div className={`vendor-sidebar-mark ${isSidebarMini ? 'hidden lg:grid' : 'hidden'} place-items-center shrink-0`}><LogoMark size={28} /></div>
-          <button
-            onClick={() => { setNavOpen(false); navigationToggle.current?.focus(); }}
-            className="md:hidden w-8 h-8 rounded-xl text-muted hover:bg-lavender grid place-items-center transition"
-            aria-label="Close menu"
-          >
-            <Icon name="close" size={18} />
-          </button>
-          
-          <button 
-            onClick={() => setIsSidebarMini(!isSidebarMini)}
-            className={`hidden lg:grid w-6 h-6 rounded-full bg-white border border-gray-200 text-muted hover:text-navy hover:bg-gray-50 place-items-center transition absolute top-1/2 -translate-y-1/2 -right-3 z-50`}
-            title={isSidebarMini ? 'Expand navigation' : 'Collapse navigation'}
-            aria-label={isSidebarMini ? 'Expand navigation' : 'Collapse navigation'}
-            aria-expanded={!isSidebarMini}
-          >
-            <Icon name={isSidebarMini ? 'chevronRight' : 'chevronLeft'} size={14} />
-          </button>
-        </div>
-        <nav aria-label="Vendor sections" className="vendor-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => handleNavClick(item.to)}
-              title={item.label}
-              aria-label={item.badge ? `${item.label}, ${item.badge} unread` : item.label}
-              className={({ isActive }) =>
-                `vendor-sidebar-item relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition ${
-                  isActive
-                    ? 'bg-primary-soft text-primary font-bold shadow-xs'
-                    : 'text-ink/70 font-medium hover:bg-lavender hover:text-navy'
-                } ${isSidebarMini ? 'lg:justify-center' : ''}`
-              }
-            >
-              <Icon name={item.icon} size={17} className="shrink-0" />
-              <span className={`vendor-sidebar-label flex-1 text-left ${isSidebarMini ? 'lg:hidden' : 'block'}`}>{item.label}</span>
-              {item.badge && item.badge > 0 && (
-                <span className={`vendor-sidebar-badge min-w-[20px] h-5 rounded-full bg-[#e62e2e] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-xs ${isSidebarMini ? 'lg:absolute lg:top-1 lg:right-1 lg:w-4 lg:h-4 lg:min-w-0 lg:text-[9px]' : 'w-5'}`}>
-                  {item.badge}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-
-        {/* Account + logout */}
-        <div className={`vendor-sidebar-account p-4 border-t border-gray-100 flex items-center gap-2.5 shrink-0 ${isSidebarMini ? 'lg:flex-col lg:p-2' : ''}`}>
-          {profilePicUrl || user?.avatarUrl ? (
-            <img src={profilePicUrl || user?.avatarUrl} alt="Profile" className={`rounded-full object-cover shrink-0 border border-gray-200 ${isSidebarMini ? 'lg:w-10 lg:h-10 w-9 h-9' : 'w-9 h-9'}`} />
-          ) : (
-            <div className={`rounded-full bg-primary text-white grid place-items-center text-xs font-bold shrink-0 ${isSidebarMini ? 'lg:w-10 lg:h-10 w-9 h-9' : 'w-9 h-9'}`}>
-              {(businessName || user?.fullName || 'V')[0].toUpperCase()}
-            </div>
-          )}
-          <div className={`vendor-sidebar-account-text flex-1 min-w-0 ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
-            <div className="text-xs font-bold truncate text-navy">{businessName || user?.fullName}</div>
-            <div className="text-[10px] text-muted truncate">{category ? `Partner · ${category}` : user?.email}</div>
-          </div>
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut}
-            title="Sign out"
-            className={`h-9 grid place-items-center rounded-xl text-muted hover:text-red-500 hover:bg-red-50 transition shrink-0 disabled:opacity-60 ${isSidebarMini ? 'w-9 lg:w-full lg:mt-1' : 'px-3 gap-2 grid-flow-col'}`}
-          >
-            <Icon name="logout" size={16} />
-            <span className={`text-xs font-bold ${isSidebarMini ? 'lg:hidden' : 'block'}`}>
-              {loggingOut ? 'Signing out' : 'Logout'}
-            </span>
-          </button>
-        </div>
-      </aside>
+      <WorkspaceSidebar
+        platform="partner" id="vendor-navigation" open={navOpen} onOpenChange={setNavOpen}
+        triggerRef={navigationToggle} contentRef={shellContentRef} logo={<LogoMark size={34} />}
+        groups={PARTNER_NAVIGATION_GROUPS.map(group => ({ label: group.label,
+          items: group.keys.map(key => navItems.find(item => item.to === key)).filter(Boolean).map(item => ({ ...item,
+            key: item.to, active: currentPage === item.to, icon: <SidebarIcon name={item.icon} />,
+          })),
+        }))}
+        actions={[{ key: 'plan-aura', label: 'Plan with Aura+', icon: sidebarActionIcons.aura, onSelect: () => askAura('') }]}
+        account={{ name: businessName || user?.fullName || 'My business', detail: category ? `Partner · ${category}` : user?.email, avatar: profilePicUrl || user?.avatarUrl, to: '/vendor/profile' }}
+        onNavigate={item => handleNavClick(item.key)} onLogout={handleLogout} loggingOut={loggingOut}
+      />
 
       {/* Main Container */}
-      <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col overflow-hidden w-full">
+      <div ref={shellContentRef} className="flex-1 min-w-0 min-h-0 h-full flex flex-col overflow-hidden">
         {/* Top bar with Dynamic Notification Bell & Mobile Search */}
         <header className="bg-white/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4 shadow-xs shrink-0 w-full">
           <button
