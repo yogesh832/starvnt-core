@@ -8,18 +8,23 @@
     "dev": "vite",
     "build": "vite build",
     "check:performance": "node scripts/check-performance.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck:sidebar": "tsc -p tsconfig.sidebar.json"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
+    "lucide-react": "^1.89.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.0",
+    "typescript": "^7.0.2",
     "vite": "^6.0.7"
   }
 }
