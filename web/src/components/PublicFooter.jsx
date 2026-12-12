@@ -28,6 +28,7 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
               Tools for planning events, discovering partner services, and managing booking details.
             </p>
             <p className="pt-1 text-xs text-muted">Payment status is shown after provider confirmation.</p>
+            <address className="text-xs not-italic text-muted">STARVNT ENTERTAINMENT<br />448, Michael Nagar, Madhyamgram, Kolkata,<br />West Bengal – 700133, India.</address>
           </div>
 
           {/* Public customer and partner journeys */}
@@ -40,6 +41,8 @@ export default function PublicFooter({ showTrustStrip = true, marketing = false,
               <li>
                 <a href="/#how-it-works" className="hover:text-primary transition">How it works</a>
               </li>
+              <li><a href="/invitation" className="hover:text-primary transition">Free digital invitations</a></li>
+              <li><a href="/offers" className="hover:text-primary transition">Wedding offers & Lucky Coupons</a></li>
               <li>
                 {onAuraClick ? <button type="button" onClick={onAuraClick} className="hover:text-primary transition">Aura+ assistance</button> : <a href="/#aura" className="hover:text-primary transition">Aura+ assistance</a>}
               </li>

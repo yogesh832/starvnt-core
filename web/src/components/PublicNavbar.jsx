@@ -32,6 +32,8 @@ export default function PublicNavbar({ onPlanClick, onAuraClick, activePage = 'l
       <nav className="hidden items-center gap-6 text-sm font-semibold text-ink/70 dark:text-slate-200 xl:flex" aria-label="Main navigation">
         <a href="/#experiences" className="transition hover:text-sky-300">Experiences</a>
         <a href="/#how-it-works" className="transition hover:text-sky-300">How it works</a>
+        <a href="/invitation" className="transition hover:text-sky-300">Digital invitations</a>
+        <a href="/offers" className="transition hover:text-sky-300">Offers</a>
         <button type="button" onClick={handleAura} className="transition hover:text-sky-300">Aura+</button>
         <a href="https://partner.starvnt.com/signup?as=vendor" className="transition hover:text-sky-300">For partners</a>
       </nav>
@@ -45,6 +47,8 @@ export default function PublicNavbar({ onPlanClick, onAuraClick, activePage = 'l
         {menuOpen && <nav id="public-mobile-nav" className={`absolute right-0 top-14 z-50 flex w-64 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-2xl border p-3 text-sm font-semibold shadow-2xl ${menuSurface}`} aria-label="Mobile navigation">
           <a href="/#experiences" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Experiences</a>
           <a href="/#how-it-works" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">How it works</a>
+          <a href="/invitation" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Digital invitations</a>
+          <a href="/offers" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Lucky Coupon offers</a>
           <button type="button" onClick={handleAura} className="rounded-xl px-3 py-2.5 text-left hover:bg-white/10">Ask Aura+</button>
           <a href="https://partner.starvnt.com/signup?as=vendor" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">For partners</a>
           {user ? <button type="button" onClick={() => navigate('/customer')} className="rounded-xl px-3 py-2.5 text-left hover:bg-white/10">My dashboard</button> : <Link to="/login?as=customer" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 hover:bg-white/10">Sign in</Link>}
