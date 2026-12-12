@@ -40,3 +40,5 @@ npm run build
 For a mount-compatible build set `BASE_PATH=/invite` before building. Start with `NODE_ENV=production`, the same `BASE_PATH`, a private Atlas URI, a persistent JWT secret and an appropriate local `APP_URL`. Verify `/invite/healthz`, `/invite/templates`, creation authentication, published invitations, RSVP, media access and direct-route refresh in a browser.
 
 These tests verify functional behavior and database integrity. They do not establish capacity for 1,000 simultaneous users or complete the separate staged ASG rollout.
+
+Production promotion uses a new push to the existing invitation branch after development checks pass. Creating the branch at an already checked commit may not start a path-filtered workflow; verify a production deployment run exists before declaring a release live.
