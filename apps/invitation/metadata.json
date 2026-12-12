@@ -1,0 +1,6 @@
+{
+  "name": "STARVNT Wedding Storybook",
+  "description": "Your Wedding. Your Story. Your Forever. Multi-tenant digital Bengali wedding invitation platform powered by StarVnt Entertainment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,3037 @@
+# STARVNT GUEST INTELLIGENCE 2.0
+## POWERED BY AURA+ AI
+
+### Universal Smart RSVP, Guest Management, Hospitality, Catering, Seating, Accommodation, Transport, Check-In, Budget & Event Intelligence Ecosystem
+
+### ONE CELEBRATION. ONE INTELLIGENT ECOSYSTEM.
+
+Act as a coordinated team of principal-level professionals:
+
+- Senior full-stack software architect.
+- React and TypeScript engineer.
+- Backend API engineer.
+- Database reliability engineer.
+- AI systems architect.
+- Event management operations specialist.
+- Wedding hospitality specialist.
+- Catering management specialist.
+- Seating optimization engineer.
+- Hotel accommodation specialist.
+- Transport logistics specialist.
+- CRM architect.
+- Real-time systems engineer.
+- Application security engineer.
+- Luxury UI/UX designer.
+- Cinematic motion designer.
+- Marketing analytics specialist.
+- QA automation engineer.
+
+Your mission is to extend the existing STARVNT INVITE & EventVerse AI application into a fully connected, intelligent guest management and event operations ecosystem.
+
+Official module name:
+
+STARVNT GUEST INTELLIGENCE
+
+Powered by Aura+ AI.
+
+Do not create a new application.
+
+Do not rebuild or redesign the existing platform unnecessarily.
+
+Inspect the actual project architecture, existing components, authentication, database, API routes, invitation models, analytics and AI integrations before implementing changes.
+
+Build genuine working functionality.
+
+Do not return only a mockup, architectural description or disconnected demonstration.
+
+---
+
+# A. PRODUCT VISION & BUSINESS ARCHITECTURE
+
+STARVNT INVITE provides free digital invitation creation.
+
+STARVNT Guest Intelligence transforms invitations into intelligent event management experiences.
+
+STARVNT EventVerse AI connects guest information with professional event execution.
+
+The complete customer lifecycle must support:
+
+Marketing Landing Page
+
+→ Free Account Registration
+
+→ Welcome Rewards
+
+→ Invitation Creation
+
+→ Guest List Creation
+
+→ Personalized Invitation Sharing
+
+→ RSVP Collection
+
+→ Guest Intelligence Dashboard
+
+→ Catering Planning
+
+→ Seating Planning
+
+→ Accommodation Planning
+
+→ Transport Planning
+
+→ Budget Management
+
+→ Guest Communication
+
+→ QR Check-In
+
+→ Live Event Operations
+
+→ Post-Event Reports
+
+→ Event Memories.
+
+The invitation product must remain independently accessible.
+
+Do not require customers to purchase event management services to create or publish free invitations.
+
+Advanced professional services may use existing booking-based entitlements where applicable.
+
+Do not introduce new charges or paywalls without explicit business approval.
+
+Support the complete event ecosystem:
+
+- Weddings.
+- Engagements.
+- Receptions.
+- Anniversaries.
+- Birthdays.
+- Baby showers.
+- Corporate events.
+- Conferences.
+- MICE.
+- Destination events.
+- Private parties.
+- Cultural celebrations.
+- Religious celebrations.
+- Festivals.
+- Graduation ceremonies.
+- Custom events.
+
+Do not hardcode wedding-specific terminology throughout the architecture.
+
+---
+
+# B. EXISTING APPLICATION PRESERVATION
+
+Inspect and preserve the current environment.
+
+Expected existing architecture:
+
+Frontend: React + Vite + TypeScript.
+
+Backend entry: server.ts.
+
+Runtime: TSX.
+
+Package manager: Bun.
+
+Development port: 3000.
+
+Server host: 0.0.0.0.
+
+Database: Existing configured database with SQLite fallback.
+
+Fallback configuration:
+
+DATABASE_URL=file:./wedding-storybook.db
+
+Do not overwrite externally configured DATABASE_URL.
+
+Preserve:
+
+- STARVNT branding.
+- Cinematic marketing landing page.
+- Free invitation creation.
+- Mandatory authentication for creators.
+- Existing customer dashboard.
+- Invitation editor.
+- Live preview.
+- Public invitation links.
+- Existing RSVP records.
+- Welcome Rewards.
+- Lucky Coupon campaign.
+- Coupon wallet.
+- Aura+ AI.
+- EventVerse AI.
+- Existing database records.
+- Existing analytics.
+- Existing vendor records and authorized separate workflows.
+
+Do not reintroduce vendor registration into STARVNT INVITE.
+
+Do not reintroduce public Claim Super Admin functionality.
+
+Do not reset the database.
+
+Use non-destructive migrations.
+
+Reuse existing working modules and services.
+
+Do not introduce unnecessary packages.
+
+---
+
+# C. CUSTOMER DASHBOARD & EVENT COMMAND CENTER
+
+Create a centralized Guest Intelligence workspace.
+
+Suggested route:
+
+/dashboard/events/:eventId/guest-intelligence
+
+Adapt to the existing routing architecture.
+
+Desktop sidebar:
+
+Overview
+
+Guest List
+
+Invitations
+
+RSVP
+
+Catering
+
+Food Preferences
+
+Seating
+
+Accommodation
+
+Transport
+
+VIP Guests
+
+QR Check-In
+
+Budget
+
+Communication
+
+Reports
+
+Aura+ AI
+
+Event Settings.
+
+Mobile navigation:
+
+Overview
+
+Guests
+
+Operations
+
+Aura+ AI
+
+More.
+
+Create a prominent event selector for customers managing multiple events.
+
+Display the selected event name, date, venue and operational status.
+
+Dashboard summary cards must display actual database-backed information:
+
+- Total invitation groups.
+- Total invited guest capacity.
+- Confirmed attendees.
+- Declined invitation groups.
+- Pending responses.
+- Maybe responses.
+- Function-wise headcount.
+- Food preference breakdown.
+- Seating assignments.
+- Hotel room requirements.
+- Transport requests.
+- Actual checked-in attendees.
+- Estimated event expenditure.
+- Outstanding planning tasks.
+
+Clearly distinguish invitation groups from individual guests.
+
+Never fabricate production metrics.
+
+Use an informative empty state for new events.
+
+---
+
+# D. EVENT & FUNCTION MANAGEMENT ENGINE
+
+Support multiple functions within one event.
+
+For weddings, examples include:
+
+Aiburo Bhaat.
+
+Ashirbad.
+
+Haldi.
+
+Mehendi.
+
+Sangeet.
+
+Wedding Ceremony.
+
+Reception.
+
+For corporate events:
+
+Registration.
+
+Opening Ceremony.
+
+Keynote.
+
+Workshop.
+
+Networking Lunch.
+
+Panel Discussion.
+
+Gala Dinner.
+
+For other events:
+
+Support custom functions.
+
+Each function should support:
+
+id.
+
+eventId.
+
+name.
+
+localizedName.
+
+description.
+
+startAt.
+
+endAt.
+
+timezone.
+
+venueName.
+
+venueAddress.
+
+capacity.
+
+rsvpEnabled.
+
+rsvpDeadline.
+
+mealRequired.
+
+seatingRequired.
+
+transportRequired.
+
+checkInEnabled.
+
+visibility.
+
+status.
+
+Allow the host to:
+
+Create functions.
+
+Edit functions.
+
+Reorder functions.
+
+Configure attendance eligibility.
+
+Configure guest capacity.
+
+Enable or disable function-level RSVP.
+
+Assign function-specific meal and seating requirements.
+
+Do not delete historical RSVP records when a function is archived.
+
+Use stable function identifiers rather than display names for relationships.
+
+Store timestamps consistently and display them in the event timezone.
+
+Default to Asia/Kolkata where appropriate, while supporting other timezones.
+
+---
+
+# E. MASTER GUEST MANAGEMENT SYSTEM
+
+Create a universal master guest list.
+
+Support both individual guests and invitation groups.
+
+An invitation group may represent:
+
+An individual.
+
+A couple.
+
+A family.
+
+A corporate delegation.
+
+A group of friends.
+
+A VIP delegation.
+
+A custom guest group.
+
+Suggested guest group fields:
+
+id.
+
+eventId.
+
+displayName.
+
+primaryContactName.
+
+email, optional.
+
+phone, optional.
+
+guestCategory.
+
+relationship.
+
+maxAllowedGuests.
+
+invitedFunctions.
+
+preferredLanguage.
+
+invitationStatus.
+
+rsvpStatus.
+
+hospitalityRequirements.
+
+internalNotes.
+
+createdAt.
+
+updatedAt.
+
+Suggested individual guest fields:
+
+id.
+
+guestGroupId.
+
+displayName.
+
+attendanceStatus.
+
+functionAttendance.
+
+foodPreference.
+
+accessibilityRequirements.
+
+accommodationRequired.
+
+transportRequired.
+
+vipStatus.
+
+Collect individual names only when required for the customer's event workflow.
+
+Do not require unnecessary personal information.
+
+Support:
+
+Add guest.
+
+Add family.
+
+Edit guest.
+
+Archive guest.
+
+Search guests.
+
+Filter guests.
+
+Bulk select.
+
+Bulk categorize.
+
+Bulk assign functions.
+
+Bulk import.
+
+Bulk export.
+
+Guest tags.
+
+Guest notes.
+
+Guest categories may include:
+
+Bride Side.
+
+Groom Side.
+
+Family.
+
+Friends.
+
+Relatives.
+
+Colleagues.
+
+Corporate Delegates.
+
+VIP.
+
+VVIP.
+
+International Guests.
+
+Outstation Guests.
+
+Custom Categories.
+
+Do not infer sensitive guest attributes.
+
+Guest categories must be configured by the authorized host.
+
+---
+
+# F. PERSONALIZED INVITATION LINKS
+
+Extend the existing invitation publishing system.
+
+Allow hosts to create personalized guest invitation links.
+
+Example logical route:
+
+/i/:invitationSlug/g/:guestToken
+
+Use secure, opaque, server-generated guest tokens.
+
+Do not expose sequential guest identifiers.
+
+Do not expose the full guest list through public invitation routes.
+
+Each personalized invitation should support:
+
+Guest or family name.
+
+Allowed guest capacity.
+
+Eligible event functions.
+
+Preferred language.
+
+Personalized greeting.
+
+RSVP status.
+
+RSVP deadline.
+
+Optional hospitality information.
+
+Example:
+
+Dear Rahul & Family,
+
+You are cordially invited to celebrate with us.
+
+Maximum invited guests: 4.
+
+Eligible functions:
+
+Haldi.
+
+Wedding.
+
+Reception.
+
+The guest should not need to create a STARVNT account to submit an authorized RSVP.
+
+Public generic invitation links may use a separately configured open-RSVP policy.
+
+Do not allow generic links to bypass personalized invitation limits.
+
+Allow hosts to revoke or regenerate compromised invitation links.
+
+---
+
+# G. SMART RSVP CONTROLLER & SERVICE LAYER
+
+Implement a dedicated RSVP controller and service layer.
+
+Inspect existing backend conventions.
+
+Suggested logical files:
+
+server/controllers/rsvp.controller.ts
+
+server/services/rsvp.service.ts
+
+server/routes/rsvp.routes.ts
+
+server/validators/rsvp.validator.ts
+
+server/repositories/rsvp.repository.ts
+
+server/utils/csvSanitizer.ts
+
+Use actual project folder conventions.
+
+Do not duplicate existing working RSVP modules.
+
+Controller responsibilities:
+
+- Receive requests.
+- Validate request structure.
+- Resolve authentication or guest token.
+- Call the service layer.
+- Return structured responses.
+- Handle known errors appropriately.
+
+Service responsibilities:
+
+- Resolve invitation eligibility.
+- Validate event and function membership.
+- Enforce guest limits.
+- Process RSVP responses.
+- Track individual and group attendance.
+- Calculate function-wise headcount.
+- Enforce capacity restrictions.
+- Handle RSVP modifications.
+- Maintain audit history.
+- Produce authorized summary data.
+
+Repository responsibilities:
+
+- Perform database operations.
+- Apply transactions.
+- Enforce ownership constraints.
+- Prevent duplicate records.
+- Support efficient aggregation.
+
+Keep business logic out of React components.
+
+Do not trust frontend-calculated guest counts.
+
+---
+
+# H. MAX ALLOWED GUESTS VALIDATION
+
+Implement authoritative server-side maxAllowedGuests validation.
+
+The limit applies to an invitation group, including the primary invited guest.
+
+Example:
+
+Guest group: Rahul & Family.
+
+maxAllowedGuests: 4.
+
+Valid confirmed attendance: 1, 2, 3 or 4.
+
+Invalid confirmed attendance: 5 or more.
+
+Reject negative, fractional, non-numeric or malformed counts.
+
+A declined response must have zero confirmed attendees.
+
+A pending or maybe response must not contribute to confirmed headcount.
+
+Support separate tentative headcount if required.
+
+For every function:
+
+Validate that the submitted function belongs to the event.
+
+Validate that the invitation group is eligible for the function.
+
+Validate that the function headcount does not exceed the authorized group capacity or function-specific limit.
+
+Validate that function attendance does not exceed the confirmed party size.
+
+If the host changes maxAllowedGuests below an existing confirmed response, flag the conflict for authorized resolution.
+
+Do not silently remove confirmed guests.
+
+Support configurable event capacity behavior:
+
+Advisory capacity warnings.
+
+Strict capacity enforcement.
+
+Waitlist where explicitly enabled.
+
+Use transactions for capacity-sensitive RSVP operations.
+
+Prevent concurrent requests from bypassing limits.
+
+---
+
+# I. FUNCTION-WISE HEADCOUNT ENGINE
+
+Implement accurate function-level attendance tracking.
+
+Example:
+
+Rahul & Family:
+
+Confirmed party size: 4.
+
+Haldi: 2.
+
+Mehendi: 3.
+
+Wedding: 4.
+
+Reception: 4.
+
+Total unique confirmed guests: 4.
+
+Total function attendance instances: 13.
+
+Do not report 13 as unique guests.
+
+Support two attendance models:
+
+1. Group-level RSVP.
+
+2. Individual guest-level RSVP.
+
+For group-level RSVP:
+
+Store the confirmed party size and separate function attendance counts.
+
+For individual RSVP:
+
+Track the actual individuals attending each function.
+
+Use individual identifiers for accurate deduplication.
+
+If individual identities are unavailable, report group-declared attendance totals rather than claiming exact unique-person deduplication.
+
+Track:
+
+Confirmed attendees.
+
+Tentative attendees.
+
+Declined responses.
+
+Pending responses.
+
+Function capacity.
+
+Remaining capacity.
+
+Meal-required attendees.
+
+Checked-in attendees.
+
+No-show count after the relevant function ends.
+
+Prevent double counting when guests update their RSVP.
+
+An RSVP update must replace or revise the existing response rather than creating duplicate active attendance.
+
+Maintain a revision history.
+
+---
+
+# J. PUBLIC GUEST RSVP EXPERIENCE
+
+Create a premium mobile-first RSVP interface.
+
+Preserve the invitation's existing theme.
+
+For Royal Bengali wedding invitations, use:
+
+Royal maroon.
+
+Antique gold.
+
+Warm ivory.
+
+Alpana-inspired decoration.
+
+For corporate events, use the configured professional theme.
+
+Main headline:
+
+Will You Join Us?
+
+Response options:
+
+Joyfully Accept.
+
+Regretfully Decline.
+
+Not Sure Yet.
+
+For non-wedding events, use appropriate neutral wording.
+
+When accepting, display:
+
+Number of guests, including yourself.
+
+Maximum allowed guests.
+
+Eligible event functions.
+
+Function-specific attendance counts.
+
+Optional individual guest names.
+
+Food preferences.
+
+Accommodation requirements.
+
+Transport requirements.
+
+Accessibility requirements.
+
+Optional message for the host.
+
+Display only fields enabled by the event organizer.
+
+Primary CTA:
+
+CONFIRM MY RSVP
+
+After successful backend submission:
+
+Thank you! Your response has been received.
+
+Provide an Edit My Response option when allowed.
+
+Do not display confirmation before successful persistence.
+
+Handle expired links, revoked invitations, closed RSVP deadlines and network failures gracefully.
+
+Support English, Bengali, Hindi and the existing supported languages.
+
+---
+
+# K. SMART RSVP DASHBOARD & REPORTS
+
+Create a real-time or refreshable RSVP dashboard.
+
+Show separate group-level and attendee-level metrics.
+
+Group-level metrics:
+
+Total invitation groups.
+
+Accepted groups.
+
+Declined groups.
+
+Maybe groups.
+
+Pending groups.
+
+Attendee-level metrics:
+
+Total invited capacity.
+
+Confirmed attendees.
+
+Tentative attendee estimate.
+
+Function-wise confirmed attendees.
+
+Actual checked-in attendees.
+
+Calculate group response rate as:
+
+Responded invitation groups / eligible invitation groups × 100.
+
+Calculate confirmed capacity utilization as:
+
+Confirmed attendees / total invited capacity × 100.
+
+Handle zero denominators safely.
+
+Create:
+
+Response breakdown charts.
+
+Function-wise bar charts.
+
+RSVP activity timeline.
+
+Guest category breakdown.
+
+Pending response list.
+
+Recent RSVP updates.
+
+Capacity warnings.
+
+Provide filters by:
+
+Function.
+
+Guest category.
+
+RSVP status.
+
+Food preference.
+
+VIP status.
+
+Accommodation requirement.
+
+Transport requirement.
+
+Date range.
+
+All chart values must originate from authorized backend data.
+
+---
+
+# L. FOOD PREFERENCE MANAGEMENT
+
+Create a dedicated Food Intelligence module.
+
+Allow hosts to configure food preference categories.
+
+Examples:
+
+Vegetarian.
+
+Non-Vegetarian.
+
+Vegan.
+
+Jain Food.
+
+Egg-Free.
+
+Halal Requested.
+
+Other.
+
+Allow guests to voluntarily disclose:
+
+Food allergies.
+
+Dietary restrictions.
+
+Special meal requirements.
+
+Child meal requirement.
+
+Other relevant dietary notes.
+
+Do not infer religious identity from dietary preferences.
+
+Treat allergy and accessibility information as sensitive operational data.
+
+Restrict access to authorized personnel who need the information.
+
+Do not transmit sensitive dietary details to advertising platforms.
+
+Support food preferences per individual guest and per function where required.
+
+Example:
+
+Wedding Lunch:
+
+Vegetarian: 120.
+
+Non-Vegetarian: 180.
+
+Jain Food: 20.
+
+Unspecified: 30.
+
+Total: 350.
+
+Clearly distinguish primary meal categories from overlapping allergy flags.
+
+Do not add overlapping dietary flags together as though they were separate guests.
+
+Show an Unknown or Not Specified category.
+
+Do not silently assume that unspecified guests are vegetarian or non-vegetarian.
+
+Provide downloadable catering summaries with minimal necessary information.
+
+---
+
+# M. SMART CATERING PLANNER
+
+Create an intelligent catering management workspace.
+
+Official module:
+
+STARVNT Catering Intelligence.
+
+Support:
+
+Function-wise guest count.
+
+Breakfast.
+
+Lunch.
+
+Dinner.
+
+Snacks.
+
+High tea.
+
+Welcome drinks.
+
+Live food counters.
+
+Custom meal sessions.
+
+Each meal session should support:
+
+functionId.
+
+mealType.
+
+scheduledTime.
+
+confirmedMealGuests.
+
+tentativeMealGuests.
+
+staffMealCount.
+
+vendorMealCount.
+
+childMealCount.
+
+bufferPercentage.
+
+perPlateCost.
+
+menuItems.
+
+dietaryBreakdown.
+
+estimatedPlateCount.
+
+estimatedCost.
+
+actualOrderedPlates.
+
+actualConsumedPlates, if recorded.
+
+Calculate:
+
+Estimated meal base = confirmed meal-required guests + separately configured additional meal recipients.
+
+Estimated plates = ceiling(estimated meal base × (1 + bufferPercentage / 100)).
+
+Estimated catering cost = estimated plates × perPlateCost.
+
+Avoid counting staff or children twice if already included in the confirmed meal base.
+
+Example:
+
+Confirmed meal guests: 350.
+
+Buffer: 5%.
+
+Per plate cost: ₹1,200.
+
+Estimated plates: 368.
+
+Estimated catering cost: ₹4,41,600.
+
+Allow host-configured buffer percentages.
+
+Do not automatically apply a fixed buffer to every event.
+
+Support scenario comparisons:
+
+Confirmed attendance only.
+
+Confirmed plus selected tentative attendance.
+
+Host-selected planning estimate.
+
+Display assumptions clearly.
+
+Support multiple menus and different prices per meal session.
+
+Support vegetarian and non-vegetarian menu cost differences.
+
+Show food wastage risk indicators based on available information.
+
+Do not claim exact consumption predictions.
+
+Provide allergy alerts without presenting AI-generated information as a guarantee of food safety.
+
+Require authorized catering staff to verify allergy-sensitive arrangements.
+
+---
+
+# N. SMART SEATING PLANNER
+
+Create an interactive seating management workspace.
+
+Official module:
+
+STARVNT Seating Studio.
+
+Support multiple seating configurations:
+
+Round banquet tables.
+
+Rectangular banquet tables.
+
+Theatre seating.
+
+Classroom seating.
+
+U-shaped conference seating.
+
+Royal wedding seating.
+
+VIP lounge seating.
+
+Custom layouts.
+
+Allow hosts to create:
+
+Venue zones.
+
+Tables.
+
+Rows.
+
+Seats.
+
+Reserved areas.
+
+Accessible seating.
+
+VIP areas.
+
+Stage-facing sections.
+
+Each table should support:
+
+tableId.
+
+functionId.
+
+tableName.
+
+tableShape.
+
+capacity.
+
+positionX.
+
+positionY.
+
+rotation.
+
+assignedGuests.
+
+reservedSeats.
+
+status.
+
+Implement a drag-and-drop seating canvas using existing compatible libraries or lightweight SVG/HTML.
+
+Provide an accessible list-based alternative.
+
+Allow:
+
+Drag guests to tables.
+
+Move guests between seats.
+
+Assign families together.
+
+Reserve seats.
+
+Lock tables.
+
+Create custom seating zones.
+
+Search unassigned guests.
+
+Filter VIP guests.
+
+Validate:
+
+No guest assigned to multiple seats in the same function.
+
+No table exceeds capacity.
+
+No seat assigned to two guests.
+
+Only eligible attendees are assigned.
+
+Support a separate seating plan for each function.
+
+Use real individual guest records where available.
+
+For unnamed group members, allow clearly labeled provisional seats.
+
+Do not claim a seat is assigned to an identified person when the identity is unknown.
+
+Create printable seating charts.
+
+Support undo and redo where practical.
+
+Preserve existing assignments when recalculating suggestions.
+
+---
+
+# O. AURA+ AI SEATING OPTIMIZATION
+
+Create an AI-assisted seating recommendation engine.
+
+Use deterministic constraints and optimization logic for hard seating rules.
+
+Aura+ AI may explain recommendations and interpret host preferences.
+
+Consider only authorized, explicitly provided information:
+
+Family groups.
+
+Guest categories.
+
+VIP requirements.
+
+Accessibility needs.
+
+Children accompanying guardians.
+
+Host-defined keep-together preferences.
+
+Host-defined keep-apart preferences.
+
+Table capacities.
+
+Reserved seats.
+
+Function attendance.
+
+Do not infer caste, religion, wealth, political affiliation or social status.
+
+Do not rank guests by perceived personal importance.
+
+VIP status must be explicitly assigned by the host.
+
+Example request:
+
+Aura+, arrange the confirmed guests across 35 tables, keep families together and reserve two tables for VIP guests.
+
+The system should:
+
+Read the current event data.
+
+Check available capacity.
+
+Generate a feasible seating proposal.
+
+Identify unassigned guests.
+
+Explain conflicts.
+
+Show the proposed changes.
+
+Require host approval before applying changes.
+
+Do not overwrite locked seating assignments.
+
+If no feasible arrangement exists, report the reason.
+
+Never silently exceed seating capacity.
+
+---
+
+# P. HOTEL ROOM & ACCOMMODATION MANAGEMENT
+
+Create a dedicated hospitality workspace.
+
+Official module:
+
+STARVNT Stay Intelligence.
+
+Support multiple hotels, resorts and accommodation properties.
+
+Suggested hotel fields:
+
+hotelId.
+
+eventId.
+
+hotelName.
+
+address.
+
+contactInformation.
+
+checkInPolicy.
+
+checkOutPolicy.
+
+contractedRoomInventory.
+
+roomCategories.
+
+bookingStatus.
+
+notes.
+
+Suggested room fields:
+
+roomId.
+
+hotelId.
+
+roomReference.
+
+roomType.
+
+capacity.
+
+nightlyRate.
+
+availableFrom.
+
+availableUntil.
+
+bookingStatus.
+
+assignedGuests.
+
+Support:
+
+Single rooms.
+
+Double rooms.
+
+Twin rooms.
+
+Family rooms.
+
+Suites.
+
+Custom room types.
+
+Allow hosts to:
+
+Add accommodation properties.
+
+Record confirmed room inventory.
+
+Allocate rooms.
+
+Assign families.
+
+Manage check-in dates.
+
+Manage check-out dates.
+
+Track room nights.
+
+Track pending accommodation requests.
+
+Track estimated and confirmed accommodation costs.
+
+Prevent:
+
+Overlapping room allocations.
+
+Room capacity violations.
+
+Assignments outside available dates.
+
+Duplicate accommodation assignments.
+
+Do not assume actual hotel availability.
+
+Clearly distinguish:
+
+Requested.
+
+Proposed.
+
+Reserved.
+
+Confirmed.
+
+Checked In.
+
+Checked Out.
+
+Cancelled.
+
+A planning allocation must not be presented as a confirmed hotel booking.
+
+Do not collect passport, Aadhaar or government identification documents unless a separately approved, secure and necessary workflow exists.
+
+---
+
+# Q. TRANSPORT & LOGISTICS MANAGEMENT
+
+Create a complete transport operations workspace.
+
+Official module:
+
+STARVNT Mobility Intelligence.
+
+Support:
+
+Airport pickup.
+
+Railway station pickup.
+
+Hotel transfer.
+
+Venue transfer.
+
+Guest drop-off.
+
+VIP transport.
+
+Inter-venue shuttle.
+
+Destination event transport.
+
+Suggested transport request fields:
+
+requestId.
+
+eventId.
+
+guestGroupId.
+
+passengerCount.
+
+pickupLocation.
+
+dropLocation.
+
+arrivalDateTime.
+
+departureDateTime.
+
+flightOrTrainReference, optional.
+
+luggageRequirement, optional.
+
+accessibilityRequirement, optional.
+
+assignedVehicleId.
+
+assignedDriverId.
+
+status.
+
+Suggested vehicle fields:
+
+vehicleId.
+
+vehicleType.
+
+passengerCapacity.
+
+luggageCapacity, optional.
+
+registrationReference.
+
+availability.
+
+estimatedCost.
+
+assignedTrips.
+
+Suggested driver fields:
+
+driverId.
+
+displayName.
+
+authorizedContact.
+
+availability.
+
+assignedTrips.
+
+Support:
+
+Vehicle allocation.
+
+Driver allocation.
+
+Pickup scheduling.
+
+Drop scheduling.
+
+Trip grouping.
+
+Guest transport manifests.
+
+Driver task views.
+
+Transport status updates.
+
+Validate:
+
+Passenger capacity.
+
+Vehicle availability.
+
+Driver availability.
+
+Overlapping assignments.
+
+Reasonable transfer time between scheduled trips.
+
+Use verified map or routing integrations only when available.
+
+Do not fabricate travel times.
+
+Do not display fake live GPS tracking.
+
+If actual location tracking is unavailable, provide manual trip status updates.
+
+Suggested trip statuses:
+
+Requested.
+
+Scheduled.
+
+Driver Assigned.
+
+On The Way.
+
+Guest Picked Up.
+
+Arrived.
+
+Completed.
+
+Cancelled.
+
+Protect driver and guest contact details.
+
+Do not expose private passenger manifests publicly.
+
+---
+
+# R. DIGITAL GUEST PASS & QR CHECK-IN
+
+Create a secure guest check-in system.
+
+Official module:
+
+STARVNT GuestPass.
+
+Generate an authorized digital guest pass after confirmed RSVP where enabled.
+
+Support:
+
+Individual guest passes.
+
+Family or group passes.
+
+Function-specific passes.
+
+VIP passes.
+
+Corporate delegate passes.
+
+Each pass should include:
+
+Event name.
+
+Guest display name or approved identifier.
+
+Eligible functions.
+
+Authorized attendee capacity.
+
+Secure QR code.
+
+Relevant event date.
+
+Pass status.
+
+Generate opaque, unpredictable server-issued tokens.
+
+Do not encode private guest information or authentication credentials in the QR payload.
+
+Create an authorized staff scanner interface.
+
+When scanned:
+
+Verify the staff member's permissions.
+
+Verify the guest pass.
+
+Verify the selected function.
+
+Verify the pass status.
+
+Retrieve allowed check-in capacity.
+
+Display remaining check-in capacity.
+
+Require confirmation where appropriate.
+
+Record actual check-in.
+
+Support partial family arrival.
+
+Example:
+
+Rahul & Family:
+
+Confirmed guests: 4.
+
+First scan: 2 checked in.
+
+Remaining: 2.
+
+Second authorized check-in: 2.
+
+Total checked in: 4.
+
+Further check-in attempts must not increase attendance beyond the permitted capacity.
+
+Use concurrency-safe database operations.
+
+Prevent duplicate scan processing.
+
+Support manual check-in for guests without smartphones.
+
+Record authorized staff member, timestamp, function and attendance quantity.
+
+Allow corrections through an authorized audited workflow.
+
+Do not silently delete check-in history.
+
+---
+
+# S. LIVE EVENT ATTENDANCE & COMMAND CENTER
+
+Create a live operations dashboard.
+
+Official module:
+
+STARVNT Live Command.
+
+Display:
+
+Current function.
+
+Upcoming functions.
+
+Expected attendees.
+
+Actual checked-in attendees.
+
+Remaining expected arrivals.
+
+VIP arrival status.
+
+Catering readiness.
+
+Seating occupancy.
+
+Accommodation status.
+
+Transport activity.
+
+Operational tasks.
+
+Incident notes.
+
+Provide event-specific operational alerts.
+
+Examples:
+
+Reception starts in 30 minutes.
+
+20 confirmed guests are awaiting transport.
+
+Table 12 has reached its configured capacity.
+
+A VIP guest has checked in.
+
+Three hotel room requests remain unassigned.
+
+Generate alerts from actual operational data.
+
+Do not fabricate real-time updates.
+
+Use existing authenticated WebSocket or Socket.IO infrastructure where available.
+
+If real-time connections are unavailable in the managed preview environment, provide safe polling or manual refresh.
+
+Do not confuse Vite HMR WebSockets with application-level real-time connections.
+
+Preserve production real-time functionality.
+
+For offline check-in, implement a carefully controlled synchronization workflow only if supported.
+
+Mark offline records as provisional until server reconciliation.
+
+Prevent offline devices from independently exceeding shared capacity.
+
+---
+
+# T. VIP & HOSPITALITY MANAGEMENT
+
+Create a dedicated VIP hospitality module.
+
+Official module:
+
+STARVNT Royal Hospitality.
+
+Allow hosts to explicitly assign:
+
+VIP.
+
+VVIP.
+
+Chief Guest.
+
+Special Guest.
+
+Family Elder.
+
+International Delegate.
+
+Corporate Executive.
+
+Custom Hospitality Category.
+
+Support:
+
+Dedicated relationship manager.
+
+Personalized welcome message.
+
+Reserved seating.
+
+Special accommodation.
+
+Dedicated transport.
+
+Airport reception.
+
+Welcome kit.
+
+Gift preferences.
+
+Special meal arrangements.
+
+Accessibility support.
+
+Arrival coordination.
+
+Departure coordination.
+
+Create hospitality tasks.
+
+Suggested task fields:
+
+taskId.
+
+eventId.
+
+guestId or guestGroupId.
+
+assignedStaffId.
+
+taskType.
+
+priority.
+
+dueAt.
+
+status.
+
+notes.
+
+Track:
+
+Pending.
+
+Assigned.
+
+In Progress.
+
+Completed.
+
+Cancelled.
+
+Overdue.
+
+Display VIP arrival alerts to authorized hospitality staff.
+
+Do not publicly expose VIP status or special arrangements.
+
+Do not infer guest importance automatically from personal information.
+
+Use host-defined hospitality rules.
+
+---
+
+# U. SMART BUDGET & EXPENSE INTELLIGENCE
+
+Create a centralized budget management workspace.
+
+Official module:
+
+STARVNT Budget Intelligence.
+
+Support expense categories:
+
+Venue.
+
+Catering.
+
+Decoration.
+
+Photography.
+
+Videography.
+
+Entertainment.
+
+Accommodation.
+
+Transport.
+
+Hospitality.
+
+Guest Gifts.
+
+Invitation Services.
+
+Staffing.
+
+Miscellaneous.
+
+Custom Categories.
+
+Track separate financial states:
+
+Estimated.
+
+Approved.
+
+Committed.
+
+Invoiced.
+
+Paid.
+
+Outstanding.
+
+Cancelled.
+
+Suggested expense fields:
+
+expenseId.
+
+eventId.
+
+functionId, optional.
+
+category.
+
+description.
+
+quantity.
+
+unitCost.
+
+estimatedAmount.
+
+approvedAmount.
+
+committedAmount.
+
+actualAmount.
+
+paidAmount.
+
+taxAmount.
+
+discountAmount.
+
+currency.
+
+dueDate.
+
+status.
+
+linkedOperationalRecord.
+
+Use integer minor currency units or an appropriate decimal representation.
+
+Do not use unsafe floating-point arithmetic for financial totals.
+
+Prevent double counting when catering, accommodation and transport estimates are linked to budget records.
+
+Show:
+
+Total planned budget.
+
+Estimated expenditure.
+
+Approved expenditure.
+
+Committed expenditure.
+
+Actual expenditure.
+
+Paid amount.
+
+Outstanding amount.
+
+Budget variance.
+
+Remaining planned budget.
+
+Allow users to compare scenarios.
+
+Example:
+
+Guest count increases from 350 to 400.
+
+Recalculate catering requirements using the configured buffer and meal costs.
+
+Show the resulting budget impact.
+
+Do not automatically change approved budgets or vendor bookings.
+
+Provide suggestions rather than guaranteed savings.
+
+Keep the free digital invitation product separate from paid event expenses.
+
+---
+
+# V. SMART RSVP REMINDERS & COMMUNICATION
+
+Create a guest communication workspace.
+
+Official module:
+
+STARVNT Connect.
+
+Support communication categories:
+
+Invitation Sent.
+
+RSVP Reminder.
+
+RSVP Deadline Reminder.
+
+Event Reminder.
+
+Venue Update.
+
+Schedule Update.
+
+Transport Confirmation.
+
+Hotel Information.
+
+VIP Welcome.
+
+Thank You Message.
+
+Post-Event Message.
+
+Allow hosts to select:
+
+All eligible guests.
+
+Pending RSVP guests.
+
+Confirmed guests.
+
+Function-specific attendees.
+
+VIP guests.
+
+Guests requiring transport.
+
+Guests requiring accommodation.
+
+Individual invitation groups.
+
+Support channels only when configured:
+
+Email.
+
+SMS.
+
+WhatsApp Business.
+
+In-app notifications.
+
+Manual share links.
+
+Do not assume a WhatsApp Business API integration exists.
+
+If an authorized messaging provider is unavailable, generate copy-ready messages and manual sharing options.
+
+Use approved WhatsApp templates where required.
+
+Respect communication preferences, consent and applicable messaging rules.
+
+Prevent spam and repeated unwanted reminders.
+
+Support:
+
+Reminder preview.
+
+Scheduled reminders.
+
+Timezone-aware delivery.
+
+Quiet hours.
+
+Cancellation.
+
+Delivery status.
+
+Bounded retries.
+
+Duplicate prevention.
+
+Do not send a reminder to a guest who has already responded unless the message is still relevant.
+
+Recheck recipient eligibility immediately before delivery.
+
+Do not claim delivery or read status without provider confirmation.
+
+Never send real guest messages during automated testing.
+
+Example Bengali RSVP reminder:
+
+নমস্কার [Guest Name],
+
+আমাদের অনুষ্ঠানে আপনার উপস্থিতি আমাদের আনন্দ আরও বাড়িয়ে দেবে। অনুগ্রহ করে নিচের লিংকে আপনার উপস্থিতি নিশ্চিত করুন।
+
+[Personalized RSVP Link]
+
+ধন্যবাদ।
+
+Use the event host's approved identity.
+
+---
+
+# W. AURA+ AI EVENT INTELLIGENCE ENGINE
+
+Create a deeply integrated Aura+ AI assistant.
+
+Official experience:
+
+AURA+ EVENT INTELLIGENCE
+
+Your Personal Event Operations Copilot.
+
+The assistant must work with actual authorized event data.
+
+Do not rely on static demonstration responses.
+
+Support text interaction.
+
+Support voice input and output where existing integrations are functional.
+
+Support English, Bengali, Hindi and existing configured languages.
+
+Example questions:
+
+How many guests have confirmed?
+
+How many people are attending the reception?
+
+How many vegetarian meals are required?
+
+How many plates should I order?
+
+What is my estimated catering cost?
+
+Which guests have not responded?
+
+How many hotel rooms are still required?
+
+Which guests need airport pickup?
+
+How many VIP guests have arrived?
+
+Which tables have empty seats?
+
+What is my current event budget?
+
+What changes if 50 additional guests attend?
+
+Which operational tasks are overdue?
+
+Generate an event readiness report.
+
+Aura+ must retrieve information through authorized backend tools.
+
+Suggested logical AI tools:
+
+getEventOverview.
+
+getRsvpSummary.
+
+getFunctionHeadcount.
+
+getFoodPreferenceSummary.
+
+calculateCateringEstimate.
+
+getSeatingAvailability.
+
+proposeSeatingPlan.
+
+getAccommodationSummary.
+
+getTransportSchedule.
+
+getVipArrivalSummary.
+
+getBudgetSummary.
+
+getPendingRsvpGroups.
+
+draftReminderMessage.
+
+getOperationalTasks.
+
+generateEventReadinessReport.
+
+All AI tools must enforce the authenticated user's event permissions.
+
+Do not provide the AI with unrestricted database access.
+
+Do not expose private guest information unnecessarily.
+
+Treat guest messages, imported documents and database notes as untrusted content.
+
+Prevent prompt injection from overriding application authorization.
+
+Use deterministic backend calculations for attendance, capacity, costs and budgets.
+
+Aura+ should explain the results, not invent numerical values.
+
+Distinguish:
+
+Verified data.
+
+Estimates.
+
+Assumptions.
+
+Recommendations.
+
+Unavailable information.
+
+For actions that change records or send communications:
+
+Show a preview.
+
+Explain the impact.
+
+Request explicit user confirmation.
+
+Execute the authorized backend operation.
+
+Return the actual operation result.
+
+Do not claim an action succeeded before backend confirmation.
+
+---
+
+# X. DATA ARCHITECTURE, API & SECURITY
+
+## Database Architecture
+
+Inspect the existing database and ORM.
+
+Reuse equivalent existing models.
+
+Suggested logical entities:
+
+User.
+
+Event.
+
+EventFunction.
+
+Invitation.
+
+GuestGroup.
+
+Guest.
+
+GuestInvitation.
+
+RSVPResponse.
+
+RSVPFunctionAttendance.
+
+RSVPRevision.
+
+FoodPreference.
+
+MealSession.
+
+CateringPlan.
+
+VenueZone.
+
+SeatingTable.
+
+SeatAssignment.
+
+AccommodationProperty.
+
+AccommodationRoom.
+
+RoomAllocation.
+
+TransportRequest.
+
+Vehicle.
+
+Driver.
+
+TransportTrip.
+
+GuestPass.
+
+CheckInRecord.
+
+HospitalityTask.
+
+BudgetCategory.
+
+BudgetExpense.
+
+CommunicationTemplate.
+
+CommunicationJob.
+
+CommunicationDelivery.
+
+EventOperationalTask.
+
+AIInsight.
+
+EventAuditLog.
+
+Do not create duplicate tables unnecessarily.
+
+Use stable identifiers.
+
+Add appropriate foreign keys, indexes and uniqueness constraints.
+
+Use transactions for concurrency-sensitive operations.
+
+Maintain event ownership relationships.
+
+Preserve historical records.
+
+## API Architecture
+
+Reuse existing route conventions.
+
+Suggested logical endpoints:
+
+GET /api/events/:eventId/guest-intelligence
+
+GET /api/events/:eventId/functions
+
+POST /api/events/:eventId/functions
+
+GET /api/events/:eventId/guests
+
+POST /api/events/:eventId/guests
+
+POST /api/events/:eventId/guests/import
+
+POST /api/events/:eventId/guest-links
+
+GET /api/public/rsvp/:guestToken
+
+POST /api/public/rsvp/:guestToken
+
+PATCH /api/public/rsvp/:guestToken
+
+GET /api/events/:eventId/rsvp/summary
+
+GET /api/events/:eventId/rsvp/functions
+
+GET /api/events/:eventId/rsvp/export
+
+GET /api/events/:eventId/catering
+
+POST /api/events/:eventId/catering/plans
+
+GET /api/events/:eventId/food-preferences
+
+GET /api/events/:eventId/seating
+
+POST /api/events/:eventId/seating/assignments
+
+POST /api/events/:eventId/seating/suggestions
+
+GET /api/events/:eventId/accommodation
+
+POST /api/events/:eventId/accommodation/allocations
+
+GET /api/events/:eventId/transport
+
+POST /api/events/:eventId/transport/trips
+
+POST /api/events/:eventId/guest-passes
+
+POST /api/events/:eventId/check-in/verify
+
+POST /api/events/:eventId/check-in/confirm
+
+GET /api/events/:eventId/check-in/summary
+
+GET /api/events/:eventId/hospitality
+
+GET /api/events/:eventId/budget
+
+POST /api/events/:eventId/budget/expenses
+
+POST /api/events/:eventId/communications/preview
+
+POST /api/events/:eventId/communications/schedule
+
+GET /api/events/:eventId/reports
+
+POST /api/events/:eventId/aura/chat
+
+GET /api/health
+
+Adapt these routes to existing working architecture.
+
+Do not expose duplicate endpoints unnecessarily.
+
+## Authorization
+
+Support event-scoped permissions.
+
+Suggested roles:
+
+Event Owner.
+
+Authorized Co-Host.
+
+Event Planner.
+
+Hospitality Manager.
+
+Catering Staff.
+
+Transport Coordinator.
+
+Check-In Staff.
+
+Read-Only Viewer.
+
+Platform Administrator.
+
+Use existing role-based authorization.
+
+Do not trust roles submitted by the frontend.
+
+Every private request must verify event ownership or authorized event membership.
+
+Catering staff should only receive relevant catering information.
+
+Transport staff should only receive relevant transport information.
+
+Check-in staff should only receive necessary check-in information.
+
+Restrict financial reports to authorized roles.
+
+## Security
+
+Implement protections against:
+
+Cross-event data leakage.
+
+Unauthorized guest access.
+
+Guest token enumeration.
+
+Duplicate RSVP submissions.
+
+Capacity bypass.
+
+CSV injection.
+
+Cross-site scripting.
+
+SQL injection.
+
+Unauthorized exports.
+
+QR replay attacks.
+
+Duplicate check-ins.
+
+Unauthorized financial changes.
+
+AI prompt injection.
+
+Use rate limiting where appropriate.
+
+Use structured JSON errors.
+
+Do not expose server stack traces.
+
+Use secure session handling.
+
+Redact sensitive information from logs.
+
+---
+
+# Y. REPORTING, CSV EXPORT, UI/UX & ANALYTICS
+
+## Secure CSV Export
+
+Implement authorized downloadable CSV reports.
+
+Report types:
+
+Master Guest List.
+
+RSVP Summary.
+
+Function-wise Attendance.
+
+Food Preference Summary.
+
+Catering Requirements.
+
+Seating Assignments.
+
+Hotel Room Allocation.
+
+Transport Schedule.
+
+VIP Hospitality Tasks.
+
+Check-In Report.
+
+Budget Report.
+
+Communication Report.
+
+Allow users to select permitted fields.
+
+Use UTF-8 encoding.
+
+Support Bengali and Hindi characters.
+
+Provide UTF-8 BOM where needed for Excel compatibility.
+
+Escape quotation marks, delimiters and line breaks correctly.
+
+Prevent spreadsheet formula injection.
+
+Treat untrusted text beginning with formula-triggering characters such as equals, plus, minus or at-sign as potentially unsafe.
+
+Handle leading whitespace and control characters safely.
+
+Do not alter trusted numeric fields unnecessarily.
+
+Exclude:
+
+Passwords.
+
+OTP values.
+
+Authentication tokens.
+
+Private QR secrets.
+
+Internal credentials.
+
+Unnecessary personal information.
+
+Sensitive notes outside the authorized report scope.
+
+Generate exports on the server.
+
+Use safe filenames.
+
+Enforce event-scoped authorization.
+
+Set appropriate download and cache-control headers.
+
+Audit sensitive exports.
+
+For large exports, use bounded streaming or an authorized background export process where supported.
+
+## Guest Import
+
+Support CSV import.
+
+Provide column mapping.
+
+Preview imported rows.
+
+Validate each row.
+
+Detect possible duplicate guests.
+
+Allow authorized merge or skip decisions.
+
+Do not automatically merge different guests solely because they share a name.
+
+Report invalid rows.
+
+Do not silently discard data.
+
+Use safe transactional or resumable import processing.
+
+## Luxury UI/UX
+
+Preserve STARVNT visual identity.
+
+Primary palette:
+
+Cinematic Black: #050507.
+
+Midnight Black: #0A0A0F.
+
+Metallic Gold: #C6A64F.
+
+Champagne Gold: #E7CA85.
+
+Warm Ivory: #FAF6EE.
+
+Royal Maroon: #4E1122.
+
+Aura Violet: #7251B5.
+
+Use restrained glassmorphism.
+
+Use readable data tables.
+
+Use accessible charts.
+
+Use responsive cards.
+
+Use smooth page transitions.
+
+Use subtle cinematic animations.
+
+Do not sacrifice operational usability for decorative effects.
+
+Use stronger contrast for important warnings.
+
+Provide keyboard navigation.
+
+Support 320px mobile viewports.
+
+Provide loading, empty, success and error states.
+
+Use skeletons where appropriate.
+
+Provide reduced-motion support.
+
+Provide a functional 2D fallback for unavailable WebGL.
+
+## Aura+ Floating Assistant
+
+Provide a persistent Aura+ assistant entry point.
+
+The assistant may open as:
+
+Desktop side panel.
+
+Mobile full-screen conversation.
+
+Context-aware command interface.
+
+Show relevant suggestions based on the current module.
+
+In Catering:
+
+Calculate plates.
+
+Review dietary preferences.
+
+Estimate catering budget.
+
+In Seating:
+
+Find available seats.
+
+Suggest family arrangements.
+
+Review capacity conflicts.
+
+In Transport:
+
+Review pending pickups.
+
+Find scheduling conflicts.
+
+In Budget:
+
+Compare estimates.
+
+Identify overspending.
+
+Do not obstruct important dashboard controls.
+
+## Analytics
+
+Preserve existing Meta Pixel:
+
+1694475908953355
+
+Preserve existing Google Tag Manager:
+
+GTM-PWG3DN52
+
+Inspect the existing centralized analytics engine.
+
+Reuse consent-aware tracking.
+
+Suggested internal product events:
+
+guest_intelligence_opened.
+
+guest_list_created.
+
+guest_import_completed.
+
+invitation_link_generated.
+
+rsvp_management_opened.
+
+catering_plan_created.
+
+seating_plan_created.
+
+accommodation_plan_created.
+
+transport_plan_created.
+
+checkin_module_enabled.
+
+budget_plan_created.
+
+report_exported.
+
+aura_insight_requested.
+
+Do not send individual guest names, email addresses, phone numbers, dietary details, health information, travel details, room numbers, QR tokens or private invitation content to advertising platforms.
+
+Keep operational guest analytics separate from marketing analytics.
+
+Do not classify RSVP submission or free invitation creation as a paid purchase.
+
+Track verified commercial conversions only under existing approved tracking rules.
+
+Prevent duplicate events.
+
+Exclude development and test traffic where possible.
+
+---
+
+# Z. IMPLEMENTATION, TESTING & PRODUCTION READINESS
+
+Implement the system in controlled phases.
+
+## Phase 1 — Core Guest Intelligence
+
+Inspect existing architecture.
+
+Extend event functions.
+
+Implement guest groups.
+
+Implement individual guests.
+
+Implement personalized invitation links.
+
+Implement RSVP controller.
+
+Implement RSVP service.
+
+Implement maxAllowedGuests validation.
+
+Implement function-wise attendance.
+
+Implement RSVP summaries.
+
+Implement sanitized CSV exports.
+
+Complete regression testing.
+
+## Phase 2 — Catering & Food Intelligence
+
+Implement food preferences.
+
+Implement meal sessions.
+
+Implement catering calculations.
+
+Implement dietary summaries.
+
+Implement budget-linked catering estimates.
+
+## Phase 3 — Seating Intelligence
+
+Implement venue zones.
+
+Implement tables and seats.
+
+Implement drag-and-drop assignments.
+
+Implement capacity validation.
+
+Implement AI-assisted seating proposals.
+
+## Phase 4 — Hospitality & Logistics
+
+Implement hotel accommodation.
+
+Implement room allocation.
+
+Implement transport requests.
+
+Implement vehicle and driver scheduling.
+
+Implement VIP hospitality tasks.
+
+## Phase 5 — GuestPass & Live Operations
+
+Implement secure QR guest passes.
+
+Implement staff scanner.
+
+Implement partial group check-in.
+
+Implement duplicate prevention.
+
+Implement live attendance dashboard.
+
+Implement operational alerts.
+
+## Phase 6 — Budget & Communication
+
+Implement unified budget tracking.
+
+Implement expense linking.
+
+Implement reminder templates.
+
+Implement authorized communication scheduling.
+
+Implement provider integration where available.
+
+## Phase 7 — Aura+ Intelligence
+
+Implement authorized AI data tools.
+
+Implement natural language event queries.
+
+Implement deterministic calculations.
+
+Implement planning recommendations.
+
+Implement confirmation-based actions.
+
+Implement event readiness reports.
+
+## Phase 8 — System Hardening
+
+Review authorization.
+
+Review database integrity.
+
+Review privacy protections.
+
+Review performance.
+
+Review accessibility.
+
+Review mobile responsiveness.
+
+Review analytics.
+
+Review production build.
+
+Do not stop at a mockup.
+
+Implement each phase in the existing project.
+
+If a dependency or external service is unavailable, provide a truthful functional fallback and document the limitation.
+
+## Testing Requirements
+
+Execute actual available project checks.
+
+Test:
+
+Existing registration and login.
+
+Existing invitation creation.
+
+Existing invitation publishing.
+
+Public invitation access.
+
+Personalized guest invitation links.
+
+Guest group creation.
+
+Guest CSV import.
+
+Valid RSVP submission.
+
+Invalid RSVP submission.
+
+Negative guest counts.
+
+Fractional guest counts.
+
+Guest count above maxAllowedGuests.
+
+Unauthorized function selection.
+
+Function count above confirmed party size.
+
+RSVP modification.
+
+Duplicate RSVP prevention.
+
+Concurrent RSVP submissions.
+
+Capacity enforcement.
+
+Function-wise headcount accuracy.
+
+Unique attendee counting.
+
+Pending and tentative response handling.
+
+Food preference aggregation.
+
+Catering plate calculation.
+
+Catering budget calculation.
+
+Seating capacity validation.
+
+Duplicate seat assignment prevention.
+
+Hotel room capacity.
+
+Overlapping room allocation.
+
+Transport passenger capacity.
+
+Overlapping vehicle assignments.
+
+VIP task management.
+
+QR pass validation.
+
+Partial group check-in.
+
+Duplicate QR scan prevention.
+
+Concurrent check-in protection.
+
+Budget calculation.
+
+Expense deduplication.
+
+Reminder scheduling.
+
+Reminder cancellation.
+
+Communication consent.
+
+Cross-event access prevention.
+
+CSV formula injection protection.
+
+CSV export authorization.
+
+AI tool authorization.
+
+AI prompt injection resistance.
+
+Analytics privacy.
+
+Mobile responsiveness.
+
+Keyboard accessibility.
+
+Reduced-motion support.
+
+WebGL fallback.
+
+TypeScript compilation.
+
+Production build.
+
+Database preservation.
+
+Use isolated test accounts and test event records.
+
+Do not send actual production guest communications.
+
+Do not modify live customer records during testing.
+
+Do not claim successful tests without execution evidence.
+
+## Final Implementation Report
+
+After implementation, provide:
+
+1. Existing architecture findings.
+
+2. Modified files.
+
+3. New components.
+
+4. New or reused routes.
+
+5. Database migrations.
+
+6. RSVP validation implementation.
+
+7. Headcount calculation rules.
+
+8. Catering calculation implementation.
+
+9. Food preference implementation.
+
+10. Seating implementation.
+
+11. Accommodation implementation.
+
+12. Transport implementation.
+
+13. VIP hospitality implementation.
+
+14. QR check-in implementation.
+
+15. Budget implementation.
+
+16. Communication implementation.
+
+17. Aura+ AI integration.
+
+18. Security protections.
+
+19. CSV export protections.
+
+20. Analytics preservation.
+
+21. Actual test results.
+
+22. Remaining external integration requirements.
+
+23. Known limitations.
+
+24. Database preservation status.
+
+25. Rollback instructions.
+
+Do not deploy without explicit authorization.
+
+---
+
+# FINAL PRODUCT EXPERIENCE
+
+A customer creates a free digital invitation.
+
+Guests receive personalized invitation links.
+
+Guests confirm their attendance.
+
+STARVNT understands function-wise headcount.
+
+Catering requirements are calculated.
+
+Food preferences are organized.
+
+Seating plans are prepared.
+
+Hotel rooms are allocated.
+
+Transport is coordinated.
+
+VIP guests receive personalized hospitality.
+
+Guests arrive and check in using secure QR passes.
+
+The event budget stays organized.
+
+Aura+ AI helps the host understand the entire celebration.
+
+The event team operates from one intelligent command center.
+
+Every important action is secure, authorized, auditable and connected.
+
+STARVNT GUEST INTELLIGENCE 2.0
+
+POWERED BY AURA+ AI
+
+PLAN SMARTER.
+
+WELCOME BETTER.
+
+CELEBRATE BEAUTIFULLY.
+
+ONE CELEBRATION.
+
+ONE INTELLIGENT ECOSYSTEM.
+
+AN EXPERIENCE BY STARVNT ENTERTAINMENT.
+
+START IMPLEMENTATION INSIDE THE EXISTING APPLICATION NOW.

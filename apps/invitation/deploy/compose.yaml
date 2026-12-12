@@ -1,0 +1,39 @@
+services:
+  invitation:
+    image: starvnt-invitation:${DEPLOY_SHA:?tested commit required}
+    container_name: starvnt-invitation
+    restart: unless-stopped
+    init: true
+    env_file: /opt/starvnt/invitation/server.env
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      HOST: 0.0.0.0
+      BASE_PATH: /invite
+      APP_URL: https://starvnt.com/invite
+      PUBLIC_EVENT_DOMAIN: https://starvnt.com/invite
+      CORS_ORIGINS: https://starvnt.com
+      ADMIN_PUBLIC_SETUP_ENABLED: 'false'
+      DEPLOY_SHA: ${DEPLOY_SHA}
+      NODE_OPTIONS: --max-old-space-size=384
+    ports: ['127.0.0.1:5230:3000']
+    volumes: ['uploads:/app/uploads']
+    networks: [core]
+    mem_limit: 768m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/invite/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      start_period: 120s
+      retries: 4
+    stop_grace_period: 20s
+volumes:
+  uploads:
+networks:
+  core:
+    external: true
+    name: ${CORE_NETWORK:-starvnt-production_default}

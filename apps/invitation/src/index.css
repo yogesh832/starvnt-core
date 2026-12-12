@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --sv-bg: #0A0A0F;
+  --sv-surface: #12121C;
+  --sv-surface-elevated: #1A1A2B;
+  --sv-cosmic: #1E1E40;
+  --sv-border: rgba(198, 166, 79, 0.28);
+  --sv-border-subtle: rgba(245, 245, 245, 0.09);
+  --sv-ink: #F5F5F5;
+  --sv-ink-muted: #A9A9BE;
+  --sv-gold: #C6A64F;
+  --sv-gold-soft: #E5C878;
+  --sv-crimson: #7B1E32;
+}
+
+[data-dashboard-theme="light"] {
+  --sv-bg: #F6F5F0;
+  --sv-surface: #FFFFFF;
+  --sv-surface-elevated: #EFECE3;
+  --sv-cosmic: #EAE8F6;
+  --sv-border: rgba(164, 128, 42, 0.34);
+  --sv-border-subtle: rgba(15, 15, 25, 0.11);
+  --sv-ink: #14141F;
+  --sv-ink-muted: #58586B;
+  --sv-gold: #A6822A;
+  --sv-gold-soft: #876618;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--sv-bg);
+    color: var(--sv-ink);
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Devanagari', 'Noto Sans Arabic', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(198, 166, 79, 0.32);
+    color: var(--sv-ink);
+  }
+}
+
+.font-editorial,
+.font-display {
+  font-family: 'Cormorant Garamond', 'Noto Serif Bengali', 'Noto Sans Devanagari', Georgia, serif;
+}
+
+.font-bengali {
+  font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+}
+
+.font-devanagari {
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* STARVNT Cinematic Luxury Tokens */
+.sv-cinematic-bg {
+  background-color: #050507;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(198, 166, 79, 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 24% 80%, rgba(114, 81, 181, 0.08), transparent 68%),
+    radial-gradient(circle at 50% 0%, rgba(231, 202, 133, 0.08), #050507 65%);
+}
+
+.sv-gold-foil {
+  background-image: linear-gradient(
+    180deg,
+    #fff7d9 0%,
+    #e7ca85 32%,
+    #c6a64f 64%,
+    #9f7d2f 88%,
+    #e7ca85 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(198, 166, 79, 0.28));
+}
+
+.sv-gold-button {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #f3dc98 0%, #e7ca85 38%, #c6a64f 82%, #b08d38 100%);
+  color: #050507;
+  box-shadow:
+    0 12px 34px -8px rgba(198, 166, 79, 0.48),
+    inset 0 1px 0 rgba(255, 250, 232, 0.75);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.sv-gold-button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 42px -8px rgba(231, 202, 133, 0.62),
+    inset 0 1px 0 rgba(255, 252, 240, 0.9);
+  filter: brightness(1.04);
+}
+
+.sv-gold-button:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+.sv-gold-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-130%) skewX(-24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 252, 238, 0.55) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sv-gold-button:hover::after {
+  transform: translateX(130%) skewX(-24deg);
+}
+
+@keyframes svGoldOneTimeSweep {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+
+.sv-gold-sweep-once {
+  background-image: linear-gradient(
+    112deg,
+    #b7933e 0%,
+    #e7ca85 34%,
+    #fff9e3 48%,
+    #e7ca85 60%,
+    #c6a64f 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: svGoldOneTimeSweep 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s 1 forwards;
+}
+
+.sv-film-grain {
+  background-image: radial-gradient(rgba(250, 246, 238, 0.055) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.sv-black-marble {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(231, 202, 133, 0.08), transparent 55%),
+    linear-gradient(150deg, #14141d 0%, #09090e 52%, #050507 100%);
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(231, 202, 133, 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-gold-sweep-once {
+    animation: none;
+    background-position: 50% 0;
+  }
+  .sv-gold-button,
+  .sv-gold-button::after {
+    transition: none;
+  }
+}
+
+.sv-input {
+  width: 100%;
+  background-color: var(--sv-bg);
+  border: 1px solid var(--sv-border-subtle);
+  border-radius: 6px;
+  padding: 0.625rem 0.8rem;
+  color: var(--sv-ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sv-input::placeholder {
+  color: var(--sv-ink-muted);
+  opacity: 0.72;
+}
+
+.sv-input:focus {
+  outline: none;
+  border-color: var(--sv-gold);
+  box-shadow: 0 0 0 2px rgba(198, 166, 79, 0.18);
+}
+
+.sv-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sv-ink-muted);
+  margin-bottom: 0.35rem;
+}
+
+.sv-card {
+  background-color: var(--sv-surface);
+  border: 1px solid var(--sv-border-subtle);
+  border-radius: 10px;
+}
+
+.sv-card-gold {
+  background-color: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 10px;
+}

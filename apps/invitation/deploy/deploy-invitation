@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Installed root-owned as /opt/starvnt/bin/deploy-invitation.
+set -Eeuo pipefail
+sha=${1:-}
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo 'A tested full invitation Git SHA is required'; exit 2; }
+base=/opt/starvnt/invitation
+mkdir -p "$base/releases"
+exec 9>"$base/deploy.lock"
+flock -w 900 9
+[[ -s "$base/server.env" ]] || { echo 'Private invitation environment is missing'; exit 2; }
+release="$base/releases/$sha"
+if [[ ! -f "$release/.download-complete" ]]; then
+  stage=$(mktemp -d "$base/releases/stage.XXXXXX")
+  curl --fail --location --retry 3 --connect-timeout 15 --max-time 240 \
+    "https://codeload.github.com/yogesh832/starvnt-core/tar.gz/$sha" -o "$stage/source.tar.gz"
+  mkdir "$stage/app"
+  tar -xzf "$stage/source.tar.gz" --strip-components=3 -C "$stage/app" --wildcards '*/apps/invitation/*'
+  [[ -f "$stage/app/Dockerfile" && -f "$stage/app/deploy/compose.yaml" ]]
+  touch "$stage/app/.download-complete"
+  [[ ! -e "$release" ]] || { echo 'Incomplete release retained; inspect before retrying'; exit 2; }
+  mv "$stage/app" "$release"
+fi
+docker build --label "org.opencontainers.image.revision=$sha" --build-arg BASE_PATH=/invite \
+  -t "starvnt-invitation:$sha" "$release"
+previous=$(cat "$base/current-commit" 2>/dev/null || true)
+compose="$release/deploy/compose.yaml"
+caddy=/opt/starvnt/Caddyfile
+backup="$base/Caddyfile.before-$sha-$(date +%s)"
+cp "$caddy" "$backup"
+rollback() {
+  result=$?
+  trap - ERR
+  cat "$backup" > "$caddy"
+  if [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then
+    DEPLOY_SHA="$previous" docker compose -p starvnt-invitation -f "$compose" up -d --no-build || true
+  fi
+  docker exec starvnt-production-web-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile || true
+  exit "$result"
+}
+trap rollback ERR
+DEPLOY_SHA="$sha" docker compose -p starvnt-invitation -f "$compose" up -d --no-build
+healthy=false
+for attempt in $(seq 1 90); do
+  if curl --fail --silent --max-time 8 http://127.0.0.1:5230/invite/healthz \
+    | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ok") is True' 2>/dev/null; then
+    healthy=true; break
+  fi
+  sleep 2
+done
+[[ "$healthy" == true ]]
+python3 - "$caddy" <<'PY'
+from pathlib import Path
+import re,sys
+p=Path(sys.argv[1]); text=p.read_text()
+if '@invitationApp path /invite /invite/*' not in text:
+    pattern=r'(?m)^(starvnt\.com,[^\n]*\{)'
+    snippet='\n  @invitationApp path /invite /invite/*\n  handle @invitationApp {\n    reverse_proxy invitation:3000\n  }\n'
+    text,count=re.subn(pattern,lambda m:m[1]+snippet,text,count=1)
+    if count!=1: raise SystemExit('Customer Caddy site block not found; production routing unchanged')
+    p.write_text(text)
+PY
+docker exec starvnt-production-web-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+docker exec starvnt-production-web-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+curl --fail --retry 4 --retry-all-errors --retry-delay 3 --silent https://starvnt.com/invite/healthz \
+  | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ok") is True'
+curl --fail --silent https://starvnt.com/invite/deployment.json \
+  | python3 -c 'import json,sys; assert json.load(sys.stdin).get("commit")==sys.argv[1]' "$sha"
+curl --fail --silent https://app.starvnt.com/api/health \
+  | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ok") is True'
+printf '%s\n' "$sha" > "$base/current-commit"
+trap - ERR
+echo "Invitation deployed: $sha; Atlas-backed health, revision and existing API verified."

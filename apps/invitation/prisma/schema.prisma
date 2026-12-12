@@ -1,0 +1,2183 @@
+// STARVNT Wedding Storybook — Multi-Tenant Production Database Schema
+// MongoDB Atlas. Invitation collections are explicitly namespaced in the shared database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// 1. User (Clients + Super Admins)
+model User {
+  id                         String         @id @default(cuid()) @map("_id")
+  name                       String
+  email                      String         @unique
+  phoneE164                  String?
+  passwordHash               String?
+  googleId                   String?        @unique
+  role                       String         @default("CLIENT") // CLIENT | VENDOR | PLANNER | SUPER_ADMIN
+  emailVerified              Boolean        @default(false)
+  emailVerificationTokenHash String?
+  passwordResetTokenHash     String?
+  passwordResetExpiresAt     DateTime?
+  isSuspended                Boolean              @default(false)
+  archivedAt                 DateTime?
+  welcomeRewardsSeenAt       DateTime?
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+
+  weddings                   Wedding[]
+  mediaAssets                MediaAsset[]
+  subscriptions              Subscription[]
+  auditLogs                  AuditLog[]
+  events                     Event[]
+  eventMediaAssets           EventMediaAsset[]
+  aiUsageLogs                AIUsageLog[]
+  ownedOrganizations         Organization[]
+  memberships                Membership[]
+  vendorProfile              Vendor?
+  enquiries                  Enquiry[]
+  bookings                   Booking[]
+  orders                     Order[]
+  entitlements               Entitlement[]
+  auraConversations          AuraConversation[]
+  auraProposals              AuraProposal[]
+  couponClaims               CouponClaim[]
+  couponApplications         CouponApplication[]
+  officeVisitRequests        OfficeVisitRequest[]
+  rewardInquiries            RewardInquiry[]
+
+  @@index([role, isSuspended])
+  @@map("invitation_user")
+}
+
+// 2. WeddingTheme (8 Authentic Bengali Wedding Themes + Admin Customizable)
+model WeddingTheme {
+  id            String    @id @default(cuid()) @map("_id")
+  key           String    @unique
+  nameBn        String
+  nameEn        String
+  descriptionBn String    @default("")
+  descriptionEn String    @default("")
+  paletteJson   String    // { bg, bgOuter, surface, surfaceAlt, ink, inkMuted, accent, accentInk, gold, border }
+  motifStyle    String    @default("alpana-royal")
+  isActive      Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  weddings      Wedding[]
+  @@map("invitation_wedding_theme")
+}
+
+// 3. Wedding (Independent Client Wedding Workspace — Zero Fictional Defaults)
+model Wedding {
+  id                   String             @id @default(cuid()) @map("_id")
+  ownerId              String
+  slug                 String             @unique
+  customDomain         String?            @unique
+  status               String             @default("DRAFT") // DRAFT | PUBLISHED | UNPUBLISHED | ARCHIVED
+  visibility           String             @default("PUBLIC") // PUBLIC | PASSWORD_PROTECTED | PRIVATE
+  accessPasswordHash   String?
+
+  themeId              String
+  defaultLanguage      String             @default("bn") // bn | en
+  allowEnglishToggle   Boolean            @default(true)
+
+  // Couple & Family Information (Always entered by real clients; blank until saved)
+  brideNameBn          String             @default("")
+  brideNameEn          String             @default("")
+  brideParentsBn       String             @default("")
+  brideParentsEn       String             @default("")
+  brideBioBn           String             @default("")
+  brideBioEn           String             @default("")
+  bridePhotoId         String?
+
+  groomNameBn          String             @default("")
+  groomNameEn          String             @default("")
+  groomParentsBn       String             @default("")
+  groomParentsEn       String             @default("")
+  groomBioBn           String             @default("")
+  groomBioEn           String             @default("")
+  groomPhotoId         String?
+
+  couplePhotoId        String?
+  coverVideoId         String?
+  backgroundMusicId    String?
+
+  familyInfoBn         String             @default("")
+  familyInfoEn         String             @default("")
+  invitationMessageBn  String             @default("")
+  invitationMessageEn  String             @default("")
+  blessingsVerseBn     String             @default("")
+  blessingsVerseEn     String             @default("")
+  thankYouMessageBn    String             @default("")
+  thankYouMessageEn    String             @default("")
+
+  // Wedding Date, শুভ বিবাহের লগ্ন & Venue
+  weddingDateUtc       DateTime?
+  weddingEndUtc        DateTime?
+  displayTimezone      String             @default("Asia/Kolkata")
+  lagnaTextBn          String             @default("")
+  lagnaTextEn          String             @default("")
+
+  venueNameBn          String             @default("")
+  venueNameEn          String             @default("")
+  venueAddressBn       String             @default("")
+  venueAddressEn       String             @default("")
+  venueMapsUrl         String             @default("")
+  receptionDetailsBn   String             @default("")
+  receptionDetailsEn   String             @default("")
+
+  // Verified Family RSVP Contact
+  familyContactLabelBn String             @default("")
+  familyContactLabelEn String             @default("")
+  familyPhoneE164      String?
+  familyPhoneApproved  Boolean            @default(false)
+  whatsappRsvpEnabled  Boolean            @default(true)
+
+  // Guest Interaction Controls
+  allowGuestUploads    Boolean            @default(false)
+  allowBlessings       Boolean            @default(true)
+
+  publishedAt          DateTime?
+  archivedAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  owner                User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  theme                WeddingTheme       @relation(fields: [themeId], references: [id])
+  events               WeddingEvent[]
+  mediaAssets          MediaAsset[]
+  loveStories          LoveStory[]
+  guests               Guest[]
+  rsvps                RSVP[]
+  blessings            Blessing[]
+  guestUploads         GuestUpload[]
+  analytics            WeddingAnalytics[]
+  subscription         Subscription?
+  auditLogs            AuditLog[]
+
+  @@index([ownerId])
+  @@index([status, visibility])
+  @@map("invitation_wedding")
+}
+
+// 4. WeddingEvent (Ceremonies: আশীর্বাদ, আইবুড়ো ভাত, মেহেন্দি, গায়ে হলুদ, শুভ বিবাহ, বৌভাত, বিবাহোত্তর সংবর্ধনা)
+model WeddingEvent {
+  id             String    @id @default(cuid()) @map("_id")
+  weddingId      String
+  ceremonyType   String    @default("CUSTOM")
+  titleBn        String
+  titleEn        String    @default("")
+  eventDateUtc   DateTime?
+  endDateUtc     DateTime?
+  venueNameBn    String    @default("")
+  venueNameEn    String    @default("")
+  venueAddressBn String    @default("")
+  venueAddressEn String    @default("")
+  dressCodeBn    String    @default("")
+  dressCodeEn    String    @default("")
+  mapsUrl        String    @default("")
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  wedding        Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, sortOrder])
+  @@map("invitation_wedding_event")
+}
+
+// 5. MediaAsset (Real Uploaded Photos, Videos & Background Music)
+model MediaAsset {
+  id              String        @id @default(cuid()) @map("_id")
+  weddingId       String
+  uploadedById    String?
+  category        String        @default("GALLERY") // BRIDE | GROOM | COUPLE | PRE_WEDDING | FAMILY | VIDEO | LOVE_STORY | MUSIC | GALLERY | GUEST_UPLOAD
+  url             String
+  storageKey      String
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  width           Int?
+  height          Int?
+  focalX          Float         @default(50)
+  focalY          Float         @default(50)
+  captionBn       String        @default("")
+  captionEn       String        @default("")
+  isPrivate       Boolean       @default(false)
+  storageProvider String        @default("local") // local | cloudinary | s3
+  createdAt       DateTime      @default(now())
+
+  wedding         Wedding       @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  uploadedBy      User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  loveStories     LoveStory[]
+  guestUploads    GuestUpload[]
+
+  @@index([weddingId, category])
+  @@map("invitation_media_asset")
+}
+
+// 6. LoveStory (Chronological Interactive Love Story Milestones)
+model LoveStory {
+  id           String      @id @default(cuid()) @map("_id")
+  weddingId    String
+  titleBn      String
+  titleEn      String      @default("")
+  dateLabelBn  String      @default("")
+  dateLabelEn  String      @default("")
+  storyBn      String      @default("")
+  storyEn      String      @default("")
+  mediaAssetId String?
+  sortOrder    Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  wedding      Wedding     @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset? @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+
+  @@index([weddingId, sortOrder])
+  @@map("invitation_love_story")
+}
+
+// 7. Guest (Private Client Guest List — Never Exposed Publicly)
+model Guest {
+  id                      String   @id @default(cuid()) @map("_id")
+  weddingId               String
+  fullName                String
+  phoneE164               String?
+  email                   String?
+  familySide              String   @default("BOTH") // BRIDE | GROOM | BOTH
+  maxPartySize            Int      @default(2)
+  invitedCeremonyIdsJson  String   @default("[]")
+  notes                   String   @default("")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  wedding                 Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId])
+  @@map("invitation_guest")
+}
+
+// 8. RSVP (Real Guest Responses Saved in Database)
+model RSVP {
+  id                      String   @id @default(cuid()) @map("_id")
+  weddingId               String
+  guestName               String
+  attendanceStatus        String   // ATTENDING | DECLINED | MAYBE
+  attendeeCount           Int      @default(1)
+  selectedCeremonyIdsJson String   @default("[]")
+  dietaryPreferences      String   @default("")
+  personalMessage         String   @default("")
+  channel                 String   @default("WEB_FORM") // WEB_FORM | WHATSAPP
+  submittedIpHash         String   @default("")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  wedding                 Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, attendanceStatus])
+  @@map("invitation_rsvp")
+}
+
+// 9. Blessing (Guest Wishes with Owner & Admin Moderation)
+model Blessing {
+  id           String   @id @default(cuid()) @map("_id")
+  weddingId    String
+  authorName   String
+  relation     String   @default("")
+  message      String
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED | REPORTED
+  reportReason String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wedding      Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, status])
+  @@map("invitation_blessing")
+}
+
+// 10. GuestUpload (Consent-Based Guest Photographs — Requires Owner Approval)
+model GuestUpload {
+  id               String     @id @default(cuid()) @map("_id")
+  weddingId        String
+  uploaderName     String
+  caption          String     @default("")
+  mediaAssetId     String
+  status           String     @default("PENDING") // PENDING | APPROVED | REJECTED | REPORTED
+  consentConfirmed Boolean    @default(true)
+  reportReason     String     @default("")
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  wedding          Wedding    @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  mediaAsset       MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, status])
+  @@map("invitation_guest_upload")
+}
+
+// 11. WeddingAnalytics (Real Database-Backed Daily Metrics — Starts at 0)
+model WeddingAnalytics {
+  id                String   @id @default(cuid()) @map("_id")
+  weddingId         String
+  dayBucket         String   // YYYY-MM-DD (UTC)
+  visits            Int      @default(0)
+  mapClicks         Int      @default(0)
+  calendarDownloads Int      @default(0)
+  whatsappClicks    Int      @default(0)
+  qrScans           Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  wedding           Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@unique([weddingId, dayBucket])
+  @@index([weddingId])
+  @@map("invitation_wedding_analytics")
+}
+
+// 12. Subscription (Client Plan, Storage Quota & Custom Domain Entitlement)
+model Subscription {
+  id                  String    @id @default(cuid()) @map("_id")
+  userId              String
+  weddingId           String    @unique
+  plan                String    @default("ROYAL") // STARTER | ROYAL | HERITAGE_CUSTOM
+  status              String    @default("ACTIVE") // ACTIVE | TRIAL | PAST_DUE | CANCELLED
+  storageQuotaBytes   Int       @default(524288000) // 500 MB default
+  customDomainEnabled Boolean   @default(false)
+  startedAt           DateTime  @default(now())
+  expiresAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wedding             Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("invitation_subscription")
+}
+
+// 13. AuditLog (Immutable Security & Administrative Trail)
+model AuditLog {
+  id           String   @id @default(cuid()) @map("_id")
+  actorId      String?
+  weddingId    String?
+  action       String
+  metadataJson String   @default("{}")
+  ipHash       String   @default("")
+  createdAt    DateTime @default(now())
+
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  wedding      Wedding? @relation(fields: [weddingId], references: [id], onDelete: SetNull)
+
+  @@index([weddingId])
+  @@index([actorId])
+  @@map("invitation_audit_log")
+}
+
+// SystemErrorLog (Real Runtime Errors Monitored in Super Admin Panel)
+model SystemErrorLog {
+  id         String   @id @default(cuid()) @map("_id")
+  route      String
+  method     String
+  statusCode Int      @default(500)
+  message    String
+  createdAt  DateTime @default(now())
+  @@map("invitation_system_error_log")
+}
+
+// ============================================================================
+// STARVNT EVENTVERSE AI — UNIVERSAL MULTILINGUAL MULTI-EVENT MODELS
+// ============================================================================
+
+model EventCategoryConfig {
+  id                 String   @id @default(cuid()) @map("_id")
+  key                String   @unique
+  group              String   @default("CUSTOM") // PERSONAL | CORPORATE | ENTERTAINMENT | CUSTOM
+  label              String
+  description        String   @default("")
+  rsvpMode           String   @default("PERSONAL_RSVP")
+  ticketingEligible  Boolean  @default(false)
+  defaultThemeFamily String   @default("CORPORATE")
+  defaultTone        String   @default("Friendly")
+  defaultSectionsJson String  @default("[]")
+  fieldsJson         String   @default("[]")
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  @@map("invitation_event_category_config")
+}
+
+model Event {
+  id                    String               @id @default(cuid()) @map("_id")
+  ownerId               String
+  slug                  String               @unique
+  customDomain          String?              @unique
+  categoryKey           String               @default("wedding")
+  subtype               String               @default("")
+  status                String               @default("DRAFT") // DRAFT | REVIEW | PUBLISHED | UNPUBLISHED | COMPLETED | ARCHIVED
+  visibility            String               @default("PUBLIC") // PUBLIC | UNLISTED | PASSWORD_PROTECTED | PRIVATE
+  accessPasswordHash    String?
+
+  // Canonical English Source of Truth (Enter once in English -> translate to any locale)
+  titleEn               String               @default("")
+  subtitleEn            String               @default("")
+  descriptionEn         String               @default("")
+  welcomeMessageEn      String               @default("")
+  thankYouMessageEn     String               @default("")
+  hostNameEn            String               @default("")
+  categoryDataJson      String               @default("{}") // Category-specific structured English fields
+
+  // Canonical Structured Temporal & Location Data (Never mutated by translation)
+  startUtc              DateTime?
+  endUtc                DateTime?
+  displayTimezone       String               @default("Asia/Kolkata")
+  venueName             String               @default("")
+  venueAddress          String               @default("")
+  venueMapsUrl          String               @default("")
+  isVirtual             Boolean              @default(false)
+
+  // Contact & Guest Permissions
+  contactLabel          String               @default("")
+  contactPhoneE164      String?
+  contactPhoneApproved  Boolean              @default(false)
+  contactEmail          String               @default("")
+  rsvpRevision          Int                  @default(0) // Serializes concurrent RSVP capacity updates
+  rsvpCapacity          Int?                 // Shared atomic capacity across ALL locales
+  rsvpDeadlineUtc       DateTime?
+  allowGuestMessages    Boolean              @default(true)
+  allowGuestUploads     Boolean              @default(false)
+  allowConcierge        Boolean              @default(true)
+  ticketingEnabled      Boolean              @default(false)
+  currency              String               @default("INR")
+
+  // Theme & Dynamic Section Configuration
+  themeKey               String               @default("royal-bengal")
+  themeOverridesJson     String               @default("{}")
+  sectionsJson           String               @default("[]") // Ordered array of { key, enabled }
+  coverMediaId           String?
+  backgroundAudioMediaId String?
+  reducedMotion          Boolean              @default(false)
+  clientDraftId          String?              // Idempotent browser IndexedDB draft sync key
+
+  // Multilingual Configuration & Revision Snapshots
+  defaultLocale         String               @default("en")
+  enabledLocalesJson    String               @default("[\"en\"]")
+  preferredTone         String               @default("Royal")
+  sourceRevision        Int                  @default(1)
+  publishedRevision     Int                  @default(0)
+  publishedSnapshotJson String?              // Atomic published snapshot isolated from draft edits
+  publishedAt           DateTime?
+  archivedAt            DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  owner                 User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  organizationId        String?
+  organization          Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  scheduleItems         EventScheduleItem[]
+  participants          EventParticipant[]
+  mediaAssets           EventMediaAsset[]
+  translations          EventTranslation[]
+  glossaries            EventGlossary[]
+  revisions             EventRevision[]
+  guests                EventGuest[]
+  ticketTypes           EventTicketType[]
+  registrations         EventRegistration[]
+  guestMessages         EventGuestMessage[]
+  tasks                 EventTask[]
+  budgetItems           EventBudgetItem[]
+  analyticsDays         EventAnalyticsDay[]
+  aiUsageLogs           AIUsageLog[]
+  enquiries             Enquiry[]
+  quotations            Quotation[]
+  bookings              Booking[]
+  orders                Order[]
+  entitlements          Entitlement[]
+  incidents             EventIncident[]
+  passTokens            PassToken[]
+  campaigns             Campaign[]
+  auraConversations     AuraConversation[]
+  auraProposals         AuraProposal[]
+  slugRedirects         EventSlugRedirect[]
+  guestGroups           GuestGroup[]
+  mealSessions          MealSession[]
+  seatingTables         SeatingTable[]
+  seatAssignments       SeatAssignment[]
+  accommodationProps    AccommodationProperty[]
+  transportVehicles     TransportVehicle[]
+  transportDrivers      TransportDriver[]
+  transportRequests     TransportRequest[]
+  guestCheckInPasses    GuestCheckInPass[]
+  hospitalityTasks      HospitalityTask[]
+  budgetExpenses        BudgetExpense[]
+  communicationJobs     GuestCommunicationJob[]
+
+  @@unique([ownerId, clientDraftId])
+  @@index([ownerId, archivedAt])
+  @@index([status, visibility])
+  @@index([organizationId])
+  @@map("invitation_event")
+}
+
+model EventSlugRedirect {
+  id        String   @id @default(cuid()) @map("_id")
+  oldSlug   String   @unique
+  eventId   String
+  createdAt DateTime @default(now())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@map("invitation_event_slug_redirect")
+}
+
+model EventScheduleItem {
+  id                  String               @id @default(cuid()) @map("_id")
+  eventId             String
+  titleEn             String
+  localizedNameJson   String               @default("{}")
+  descriptionEn       String               @default("")
+  startUtc            DateTime?
+  endUtc              DateTime?
+  venueName           String               @default("")
+  venueAddress        String               @default("")
+  dressCodeEn         String               @default("")
+  mapsUrl             String               @default("")
+  capacity            Int?
+  rsvpEnabled         Boolean              @default(true)
+  rsvpDeadlineUtc     DateTime?
+  mealRequired        Boolean              @default(true)
+  seatingRequired     Boolean              @default(true)
+  transportRequired   Boolean              @default(false)
+  checkInEnabled      Boolean              @default(true)
+  status              String               @default("ACTIVE") // ACTIVE | ARCHIVED
+  sortOrder           Int                  @default(0)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  event               Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  functionAttendances FunctionAttendance[]
+  mealSessions        MealSession[]
+  seatingTables       SeatingTable[]
+  seatAssignments     SeatAssignment[]
+  checkInLogs         GuestCheckInLog[]
+
+  @@index([eventId, sortOrder])
+  @@map("invitation_event_schedule_item")
+}
+
+model EventParticipant {
+  id            String   @id @default(cuid()) @map("_id")
+  eventId       String
+  roleType      String   @default("SPEAKER") // SPEAKER | ARTIST | HOST | SPONSOR | PARTNER
+  name          String
+  designationEn String   @default("")
+  bioEn         String   @default("")
+  mediaAssetId  String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, sortOrder])
+  @@map("invitation_event_participant")
+}
+
+model EventMediaAsset {
+  id              String   @id @default(cuid()) @map("_id")
+  eventId         String
+  uploadedById    String?
+  category        String   @default("GALLERY") // COVER | GALLERY | LOGO | SPEAKER | ARTIST | DOCUMENT | MUSIC | VIDEO | GUEST_UPLOAD
+  url             String
+  storageKey      String
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  focalX          Float    @default(50)
+  focalY          Float    @default(50)
+  captionEn       String   @default("")
+  isPrivate       Boolean  @default(false)
+  storageProvider String   @default("local")
+  licenseBasis    String   @default("OWNER_ORIGINAL") // OWNER_ORIGINAL | LICENSED | CLIENT_SUPPLIED | GUEST_CONSENT
+  rightsNote      String   @default("")
+  takedownStatus  String   @default("ACTIVE") // ACTIVE | REPORTED | TAKEN_DOWN
+  createdAt       DateTime @default(now())
+
+  event           Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  uploadedBy      User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([eventId, category])
+  @@map("invitation_event_media_asset")
+}
+
+model EventTranslation {
+  id              String    @id @default(cuid()) @map("_id")
+  eventId         String
+  locale          String    // bn, hi, ar, fr, etc.
+  fieldKey        String    // title, subtitle, description, welcomeMessage, thankYouMessage, hostName, cat.<key>, sched.<id>.title, etc.
+  sourceRevision  Int       @default(1)
+  sourceText      String
+  generatedText   String    @default("")
+  approvedText    String?
+  translationMode String    @default("NATIVE") // ACCURATE | NATIVE | CREATIVE | BILINGUAL
+  tone            String    @default("Royal")
+  provider        String    @default("gemini")
+  model           String    @default("gemini-4-hydrogen")
+  status          String    @default("GENERATED") // PENDING | GENERATED | NEEDS_REVIEW | APPROVED | OUTDATED | FAILED
+  isManualEdit    Boolean   @default(false)
+  approvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, locale, fieldKey])
+  @@index([eventId, locale, status])
+  @@map("invitation_event_translation")
+}
+
+model EventGlossary {
+  id              String   @id @default(cuid()) @map("_id")
+  eventId         String
+  locale          String
+  sourceTerm      String   // Proper name / venue / brand in English
+  approvedSpelling String  // Owner-approved spelling in target script
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  event           Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, locale, sourceTerm])
+  @@map("invitation_event_glossary")
+}
+
+model EventRevision {
+  id           String   @id @default(cuid()) @map("_id")
+  eventId      String
+  revisionNum  Int
+  snapshotJson String
+  publishedBy  String?
+  note         String   @default("")
+  createdAt    DateTime @default(now())
+
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, revisionNum])
+  @@map("invitation_event_revision")
+}
+
+model EventGuest {
+  id                     String   @id @default(cuid()) @map("_id")
+  eventId                String
+  fullName               String
+  email                  String?
+  phoneE164              String?
+  guestGroup             String   @default("FAMILY") // FAMILY | FRIENDS | VIP | DELEGATE | SPEAKER | SPONSOR | MEDIA | STAFF | GENERAL
+  preferredLocale        String   @default("en")
+  maxPartySize           Int      @default(2)
+  allowedScheduleIdsJson String   @default("[]")
+  inviteToken            String   @unique
+  seatingLabel           String   @default("")
+  hotelInfo              String   @default("")
+  travelInfo             String   @default("")
+  notes                  String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  event                  Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, guestGroup])
+  @@map("invitation_event_guest")
+}
+
+model EventTicketType {
+  id              String              @id @default(cuid()) @map("_id")
+  eventId         String
+  name            String
+  description     String              @default("")
+  priceMinorUnits Int                 @default(0) // Integer minor units (e.g., paise/cents)
+  currency        String              @default("INR")
+  capacity        Int                 @default(100)
+  soldCount       Int                 @default(0)
+  isActive        Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+
+  event           Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations   EventRegistration[]
+
+  @@index([eventId])
+  @@map("invitation_event_ticket_type")
+}
+
+model EventRegistration {
+  id                      String           @id @default(cuid()) @map("_id")
+  eventId                 String
+  guestName               String
+  email                   String           @default("")
+  phoneE164               String?
+  company                 String           @default("")
+  designation             String           @default("")
+  attendanceStatus        String           @default("ATTENDING") // ATTENDING | MAYBE | DECLINED | WAITLISTED
+  attendeeCount           Int              @default(1)
+  selectedScheduleIdsJson String           @default("[]")
+  ticketTypeId            String?
+  dietaryPreferences      String           @default("")
+  personalMessage         String           @default("")
+  submittedLocale         String           @default("en")
+  checkInToken            String           @unique
+  checkedInAt             DateTime?
+  checkedInById           String?
+  submittedIpHash         String           @default("")
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  event                   Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketType              EventTicketType? @relation(fields: [ticketTypeId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, attendanceStatus])
+  @@map("invitation_event_registration")
+}
+
+model EventGuestMessage {
+  id           String   @id @default(cuid()) @map("_id")
+  eventId      String
+  authorName   String
+  relation     String   @default("")
+  message      String
+  locale       String   @default("en")
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED | REPORTED
+  createdAt    DateTime @default(now())
+
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@map("invitation_event_guest_message")
+}
+
+model EventTask {
+  id          String    @id @default(cuid()) @map("_id")
+  eventId     String
+  title       String
+  assignee    String    @default("")
+  dueDateUtc  DateTime?
+  status      String    @default("TODO") // TODO | IN_PROGRESS | DONE
+  createdAt   DateTime  @default(now())
+
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@map("invitation_event_task")
+}
+
+model EventBudgetItem {
+  id               String   @id @default(cuid()) @map("_id")
+  eventId          String
+  category         String
+  vendorName       String   @default("")
+  estimatedMinor   Int      @default(0)
+  actualMinor      Int      @default(0)
+  paidMinor        Int      @default(0)
+  notes            String   @default("")
+  createdAt        DateTime @default(now())
+
+  event            Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@map("invitation_event_budget_item")
+}
+
+model EventAnalyticsDay {
+  id            String   @id @default(cuid()) @map("_id")
+  eventId       String
+  dayBucket     String   // YYYY-MM-DD
+  locale        String   @default("en")
+  visits        Int      @default(0)
+  registrations Int      @default(0)
+  checkIns      Int      @default(0)
+  shareClicks   Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, dayBucket, locale])
+  @@index([eventId])
+  @@map("invitation_event_analytics_day")
+}
+
+model AIUsageLog {
+  id           String   @id @default(cuid()) @map("_id")
+  userId       String?
+  eventId      String?
+  provider     String   @default("gemini")
+  model        String   @default("gemini-4-hydrogen")
+  operation    String   // EXTRACT_EVENT | TRANSLATE | SCAN_DOCUMENT | COPY_ASSIST | CONCIERGE
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  latencyMs    Int      @default(0)
+  status       String   @default("SUCCESS") // SUCCESS | FAILED
+  errorMessage String   @default("")
+  createdAt    DateTime @default(now())
+
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  event        Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([eventId])
+  @@map("invitation_ai_usage_log")
+}
+
+// ============================================================================
+// STARVNT BLUEPRINT ENTERPRISE DOMAINS (PHASES 1-5)
+// ============================================================================
+
+// DOMAIN 1: IDENTITY, ORGANIZATIONS & RBAC
+model Organization {
+  id          String       @id @default(cuid()) @map("_id")
+  name        String
+  slug        String       @unique
+  type        String       @default("HOST_ORG") // HOST_ORG | AGENCY | VENDOR_ORG
+  ownerId     String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  events      Event[]
+
+  @@index([ownerId])
+  @@map("invitation_organization")
+}
+
+model Role {
+  id              String           @id @default(cuid()) @map("_id")
+  key             String           @unique // SUPER_ADMIN | HOST_OWNER | EVENT_PLANNER | VENDOR_OWNER | OPERATIONS_STAFF
+  label           String
+  description     String           @default("")
+  isSystem        Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+
+  rolePermissions RolePermission[]
+  memberships     Membership[]
+  @@map("invitation_role")
+}
+
+model Permission {
+  id              String           @id @default(cuid()) @map("_id")
+  key             String           @unique // e.g. events:write, commerce:quote, finance:verify, admin:rbac
+  domain          String
+  description     String           @default("")
+
+  rolePermissions RolePermission[]
+  @@map("invitation_permission")
+}
+
+model RolePermission {
+  id           String     @id @default(cuid()) @map("_id")
+  roleId       String
+  permissionId String
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("invitation_role_permission")
+}
+
+model Membership {
+  id             String       @id @default(cuid()) @map("_id")
+  userId         String
+  organizationId String
+  roleId         String
+  status         String       @default("ACTIVE") // ACTIVE | INVITED | SUSPENDED
+  createdAt      DateTime     @default(now())
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role           Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@map("invitation_membership")
+}
+
+// DOMAIN 5: COMMERCE, SERVICE CATALOG & VENDOR OS
+model Service {
+  id             String           @id @default(cuid()) @map("_id")
+  key            String           @unique
+  name           String
+  categoryKey    String           // photography | catering | decor | entertainment | venue | production
+  description    String           @default("")
+  basePriceMinor Int              @default(0)
+  currency       String           @default("INR")
+  workspaceKey   String           // e.g. workspace:vendor_photography
+  isActive       Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  packages       ServicePackage[]
+  vendorServices VendorService[]
+  enquiries      Enquiry[]
+  bookings       Booking[]
+
+  @@index([categoryKey, isActive])
+  @@map("invitation_service")
+}
+
+model ServicePackage {
+  id               String   @id @default(cuid()) @map("_id")
+  serviceId        String
+  name             String
+  description      String   @default("")
+  priceMinor       Int      @default(0)
+  currency         String   @default("INR")
+  deliverablesJson String   @default("[]")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  service          Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId])
+  @@map("invitation_service_package")
+}
+
+model Vendor {
+  id                 String          @id @default(cuid()) @map("_id")
+  userId             String          @unique
+  businessName       String
+  slug               String          @unique
+  city               String          @default("")
+  bio                String          @default("")
+  portfolioUrl       String          @default("")
+  kycDocumentRef     String          @default("")
+  profileStatus      String          @default("INCOMPLETE") // INCOMPLETE | COMPLETE
+  verificationStatus String          @default("DRAFT") // DRAFT | SUBMITTED | VERIFIED | REJECTED
+  isActive           Boolean         @default(false)
+  bookingEligible    Boolean         @default(false)
+  verifiedById       String?
+  verifiedAt         DateTime?
+  rejectionReason    String          @default("")
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services           VendorService[]
+  enquiries          Enquiry[]
+  quotations         Quotation[]
+  bookings           Booking[]
+  payouts            Payout[]
+  ledgerEntries      LedgerEntry[]
+
+  @@index([verificationStatus, isActive, bookingEligible])
+  @@map("invitation_vendor")
+}
+
+model VendorService {
+  id                 String   @id @default(cuid()) @map("_id")
+  vendorId           String
+  serviceId          String
+  startingPriceMinor Int      @default(0)
+  currency           String   @default("INR")
+  notes              String   @default("")
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  vendor             Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  service            Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, serviceId])
+  @@map("invitation_vendor_service")
+}
+
+model Enquiry {
+  id               String      @id @default(cuid()) @map("_id")
+  eventId          String
+  hostUserId       String
+  serviceId        String
+  vendorId         String?
+  brief            String
+  budgetMinor      Int?
+  preferredDateUtc DateTime?
+  status           String      @default("OPEN") // OPEN | QUOTED | ACCEPTED | CLOSED | CANCELLED
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  event            Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  hostUser         User        @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+  service          Service     @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  vendor           Vendor?     @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  quotations       Quotation[]
+
+  @@index([eventId, status])
+  @@index([vendorId, status])
+  @@map("invitation_enquiry")
+}
+
+model Quotation {
+  id             String              @id @default(cuid()) @map("_id")
+  enquiryId      String
+  vendorId       String
+  eventId        String
+  currentVersion Int                 @default(1)
+  totalMinor     Int                 @default(0)
+  currency       String              @default("INR")
+  validUntilUtc  DateTime?
+  status         String              @default("SENT") // DRAFT | SENT | REVISED | ACCEPTED | REJECTED | EXPIRED
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  enquiry        Enquiry             @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  vendor         Vendor              @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  event          Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  revisions      QuotationRevision[]
+  bookings       Booking[]
+
+  @@index([eventId, status])
+  @@index([vendorId, status])
+  @@map("invitation_quotation")
+}
+
+model QuotationRevision {
+  id            String    @id @default(cuid()) @map("_id")
+  quotationId   String
+  versionNum    Int
+  lineItemsJson String    @default("[]")
+  totalMinor    Int       @default(0)
+  terms         String    @default("")
+  createdById   String
+  createdAt     DateTime  @default(now())
+
+  quotation     Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@unique([quotationId, versionNum])
+  @@map("invitation_quotation_revision")
+}
+
+model Booking {
+  id               String        @id @default(cuid()) @map("_id")
+  eventId          String
+  hostUserId       String
+  vendorId         String
+  serviceId        String
+  quotationId      String?
+  status           String        @default("PENDING") // PENDING | CONFIRMED | IN_PROGRESS | COMPLETED | CANCELLED | DISPUTED
+  agreedTotalMinor Int           @default(0)
+  currency         String        @default("INR")
+  confirmedAt      DateTime?
+  cancelledAt      DateTime?
+  notes            String        @default("")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  event            Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  hostUser         User          @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+  vendor           Vendor        @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  service          Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  quotation        Quotation?    @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  orders           Order[]
+  entitlements     Entitlement[]
+  payouts          Payout[]
+  ledgerEntries    LedgerEntry[]
+
+  @@index([eventId, status])
+  @@index([vendorId, status])
+  @@map("invitation_booking")
+}
+
+model Order {
+  id            String        @id @default(cuid()) @map("_id")
+  bookingId     String
+  eventId       String
+  userId        String
+  orderNumber   String        @unique
+  amountMinor   Int           @default(0)
+  currency      String        @default("INR")
+  status        String        @default("PENDING_PAYMENT") // PENDING_PAYMENT | PARTIALLY_PAID | PAID | REFUNDED | CANCELLED
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  event         Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+  refunds       Refund[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([eventId, status])
+  @@index([bookingId])
+  @@map("invitation_order")
+}
+
+// DOMAIN 6: FINANCE & IMMUTABLE LEDGER
+model Payment {
+  id               String    @id @default(cuid()) @map("_id")
+  orderId          String
+  provider         String    @default("OFFLINE_BANK") // OFFLINE_BANK | RAZORPAY | STRIPE
+  providerEventId  String?   @unique // Anti-replay webhook idempotency key
+  providerRef      String    @default("")
+  amountMinor      Int
+  currency         String    @default("INR")
+  status           String    @default("PENDING") // PENDING | VERIFIED | FAILED | REVERSED
+  verificationMode String    @default("ADMIN_OFFLINE") // WEBHOOK_HMAC | ADMIN_OFFLINE
+  verifiedById     String?
+  verifiedAt       DateTime?
+  proofNote        String    @default("")
+  createdAt        DateTime  @default(now())
+
+  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds          Refund[]
+
+  @@index([orderId, status])
+  @@map("invitation_payment")
+}
+
+model Refund {
+  id            String    @id @default(cuid()) @map("_id")
+  paymentId     String
+  orderId       String
+  amountMinor   Int
+  currency      String    @default("INR")
+  reason        String
+  status        String    @default("PROCESSED") // REQUESTED | PROCESSED | REJECTED
+  processedById String?
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  payment       Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("invitation_refund")
+}
+
+model Payout {
+  id          String    @id @default(cuid()) @map("_id")
+  vendorId    String
+  bookingId   String
+  amountMinor Int
+  currency    String    @default("INR")
+  status      String    @default("PENDING") // PENDING | SCHEDULED | PAID | FAILED
+  reference   String    @default("")
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  vendor      Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  booking     Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, status])
+  @@map("invitation_payout")
+}
+
+model LedgerEntry {
+  id          String   @id @default(cuid()) @map("_id")
+  orderId     String?
+  bookingId   String?
+  vendorId    String?
+  entryType   String   // CREDIT_PAYMENT | DEBIT_REFUND | CREDIT_PAYOUT | ADJUSTMENT
+  amountMinor Int
+  currency    String   @default("INR")
+  actorId     String?
+  reference   String   @default("")
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  vendor      Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([vendorId])
+  @@index([createdAt])
+  @@map("invitation_ledger_entry")
+}
+
+// DOMAIN 7: BOOKING-BASED SERVICE ACCESS / ENTITLEMENT ENGINE
+model EntitlementRule {
+  id                       String   @id @default(cuid()) @map("_id")
+  serviceCategoryKey       String   @unique
+  workspaceKey             String   @unique
+  label                    String
+  description              String   @default("")
+  requiresConfirmedBooking Boolean  @default(true)
+  isActive                 Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  @@map("invitation_entitlement_rule")
+}
+
+model Entitlement {
+  id             String    @id @default(cuid()) @map("_id")
+  eventId        String
+  userId         String
+  bookingId      String?
+  workspaceKey   String
+  status         String    @default("ACTIVE") // ACTIVE | REVOKED
+  idempotencyKey String    @unique
+  grantedAt      DateTime  @default(now())
+  revokedAt      DateTime?
+  revokeReason   String    @default("")
+
+  event          Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking        Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, workspaceKey, status])
+  @@index([bookingId])
+  @@map("invitation_entitlement")
+}
+
+model AccessLog {
+  id          String   @id @default(cuid()) @map("_id")
+  eventId     String?
+  userId      String?
+  resourceKey String
+  decision    String   // ALLOW | DENY
+  reason      String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([eventId, createdAt])
+  @@map("invitation_access_log")
+}
+
+// DOMAIN 8 & 9: OPERATIONS INCIDENTS, SIGNED PASSES & COMMUNICATION CAMPAIGNS
+model EventIncident {
+  id              String    @id @default(cuid()) @map("_id")
+  eventId         String
+  reportedById    String
+  title           String
+  description     String    @default("")
+  severity        String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status          String    @default("OPEN") // OPEN | INVESTIGATING | RESOLVED
+  resolutionNotes String    @default("")
+  resolvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@map("invitation_event_incident")
+}
+
+model PassToken {
+  id             String    @id @default(cuid()) @map("_id")
+  eventId        String
+  registrationId String
+  tokenHash      String    @unique
+  signedCode     String
+  status         String    @default("ACTIVE") // ACTIVE | USED | REVOKED
+  issuedAt       DateTime  @default(now())
+  usedAt         DateTime?
+  revokedAt      DateTime?
+  overrideReason String    @default("")
+  checkedInById  String?
+
+  event          Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@index([registrationId])
+  @@map("invitation_pass_token")
+}
+
+model Campaign {
+  id          String        @id @default(cuid()) @map("_id")
+  eventId     String
+  createdById String
+  name        String
+  channel     String        @default("WHATSAPP") // WHATSAPP | EMAIL | SMS
+  targetGroup String        @default("ALL")
+  subject     String        @default("")
+  body        String
+  status      String        @default("DRAFT") // DRAFT | QUEUED | SENT | FAILED
+  sentCount   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  deliveries  DeliveryLog[]
+
+  @@index([eventId, status])
+  @@map("invitation_campaign")
+}
+
+model DeliveryLog {
+  id         String   @id @default(cuid()) @map("_id")
+  campaignId String
+  guestId    String?
+  recipient  String
+  channel    String
+  status     String   // QUEUED | SENT | SKIPPED_NO_CONSENT | PROVIDER_UNCONFIGURED | FAILED
+  detail     String   @default("")
+  createdAt  DateTime @default(now())
+
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@map("invitation_delivery_log")
+}
+
+model ConsentRecord {
+  id         String   @id @default(cuid()) @map("_id")
+  eventId    String?
+  userId     String?
+  subjectRef String
+  purpose    String   // MARKETING_UPDATES | WHATSAPP_INVITE | MEDIA_PUBLISH
+  granted    Boolean  @default(true)
+  source     String   @default("SELF_SUBMITTED")
+  createdAt  DateTime @default(now())
+
+  @@index([eventId, subjectRef])
+  @@map("invitation_consent_record")
+}
+
+// DOMAIN 10: GOVERNED AURA+ INTELLIGENCE (PROPOSES; CORE VALIDATES)
+model AuraConversation {
+  id        String         @id @default(cuid()) @map("_id")
+  eventId   String
+  userId    String
+  title     String         @default("AURA+ Planning Session")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  event     Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AuraMessage[]
+  proposals AuraProposal[]
+
+  @@index([eventId, userId])
+  @@map("invitation_aura_conversation")
+}
+
+model AuraMessage {
+  id             String           @id @default(cuid()) @map("_id")
+  conversationId String
+  role           String           // USER | ASSISTANT | SYSTEM
+  content        String
+  createdAt      DateTime         @default(now())
+
+  conversation   AuraConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("invitation_aura_message")
+}
+
+model AuraProposal {
+  id             String            @id @default(cuid()) @map("_id")
+  eventId        String
+  userId         String
+  conversationId String?
+  actionType     String            // ADD_SCHEDULE_ITEM | ADD_TASK | CREATE_CAMPAIGN_DRAFT | UPDATE_WELCOME_COPY | CREATE_ENQUIRY_BRIEF
+  title          String
+  summary        String
+  riskLevel      String            @default("LOW") // LOW | MEDIUM | HIGH
+  payloadJson    String            @default("{}")
+  status         String            @default("PENDING") // PENDING | APPROVED | EXECUTED | REJECTED | FAILED
+  reviewedById   String?
+  reviewedAt     DateTime?
+  resultJson     String            @default("{}")
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  event          Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation   AuraConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  actions        AuraAction[]
+
+  @@index([eventId, status])
+  @@map("invitation_aura_proposal")
+}
+
+model AuraAction {
+  id             String       @id @default(cuid()) @map("_id")
+  proposalId     String
+  eventId        String
+  actorId        String
+  actionType     String
+  idempotencyKey String       @unique
+  status         String       @default("EXECUTED") // EXECUTED | FAILED
+  outputJson     String       @default("{}")
+  createdAt      DateTime     @default(now())
+
+  proposal       AuraProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@map("invitation_aura_action")
+}
+
+model PromptVersion {
+  id           String   @id @default(cuid()) @map("_id")
+  key          String   // e.g. aura_command_center, aura_concierge, aura_translator
+  version      Int      @default(1)
+  systemPrompt String
+  model        String   @default("gemini-4-hydrogen")
+  isActive     Boolean  @default(true)
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  @@unique([key, version])
+  @@map("invitation_prompt_version")
+}
+
+// ADMIN CMS & GOVERNANCE CONTENT
+model CmsPage {
+  id          String   @id @default(cuid()) @map("_id")
+  slug        String   @unique
+  title       String
+  summary     String   @default("")
+  body        String   @default("")
+  status      String   @default("DRAFT") // DRAFT | PUBLISHED
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("invitation_cms_page")
+}
+
+// DOMAIN 11: SEARCH EVERYWHERE, GEO & AI DISCOVERY GOVERNANCE
+model AiVisibilityTestLog {
+  id                   String   @id @default(cuid()) @map("_id")
+  platform             String   // ChatGPT Search | Google AI Overviews | Google Gemini | Perplexity | Claude | Microsoft Copilot | Google Search | Bing
+  surface              String   @default("Web")
+  queryText            String
+  language             String   @default("en") // en | bn | hi
+  geography            String   @default("Kolkata, India")
+  webSearchEnabled     Boolean  @default(true)
+  brandMentioned       Boolean  @default(false)
+  brandRecommended     Boolean  @default(false)
+  sourceCited          Boolean  @default(false)
+  directLinkShown      Boolean  @default(false)
+  descriptionAccurate  Boolean  @default(false)
+  competitorsMentioned String   @default("")
+  evidenceNotes        String   @default("")
+  testedById           String?
+  testedAt             DateTime @default(now())
+
+  @@index([platform, testedAt])
+  @@map("invitation_ai_visibility_test_log")
+}
+
+model DiscoveryPlatformEntry {
+  id                String   @id @default(cuid()) @map("_id")
+  key               String   @unique
+  name              String
+  parentCompany     String
+  category          String   // SEARCH_ENGINE | AI_SEARCH | AI_ASSISTANT | MAPS_LOCAL | SOCIAL_SEARCH | VIDEO_IMAGE | VOICE | EVENT_MARKETPLACE
+  operatingStatus   String   @default("ACTIVE") // ACTIVE | ACTIVE_REGIONAL | ACTIVE_NICHE | EMERGING | WATCHLIST
+  priority          String   @default("P1") // P0 | P1 | P2 | P3 | WATCHLIST | EXCLUDE
+  countries         String   @default("Global")
+  crawlerName       String   @default("")
+  robotsControl     String   @default("")
+  currentPresence   String   @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | LIVE_VERIFIED
+  visibilityGap     String   @default("")
+  recommendedAction String   @default("")
+  officialDocsUrl   String   @default("")
+  lastVerifiedAt    DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([priority, category])
+  @@map("invitation_discovery_platform_entry")
+}
+
+model CrawlerPolicySetting {
+  id                      String   @id @default("default") @map("_id")
+  allowSearchCrawlers     Boolean  @default(true)
+  allowAiSearchCrawlers   Boolean  @default(true)
+  allowAiTrainingCrawlers Boolean  @default(false)
+  customDisallowPathsJson String   @default("[]")
+  updatedById             String?
+  updatedAt               DateTime @updatedAt
+  @@map("invitation_crawler_policy_setting")
+}
+
+// ============================================================================
+// DOMAIN 12: STARVNT WELCOME REWARDS & PHYSICAL OFFICE LUCKY COUPON CAMPAIGN
+// ============================================================================
+
+model RewardCampaign {
+  id                         String               @id @default(cuid()) @map("_id")
+  campaignKey                String               @unique
+  campaignName               String
+  campaignStatus             String               @default("PENDING_APPROVAL") // PENDING_APPROVAL | ACTIVE | PAUSED | ENDED
+  adminApproved              Boolean              @default(false)
+  approvedByUserId           String?
+  approvedAt                 DateTime?
+  campaignStartAt            DateTime?
+  campaignEndAt              DateTime?
+  displayTimezone            String               @default("Asia/Kolkata")
+  headline                   String
+  maximumDiscountLabel       String               @default("UP TO 100% OFF")
+  guaranteedGiftApproved     Boolean              @default(true)
+  officeVisitRequired        Boolean              @default(true)
+  digitalScratchAuthorized   Boolean              @default(false)
+  maxClaimsPerUser           Int                  @default(1)
+  totalCouponInventory       Int?
+  officeName                 String               @default("STARVNT ENTERTAINMENT")
+  officeAddress              String               @default("448, Michael Nagar, Madhyamgram, Kolkata – 700133, West Bengal, India")
+  officeLandmark             String               @default("Near Kali Mandir")
+  officeMapsUrl              String               @default("https://www.google.com/maps/search/?api=1&query=448+Michael+Nagar+Madhyamgram+Kolkata+700133+Near+Kali+Mandir")
+  contactPhone               String               @default("+91 94038 91095")
+  contactLabel               String               @default("CALL ONLY")
+  websiteUrl                 String               @default("https://www.starvnt.com")
+  redemptionInstructionsJson String               @default("[]")
+  eligibilityRulesJson       String               @default("[]")
+  emiInformationJson         String               @default("{}")
+  socialLinksJson            String               @default("{}")
+  termsVersion               String               @default("v1.0")
+  termsMarkdown              String               @default("")
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+
+  offers                     RewardOffer[]
+  claims                     CouponClaim[]
+  couponCodes                CouponCode[]
+  couponApplications         CouponApplication[]
+  officeVisits               OfficeVisitRequest[]
+  inquiries                  RewardInquiry[]
+  auditLogs                  RewardAuditLog[]
+
+  @@index([campaignStatus, adminApproved])
+  @@map("invitation_reward_campaign")
+}
+
+model RewardOffer {
+  id               String         @id @default(cuid()) @map("_id")
+  campaignId       String
+  offerKey         String
+  sortOrder        Int            @default(0)
+  title            String
+  badgeText        String
+  tagline          String
+  category         String
+  iconKey          String         @default("sparkles")
+  imageUrl         String         @default("")
+  discountSummary  String         @default("")
+  couponSlotLabel  String         @default("")
+  couponInventory  Int?
+  claimedCount     Int            @default(0)
+  isActive         Boolean        @default(true)
+  eligibilityNotes String         @default("")
+  termsBulletsJson String         @default("[]")
+  destinationsJson String         @default("[]")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  campaign         RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  claims           CouponClaim[]
+
+  @@unique([campaignId, offerKey])
+  @@index([campaignId, sortOrder])
+  @@map("invitation_reward_offer")
+}
+
+model CouponClaim {
+  id                       String               @id @default(cuid()) @map("_id")
+  campaignId               String
+  offerId                  String
+  userId                   String
+  claimReference           String               @unique
+  qrTokenHash              String               @unique
+  qrPayloadSigned          String
+  status                   String               @default("CLAIMED") // CLAIMED | OFFICE_VISIT_REQUESTED | VERIFICATION_PENDING | VERIFIED | REWARD_ASSIGNED | REDEEMED | EXPIRED | CANCELLED
+  assignedRewardTitle      String               @default("")
+  assignedRewardNotes      String               @default("")
+  digitalScratchRevealedAt DateTime?
+  officeVerifiedAt         DateTime?
+  officeVerifiedByUserId   String?
+  redeemedAt               DateTime?
+  redeemedByUserId         String?
+  expiresAt                DateTime?
+  metadataJson             String               @default("{}")
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+
+  campaign                 RewardCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  offer                    RewardOffer          @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  user                     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  officeVisits             OfficeVisitRequest[]
+  inquiries                RewardInquiry[]
+  auditLogs                RewardAuditLog[]
+
+  @@unique([campaignId, userId])
+  @@index([userId, status])
+  @@index([campaignId, status])
+  @@map("invitation_coupon_claim")
+}
+
+model OfficeVisitRequest {
+  id                 String         @id @default(cuid()) @map("_id")
+  campaignId         String
+  userId             String
+  couponClaimId      String?
+  fullName           String
+  contactPhone       String
+  eventCategory      String
+  preferredVisitDate String
+  preferredTimeSlot  String
+  interestedOfferKey String         @default("")
+  eventDate          String         @default("")
+  notes              String         @default("")
+  status             String         @default("REQUESTED") // REQUESTED | CONFIRMED | VISITED | CANCELLED
+  confirmedByUserId  String?
+  confirmedAt        DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  campaign           RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  couponClaim        CouponClaim?   @relation(fields: [couponClaimId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, status])
+  @@index([userId, createdAt])
+  @@map("invitation_office_visit_request")
+}
+
+model RewardInquiry {
+  id                     String         @id @default(cuid()) @map("_id")
+  campaignId             String
+  userId                 String
+  couponClaimId          String?
+  leadSource             String         // welcome_rewards | photography_offer | wedding_package_offer | stage_decor_offer | honeymoon_offer | emi_inquiry | office_visit
+  interestedService      String
+  eventCategory          String         @default("")
+  eventDate              String         @default("")
+  preferredContactMethod String         @default("CALL")
+  contactPhone           String         @default("")
+  message                String         @default("")
+  inquiryStatus          String         @default("NEW") // NEW | CONTACTED | QUALIFIED | CONVERTED | CLOSED
+  marketingConsent       Boolean        @default(false)
+  attributionJson        String         @default("{}")
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  campaign               RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user                   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  couponClaim            CouponClaim?   @relation(fields: [couponClaimId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, leadSource])
+  @@index([userId, createdAt])
+  @@map("invitation_reward_inquiry")
+}
+
+model RewardAuditLog {
+  id            String         @id @default(cuid()) @map("_id")
+  campaignId    String
+  couponClaimId String?
+  actorUserId   String?
+  actorRole     String         @default("SYSTEM")
+  action        String
+  fromStatus    String         @default("")
+  toStatus      String         @default("")
+  detailsJson   String         @default("{}")
+  createdAt     DateTime       @default(now())
+
+  campaign      RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  couponClaim   CouponClaim?   @relation(fields: [couponClaimId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, createdAt])
+  @@index([couponClaimId, createdAt])
+  @@map("invitation_reward_audit_log")
+}
+
+// ============================================================================
+// DOMAIN 12B: STARVNT WELCOME REWARDS 4.0 — AUTHORIZED COUPON CODES & APPLICATIONS
+// ============================================================================
+
+model CouponCode {
+  id                         String              @id @default(cuid()) @map("_id")
+  campaignId                 String
+  codeDigest                 String              @unique // Keyed HMAC-SHA256 digest of normalized coupon code
+  codePreview                String              // Masked display preview e.g. SV-****-89AB
+  couponType                 String              @default("LUCKY_COUPON") // LUCKY_COUPON | PERCENTAGE | FIXED_AMOUNT | FREE_SERVICE | SPECIAL_PACKAGE | OFFICE_VOUCHER
+  title                      String              @default("STARVNT Exclusive Lucky Coupon")
+  rewardDescription          String              @default("")
+  eligibleCategoriesJson     String              @default("[]")
+  discountType               String              @default("NONE") // NONE | PERCENT | FIXED_MINOR
+  discountValue              Int                 @default(0) // Percent (1-100) or minor units (paise)
+  maximumDiscountMinor       Int?
+  minBookingMinor            Int?
+  validFrom                  DateTime?
+  validUntil                 DateTime?
+  usageLimit                 Int                 @default(1)
+  usageCount                 Int                 @default(0)
+  assignedUserId             String?             // Optional single-account lock
+  officeVerificationRequired Boolean             @default(true)
+  isActive                   Boolean             @default(true)
+  termsVersion               String              @default("v1.0")
+  createdByUserId            String?
+  createdAt                  DateTime            @default(now())
+  updatedAt                  DateTime            @updatedAt
+
+  campaign                   RewardCampaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  applications               CouponApplication[]
+
+  @@index([campaignId, isActive])
+  @@index([assignedUserId])
+  @@map("invitation_coupon_code")
+}
+
+model CouponApplication {
+  id                   String         @id @default(cuid()) @map("_id")
+  campaignId           String
+  couponCodeId         String
+  userId               String
+  bookingId            String?
+  eventId              String?
+  status               String         @default("APPLIED") // APPLIED | OFFICE_VISIT_PENDING | VERIFIED | REWARD_ASSIGNED | REDEEMED | EXPIRED | REVOKED
+  appliedDiscountMinor Int            @default(0)
+  assignedRewardTitle  String         @default("")
+  assignedRewardNotes  String         @default("")
+  termsVersion         String         @default("v1.0")
+  verifiedByUserId     String?
+  verifiedAt           DateTime?
+  redeemedByUserId     String?
+  redeemedAt           DateTime?
+  appliedAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  campaign             RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  couponCode           CouponCode     @relation(fields: [couponCodeId], references: [id], onDelete: Cascade)
+  user                 User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([couponCodeId, userId])
+  @@index([userId, status])
+  @@index([campaignId, status])
+  @@map("invitation_coupon_application")
+}
+
+// ============================================================================
+// DOMAIN 13: STARVNT GUEST INTELLIGENCE 2.0 — POWERED BY AURA+ AI
+// ============================================================================
+
+model GuestGroup {
+  id                          String               @id @default(cuid()) @map("_id")
+  eventId                     String
+  displayName                 String
+  primaryContactName          String               @default("")
+  email                       String               @default("")
+  phoneE164                   String               @default("")
+  guestCategory               String               @default("FAMILY") // BRIDE_SIDE | GROOM_SIDE | FAMILY | FRIENDS | RELATIVES | COLLEAGUES | CORPORATE | VIP | VVIP | INTERNATIONAL | OUTSTATION | CUSTOM
+  relationship                String               @default("")
+  maxAllowedGuests            Int                  @default(2)
+  invitedFunctionIdsJson      String               @default("[]")
+  preferredLanguage           String               @default("en")
+  invitationStatus            String               @default("NOT_SENT") // NOT_SENT | LINK_GENERATED | SENT | OPENED
+  rsvpStatus                  String               @default("PENDING") // PENDING | ATTENDING | DECLINED | MAYBE
+  confirmedPartySize          Int                  @default(0)
+  tentativePartySize          Int                  @default(0)
+  rsvpMessage                 String               @default("")
+  rsvpUpdatedAt               DateTime?
+  capacityConflictFlag        Boolean              @default(false)
+  inviteToken                 String               @unique
+  tokenRevokedAt              DateTime?
+  vipTier                     String               @default("NONE") // NONE | VIP | VVIP | CHIEF_GUEST | SPECIAL_GUEST | ELDER | INTERNATIONAL | CORPORATE
+  tagsJson                    String               @default("[]")
+  hospitalityRequirementsJson String               @default("{}")
+  communicationOptOut         Boolean              @default(false)
+  internalNotes               String               @default("")
+  archivedAt                  DateTime?
+  createdAt                   DateTime             @default(now())
+  updatedAt                   DateTime             @updatedAt
+
+  event                       Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  members                     GuestMember[]
+  functionAttendances         FunctionAttendance[]
+  rsvpRevisions               GuestRsvpRevision[]
+  seatAssignments             SeatAssignment[]
+  roomAllocations             RoomAllocation[]
+  transportRequests           TransportRequest[]
+  checkInPasses               GuestCheckInPass[]
+  hospitalityTasks            HospitalityTask[]
+
+  @@index([eventId, archivedAt])
+  @@index([eventId, rsvpStatus])
+  @@index([eventId, guestCategory])
+  @@map("invitation_guest_group")
+}
+
+model GuestMember {
+  id                    String           @id @default(cuid()) @map("_id")
+  guestGroupId          String
+  displayName           String
+  attendanceStatus      String           @default("PENDING") // PENDING | ATTENDING | DECLINED | MAYBE
+  foodPreference        String           @default("UNSPECIFIED") // UNSPECIFIED | VEG | NON_VEG | VEGAN | JAIN | EGG_FREE | HALAL | OTHER
+  allergiesJson         String           @default("[]")
+  dietaryNotes          String           @default("")
+  accessibilityNeeds    String           @default("")
+  isChild               Boolean          @default(false)
+  accommodationRequired Boolean          @default(false)
+  transportRequired     Boolean          @default(false)
+  vipStatus             String           @default("NONE")
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  guestGroup            GuestGroup       @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+  seatAssignments       SeatAssignment[]
+
+  @@index([guestGroupId])
+  @@index([foodPreference])
+  @@map("invitation_guest_member")
+}
+
+model FunctionAttendance {
+  id               String            @id @default(cuid()) @map("_id")
+  eventId          String
+  guestGroupId     String
+  scheduleItemId   String
+  confirmedCount   Int               @default(0)
+  tentativeCount   Int               @default(0)
+  checkedInCount   Int               @default(0)
+  updatedAt        DateTime          @updatedAt
+
+  guestGroup       GuestGroup        @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+  scheduleItem     EventScheduleItem @relation(fields: [scheduleItemId], references: [id], onDelete: Cascade)
+
+  @@unique([guestGroupId, scheduleItemId])
+  @@index([eventId, scheduleItemId])
+  @@map("invitation_function_attendance")
+}
+
+model GuestRsvpRevision {
+  id                 String     @id @default(cuid()) @map("_id")
+  eventId            String
+  guestGroupId       String
+  previousStatus     String
+  nextStatus         String
+  confirmedPartySize Int        @default(0)
+  tentativePartySize Int        @default(0)
+  functionCountsJson String     @default("{}")
+  actorType          String     @default("GUEST") // GUEST | HOST
+  note               String     @default("")
+  createdAt          DateTime   @default(now())
+
+  guestGroup         GuestGroup @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+
+  @@index([guestGroupId, createdAt])
+  @@index([eventId, createdAt])
+  @@map("invitation_guest_rsvp_revision")
+}
+
+model MealSession {
+  id                   String             @id @default(cuid()) @map("_id")
+  eventId              String
+  scheduleItemId       String?
+  mealType             String             @default("DINNER") // BREAKFAST | LUNCH | DINNER | SNACKS | HIGH_TEA | WELCOME_DRINKS | LIVE_COUNTER | CUSTOM
+  title                String
+  scheduledTime        String             @default("")
+  staffMealCount       Int                @default(0)
+  vendorMealCount      Int                @default(0)
+  childMealCount       Int                @default(0)
+  bufferPercentage     Float              @default(5)
+  perPlateCostMinor    Int                @default(0)
+  vegPlateCostMinor    Int?
+  nonVegPlateCostMinor Int?
+  menuItemsJson        String             @default("[]")
+  actualOrderedPlates  Int?
+  actualConsumedPlates Int?
+  notes                String             @default("")
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  event                Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scheduleItem         EventScheduleItem? @relation(fields: [scheduleItemId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, scheduleItemId])
+  @@map("invitation_meal_session")
+}
+
+model SeatingTable {
+  id              String             @id @default(cuid()) @map("_id")
+  eventId         String
+  scheduleItemId  String?
+  zoneName        String             @default("Main Hall")
+  tableName       String
+  tableShape      String             @default("ROUND") // ROUND | RECTANGLE | THEATRE | CLASSROOM | U_SHAPE | VIP_LOUNGE | CUSTOM
+  capacity        Int                @default(8)
+  positionX       Int                @default(0)
+  positionY       Int                @default(0)
+  rotation        Int                @default(0)
+  isLocked        Boolean            @default(false)
+  isVipReserved   Boolean            @default(false)
+  accessibleSeats Int                @default(0)
+  status          String             @default("ACTIVE")
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  event           Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scheduleItem    EventScheduleItem? @relation(fields: [scheduleItemId], references: [id], onDelete: SetNull)
+  assignments     SeatAssignment[]
+
+  @@index([eventId, scheduleItemId])
+  @@map("invitation_seating_table")
+}
+
+model SeatAssignment {
+  id               String             @id @default(cuid()) @map("_id")
+  eventId          String
+  scheduleItemId   String?
+  tableId          String
+  guestGroupId     String
+  guestMemberId    String?
+  seatNumber       Int                @default(1)
+  provisionalLabel String             @default("")
+  isLocked         Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scheduleItem     EventScheduleItem? @relation(fields: [scheduleItemId], references: [id], onDelete: SetNull)
+  table            SeatingTable       @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  guestGroup       GuestGroup         @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+  guestMember      GuestMember?       @relation(fields: [guestMemberId], references: [id], onDelete: SetNull)
+
+  @@unique([tableId, seatNumber])
+  @@index([eventId, scheduleItemId])
+  @@index([guestGroupId])
+  @@map("invitation_seat_assignment")
+}
+
+model AccommodationProperty {
+  id                     String              @id @default(cuid()) @map("_id")
+  eventId                String
+  hotelName              String
+  address                String              @default("")
+  contactInfo            String              @default("")
+  checkInPolicy          String              @default("14:00")
+  checkOutPolicy         String              @default("11:00")
+  contractedRoomCount    Int                 @default(0)
+  bookingStatus          String              @default("PROPOSED") // REQUESTED | PROPOSED | RESERVED | CONFIRMED | CANCELLED
+  notes                  String              @default("")
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+
+  event                  Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  rooms                  AccommodationRoom[]
+
+  @@index([eventId])
+  @@map("invitation_accommodation_property")
+}
+
+model AccommodationRoom {
+  id              String                @id @default(cuid()) @map("_id")
+  propertyId      String
+  roomReference   String
+  roomType        String                @default("DOUBLE") // SINGLE | DOUBLE | TWIN | FAMILY | SUITE | CUSTOM
+  capacity        Int                   @default(2)
+  nightlyRateMinor Int                  @default(0)
+  availableFrom   String                @default("")
+  availableUntil  String                @default("")
+  bookingStatus   String                @default("RESERVED")
+  createdAt       DateTime              @default(now())
+
+  property        AccommodationProperty @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  allocations     RoomAllocation[]
+
+  @@index([propertyId])
+  @@map("invitation_accommodation_room")
+}
+
+model RoomAllocation {
+  id            String            @id @default(cuid()) @map("_id")
+  roomId        String
+  guestGroupId  String
+  occupantCount Int               @default(2)
+  checkInDate   String            // YYYY-MM-DD
+  checkOutDate  String            // YYYY-MM-DD
+  status        String            @default("PROPOSED") // REQUESTED | PROPOSED | RESERVED | CONFIRMED | CHECKED_IN | CHECKED_OUT | CANCELLED
+  notes         String            @default("")
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  room          AccommodationRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  guestGroup    GuestGroup        @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, checkInDate, checkOutDate])
+  @@index([guestGroupId])
+  @@map("invitation_room_allocation")
+}
+
+model TransportVehicle {
+  id                    String             @id @default(cuid()) @map("_id")
+  eventId               String
+  vehicleType           String             @default("SEDAN") // SEDAN | SUV | TEMPO_TRAVELLER | BUS | LUXURY_CAR
+  registrationReference String
+  passengerCapacity     Int                @default(4)
+  luggageCapacity       Int                @default(3)
+  estimatedCostMinor    Int                @default(0)
+  isAvailable           Boolean            @default(true)
+  createdAt             DateTime           @default(now())
+
+  event                 Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  trips                 TransportRequest[]
+
+  @@index([eventId])
+  @@map("invitation_transport_vehicle")
+}
+
+model TransportDriver {
+  id                String             @id @default(cuid()) @map("_id")
+  eventId           String
+  displayName       String
+  authorizedContact String             @default("")
+  isAvailable       Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+
+  event             Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  trips             TransportRequest[]
+
+  @@index([eventId])
+  @@map("invitation_transport_driver")
+}
+
+model TransportRequest {
+  id                 String            @id @default(cuid()) @map("_id")
+  eventId            String
+  guestGroupId       String
+  tripType           String            @default("AIRPORT_PICKUP") // AIRPORT_PICKUP | STATION_PICKUP | HOTEL_TRANSFER | VENUE_TRANSFER | DROP_OFF | VIP_TRANSPORT | SHUTTLE
+  passengerCount     Int               @default(1)
+  pickupLocation     String
+  dropLocation       String
+  pickupDateTime     DateTime
+  estimatedEndAt     DateTime
+  flightOrTrainRef   String            @default("")
+  luggageNotes       String            @default("")
+  accessibilityNotes String            @default("")
+  vehicleId          String?
+  driverId           String?
+  status             String            @default("REQUESTED") // REQUESTED | SCHEDULED | DRIVER_ASSIGNED | ON_THE_WAY | PICKED_UP | ARRIVED | COMPLETED | CANCELLED
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  event              Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestGroup         GuestGroup        @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+  vehicle            TransportVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driver             TransportDriver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, pickupDateTime])
+  @@index([vehicleId, pickupDateTime])
+  @@index([driverId, pickupDateTime])
+  @@map("invitation_transport_request")
+}
+
+model GuestCheckInPass {
+  id                 String            @id @default(cuid()) @map("_id")
+  eventId            String
+  guestGroupId       String
+  passReference      String            @unique
+  tokenHash          String            @unique
+  qrPayloadSigned    String
+  passType           String            @default("GROUP") // INDIVIDUAL | GROUP | VIP | DELEGATE
+  allowedCount       Int               @default(1)
+  checkedInCount     Int               @default(0)
+  status             String            @default("ACTIVE") // ACTIVE | PARTIAL | COMPLETED | REVOKED
+  issuedAt           DateTime          @default(now())
+  revokedAt          DateTime?
+  updatedAt          DateTime          @updatedAt
+
+  event              Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestGroup         GuestGroup        @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+  logs               GuestCheckInLog[]
+
+  @@index([eventId, status])
+  @@index([guestGroupId])
+  @@map("invitation_guest_check_in_pass")
+}
+
+model GuestCheckInLog {
+  id             String             @id @default(cuid()) @map("_id")
+  passId         String
+  eventId        String
+  scheduleItemId String?
+  arrivedCount   Int
+  checkedInById  String?
+  method         String             @default("QR_SCAN") // QR_SCAN | MANUAL | CORRECTION
+  notes          String             @default("")
+  createdAt      DateTime           @default(now())
+
+  pass           GuestCheckInPass   @relation(fields: [passId], references: [id], onDelete: Cascade)
+  scheduleItem   EventScheduleItem? @relation(fields: [scheduleItemId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, createdAt])
+  @@index([passId])
+  @@map("invitation_guest_check_in_log")
+}
+
+model HospitalityTask {
+  id            String     @id @default(cuid()) @map("_id")
+  eventId       String
+  guestGroupId  String
+  assignedStaff String     @default("")
+  taskType      String     @default("WELCOME_KIT") // WELCOME_KIT | AIRPORT_RECEPTION | RESERVED_SEATING | SPECIAL_MEAL | GIFT_HANDOVER | ARRIVAL_ESCORT | CUSTOM
+  priority      String     @default("HIGH") // LOW | MEDIUM | HIGH | URGENT
+  dueAt         DateTime?
+  status        String     @default("PENDING") // PENDING | ASSIGNED | IN_PROGRESS | COMPLETED | CANCELLED
+  notes         String     @default("")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  event         Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestGroup    GuestGroup @relation(fields: [guestGroupId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@index([guestGroupId])
+  @@map("invitation_hospitality_task")
+}
+
+model BudgetExpense {
+  id              String    @id @default(cuid()) @map("_id")
+  eventId         String
+  scheduleItemId  String?
+  category        String    @default("CATERING") // VENUE | CATERING | DECORATION | PHOTOGRAPHY | VIDEOGRAPHY | ENTERTAINMENT | ACCOMMODATION | TRANSPORT | HOSPITALITY | GIFTS | STAFFING | MISCELLANEOUS | CUSTOM
+  description     String
+  quantity        Int       @default(1)
+  unitCostMinor   Int       @default(0)
+  estimatedMinor  Int       @default(0)
+  approvedMinor   Int       @default(0)
+  committedMinor  Int       @default(0)
+  actualMinor     Int       @default(0)
+  paidMinor       Int       @default(0)
+  taxMinor        Int       @default(0)
+  discountMinor   Int       @default(0)
+  currency        String    @default("INR")
+  dueDate         String    @default("")
+  status          String    @default("ESTIMATED") // ESTIMATED | APPROVED | COMMITTED | INVOICED | PAID | CANCELLED
+  linkedSourceKey String?   // Unique per event (e.g. "catering:<mealSessionId>") to prevent double counting
+  notes           String    @default("")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, linkedSourceKey])
+  @@index([eventId, category])
+  @@map("invitation_budget_expense")
+}
+
+model GuestCommunicationJob {
+  id                String    @id @default(cuid()) @map("_id")
+  eventId           String
+  category          String    @default("RSVP_REMINDER") // INVITATION_SENT | RSVP_REMINDER | DEADLINE_REMINDER | EVENT_REMINDER | VENUE_UPDATE | SCHEDULE_UPDATE | TRANSPORT_INFO | HOTEL_INFO | VIP_WELCOME | THANK_YOU
+  channel           String    @default("MANUAL_SHARE") // MANUAL_SHARE | EMAIL | SMS | WHATSAPP_BUSINESS | IN_APP
+  targetSegment     String    @default("PENDING_RSVP") // ALL | PENDING_RSVP | CONFIRMED | VIP | TRANSPORT_REQUIRED | ACCOMMODATION_REQUIRED | FUNCTION_ATTENDEES
+  locale            String    @default("en")
+  subject           String    @default("")
+  body              String
+  recipientCount    Int       @default(0)
+  respectQuietHours Boolean   @default(true)
+  scheduledFor      DateTime?
+  status            String    @default("MANUAL_READY") // DRAFT | SCHEDULED | MANUAL_READY | SENT | CANCELLED
+  providerNote      String    @default("")
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  event             Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+  @@map("invitation_guest_communication_job")
+}
+
+

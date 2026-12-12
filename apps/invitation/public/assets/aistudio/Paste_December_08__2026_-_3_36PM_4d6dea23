@@ -1,0 +1,2209 @@
+# STARVNT WELCOME REWARDS 3.0
+## THE EXCLUSIVE UNLOCK EXPERIENCE
+### Cinematic Post-Signup Offer, Lucky Coupon & Customer Conversion System
+
+Act as a coordinated team of elite professionals:
+
+- Luxury brand creative director.
+- Cinematic motion designer.
+- Senior React and TypeScript engineer.
+- Three.js and WebGL specialist.
+- Full-stack application architect.
+- Customer conversion strategist.
+- Digital coupon system architect.
+- CRM and lead management engineer.
+- Marketing automation specialist.
+- Application security engineer.
+- Mobile UX specialist.
+
+Extend the existing STARVNT INVITE & EventVerse AI application by implementing a complete cinematic Post-Signup Offer Page.
+
+Official experience name:
+
+STARVNT WELCOME REWARDS
+
+THE EXCLUSIVE UNLOCK EXPERIENCE
+
+Use the attached official STARVNT Entertainment Lucky Coupon Offer poster as the primary campaign content and visual reference.
+
+Preserve all campaign offers, branding, contact details, service information and redemption instructions.
+
+Transform the poster into a modern, responsive, interactive digital marketing experience.
+
+Do not simply display the poster as a full-screen image.
+
+Build a genuine functional customer rewards experience.
+
+Do not rebuild the existing application.
+
+---
+
+# 01. BUSINESS OBJECTIVE
+
+The customer initially discovers STARVNT through the 100% FREE Digital Invitation campaign.
+
+After successful registration, introduce the customer to STARVNT Entertainment's additional event services and Lucky Coupon campaign.
+
+Primary objectives:
+
+- Increase customer engagement.
+- Introduce STARVNT Entertainment services.
+- Generate qualified wedding and event inquiries.
+- Encourage eligible coupon claims.
+- Generate office visit appointments.
+- Increase consultation requests.
+- Convert invitation users into potential event-service customers.
+- Preserve the free invitation creation journey.
+
+Do not make purchasing event services a condition of using the free invitation builder.
+
+Do not force customers to claim a coupon.
+
+Do not use deceptive discounts or fabricated urgency.
+
+---
+
+# 02. CUSTOMER CONVERSION ARCHITECTURE
+
+Implement the following journey:
+
+Marketing Advertisement
+
+→ Cinematic STARVNT INVITE Landing Page
+
+→ Sign Up Free
+
+→ Required Account Verification
+
+→ STARVNT Welcome Rewards
+
+→ Personalized Welcome
+
+→ Cinematic Gift Reveal
+
+→ Lucky Coupon Offer Discovery
+
+→ Claim Coupon or Continue Without Claiming
+
+→ Optional Event Consultation
+
+→ Free Invitation Builder
+
+→ Invitation Preview
+
+→ Publish & Share
+
+Returning users must not be forced to replay the welcome experience.
+
+Preserve the customer's intended destination.
+
+Provide access to previously claimed rewards from the customer profile.
+
+---
+
+# 03. ROUTE ARCHITECTURE
+
+Inspect existing React Router and authentication architecture.
+
+Suggested routes:
+
+/welcome-rewards
+
+/rewards
+
+/rewards/my-coupons
+
+/rewards/coupon/:couponId
+
+/rewards/terms
+
+Reuse existing routing conventions where appropriate.
+
+The welcome rewards experience must require authentication.
+
+Do not expose private coupon information to unauthenticated visitors.
+
+Preserve existing public campaign and invitation routes.
+
+After successful signup and required verification, redirect eligible new customers to the welcome rewards experience.
+
+After completion or skipping, continue to the intended invitation creation destination.
+
+Do not create redirect loops.
+
+---
+
+# 04. BRAND IDENTITY
+
+Primary brand:
+
+StarVnt Entertainment
+
+Experience brand:
+
+STARVNT WELCOME REWARDS
+
+Product ecosystem:
+
+STARVNT INVITE
+
+AI intelligence:
+
+Aura+ AI
+
+Preserve the official StarVnt logo from the attached campaign asset or existing approved brand assets.
+
+Brand tagline:
+
+Where your story becomes a celebration.
+
+Supporting campaign messages:
+
+Plan. Design. Celebrate. Together.
+
+More Than Events. We Create Memories.
+
+People. Events. Emotions. Forever.
+
+Final emotional message:
+
+Let's Plan Your Dream Event!
+
+Do not invent a replacement logo.
+
+Do not alter the official brand identity.
+
+---
+
+# 05. CINEMATIC DESIGN SYSTEM
+
+Use a luxury Indian wedding-inspired visual environment.
+
+Primary colors:
+
+Cinematic Black: #050507.
+
+Midnight Black: #0A0A0F.
+
+Metallic Gold: #C6A64F.
+
+Champagne Gold: #E7CA85.
+
+Royal Maroon: #4E1122.
+
+Velvet Red: #8D101B.
+
+Warm Ivory: #FAF6EE.
+
+Official logo blue accents where appropriate.
+
+Visual materials:
+
+- Black velvet.
+- Red velvet.
+- Brushed metallic gold.
+- Antique gold foil.
+- Premium glass.
+- Black marble.
+- Golden ribbons.
+- Crystal chandelier reflections.
+- Warm wedding lighting.
+- Royal floral ornaments.
+
+Typography:
+
+Use elegant editorial serif typography for emotional headlines.
+
+Use modern sans-serif typography for navigation, forms and supporting information.
+
+Use appropriate Bengali and Devanagari font fallbacks.
+
+Design references:
+
+Luxury Indian wedding campaigns.
+
+Premium jewelry product launches.
+
+Cinematic product reveals.
+
+High-end hospitality experiences.
+
+Avoid generic ecommerce coupon styling.
+
+Avoid excessive neon, flashing effects and distracting confetti.
+
+---
+
+# 06. CENTRALIZED CAMPAIGN CONFIGURATION
+
+Create a single campaign configuration using the existing backend architecture.
+
+Do not hardcode conflicting campaign information across components.
+
+Suggested configuration fields:
+
+campaignId.
+
+campaignName.
+
+campaignStatus.
+
+campaignStartAt.
+
+campaignEndAt.
+
+displayTimezone.
+
+headline.
+
+maximumDiscount.
+
+eligibleServices.
+
+rewardDefinitions.
+
+rewardTerms.
+
+couponInventory.
+
+couponClaimRules.
+
+officeVisitRequired.
+
+redemptionInstructions.
+
+contactPhone.
+
+contactAddress.
+
+websiteUrl.
+
+socialLinks.
+
+emiInformation.
+
+supportedLanguages.
+
+approvedCampaignImages.
+
+termsVersion.
+
+adminApprovalStatus.
+
+The campaign must be configurable without redesigning the frontend.
+
+Do not invent campaign expiry dates, inventory quantities, discount probabilities or booking conditions.
+
+Missing campaign rules must be clearly identified for administrator configuration.
+
+---
+
+# 07. SECTION 01 — PERSONALIZED WELCOME
+
+Create a cinematic personalized welcome section.
+
+Background:
+
+Deep black velvet environment.
+
+Subtle golden spotlight.
+
+Floating gold particles.
+
+Official StarVnt logo.
+
+Display the authenticated customer's first name safely.
+
+Primary headline:
+
+WELCOME TO STARVNT, [FIRST NAME].
+
+Secondary headline:
+
+Your Celebration Begins With Something Extraordinary.
+
+Supporting copy:
+
+You came to create a beautiful invitation. Now discover exclusive celebration rewards from STARVNT Entertainment.
+
+Show:
+
+100% FREE DIGITAL INVITATION CREATION
+
+Separate this benefit from the Lucky Coupon service discount campaign.
+
+Primary CTA:
+
+REVEAL MY WELCOME REWARDS
+
+Secondary CTA:
+
+CONTINUE TO MY FREE INVITATION
+
+Animation:
+
+- Logo illumination.
+- Soft golden spotlight.
+- Personalized name reveal.
+- Subtle gold particles.
+- Camera movement toward the central gift box.
+
+Duration:
+
+Approximately 4 seconds.
+
+Do not delay access to either CTA.
+
+---
+
+# 08. SECTION 02 — CINEMATIC GIFT BOX OPENING
+
+Create a premium interactive 3D gift-box experience.
+
+Gift box materials:
+
+Black velvet body.
+
+Metallic gold edges.
+
+Royal red ribbon.
+
+Golden STARVNT seal.
+
+Place the gift box on a floating black marble platform.
+
+Initial state:
+
+Closed gift box.
+
+Subtle golden light around the edges.
+
+Soft floating animation.
+
+Display:
+
+SOMETHING SPECIAL AWAITS.
+
+Interaction:
+
+Tap to Reveal.
+
+When activated:
+
+1. Golden ribbon gently loosens.
+2. The STARVNT seal illuminates.
+3. The lid opens naturally.
+4. Warm golden light emerges.
+5. A premium golden coupon rises from the box.
+6. Camera focuses on the coupon.
+7. The campaign headline appears.
+
+Reveal text:
+
+YOUR EXCLUSIVE WELCOME REWARDS
+
+The gift-box opening is a marketing reveal, not a confirmed prize allocation.
+
+Do not automatically award a random reward during this animation.
+
+Do not simulate a winning outcome that has not been assigned by the backend.
+
+Provide a reduced-motion and 2D fallback.
+
+---
+
+# 09. SECTION 03 — GRAND OFFER REVEAL
+
+Recreate the primary marketing hierarchy from the attached poster.
+
+Exact campaign headline:
+
+UP TO 100% OFF
+
+Royal red ribbon:
+
+LUCKY COUPON OFFER
+
+Bengali campaign headline:
+
+লাকি কুপনে জিতুন নিশ্চিত উপহার!
+
+English supporting headline:
+
+Win Up To 100% OFF on Selected Services.
+
+The phrase guaranteed gift must be used only if every eligible participant is genuinely guaranteed a reward under the approved campaign rules.
+
+Otherwise, use approved alternative copy:
+
+Discover Your Exclusive Lucky Coupon Rewards.
+
+Animation:
+
+- Large metallic gold percentage typography.
+- Gold foil reflections.
+- Slow camera pullback.
+- Royal red ribbon unfolding.
+- Elegant typography mask reveal.
+- Cinematic wedding photography in the background.
+- Warm chandelier bokeh.
+
+The words UP TO and ON SELECTED SERVICES must remain clearly visible.
+
+Do not imply that every customer receives a 100% discount.
+
+Do not confuse the event-service coupon with the free digital invitation product.
+
+Display Terms & Conditions Apply near the offer.
+
+---
+
+# 10. SECTION 04 — THE GOLDEN LUCKY COUPON
+
+Design a premium digital coupon.
+
+Visual appearance:
+
+Metallic gold ticket.
+
+Royal maroon accents.
+
+Embossed STARVNT logo.
+
+Elegant perforated edges.
+
+Subtle holographic-style lighting.
+
+Coupon headline:
+
+STARVNT EXCLUSIVE
+
+LUCKY COUPON
+
+UP TO 100% OFF
+
+Display the following fields when genuinely available:
+
+Coupon ID.
+
+Customer name or masked identifier.
+
+Campaign name.
+
+Issue date.
+
+Coupon status.
+
+Redemption instructions.
+
+Actual expiry date, if configured.
+
+Secure QR code.
+
+Primary CTA:
+
+CLAIM MY LUCKY COUPON
+
+Secondary CTA:
+
+VIEW OFFER DETAILS
+
+The coupon shown before claiming must be labeled as a preview.
+
+After a successful backend claim, display the actual issued coupon.
+
+Never generate a fake redeemable coupon code in the frontend.
+
+Never display a fabricated expiry countdown.
+
+---
+
+# 11. SECTION 05 — FOUR SIGNATURE REWARDS
+
+Recreate all four promotional offer categories from the attached campaign poster.
+
+Each offer must have a dedicated cinematic card and expandable detail panel.
+
+## Reward 01 — FREE PRE + POST WEDDING SHOOT
+
+Primary headline:
+
+FREE
+
+Pre + Post Wedding Shoot
+
+Supporting tagline:
+
+Capture Your Beautiful Journey.
+
+Visual direction:
+
+Romantic Indian wedding couple.
+
+Golden-hour photography.
+
+Cinematic camera movement.
+
+Luxury photography equipment accents.
+
+Icon:
+
+Camera.
+
+Animation:
+
+A golden camera aperture opens.
+
+Photographic frames float into the scene.
+
+The FREE typography appears through a gold foil reveal.
+
+CTA:
+
+EXPLORE PHOTOGRAPHY OFFER
+
+Display actual approved terms concerning:
+
+Eligible wedding packages.
+
+Shoot duration.
+
+Location.
+
+Travel expenses.
+
+Deliverables.
+
+Booking requirements.
+
+Do not invent the number of photographs, videos, shooting hours or deliverables.
+
+## Reward 02 — 30% TO 50% OFF FULL WEDDING PACKAGES
+
+Primary headline:
+
+30% TO 50% OFF
+
+On Full Wedding Packages
+
+Supporting tagline:
+
+Premium Celebrations at Unbeatable Value.
+
+Visual direction:
+
+Luxury wedding banquet.
+
+Royal chandeliers.
+
+Premium floral decoration.
+
+Elegant dining arrangements.
+
+Icon:
+
+Percentage.
+
+Animation:
+
+The wedding venue emerges from a golden architectural outline.
+
+Warm chandeliers illuminate.
+
+Metallic discount typography reveals.
+
+CTA:
+
+EXPLORE WEDDING PACKAGES
+
+Display approved package eligibility, discount calculation, exclusions and booking conditions.
+
+Do not apply the maximum discount to every package automatically.
+
+Do not fabricate original package prices.
+
+## Reward 03 — FREE GRAND ENTRANCE & STAGE DECOR
+
+Primary headline:
+
+FREE
+
+Grand Entrance & Stage Decor
+
+Supporting tagline:
+
+Make a Royal Arrival.
+
+Visual direction:
+
+Royal wedding entrance.
+
+Luxury floral arch.
+
+Maroon and gold drapery.
+
+Elegant stage decoration.
+
+Warm architectural lighting.
+
+Icon:
+
+Decorative floral motif.
+
+Animation:
+
+Royal doors open.
+
+Floral structures unfold.
+
+Golden light reveals the decorated stage.
+
+CTA:
+
+EXPLORE DECOR OFFER
+
+Display the actual eligible decoration scope, package conditions and exclusions.
+
+Do not imply unlimited customization or unlimited decoration services.
+
+## Reward 04 — SPECIAL COUPLE HONEYMOON PACKAGE
+
+Primary headline:
+
+SPECIAL
+
+Couple Honeymoon Package
+
+Destinations:
+
+Digha.
+
+Puri.
+
+Darjeeling.
+
+Supporting tagline:
+
+Because Every Love Story Deserves a Beautiful Getaway.
+
+Visual direction:
+
+Romantic seaside experiences for Digha and Puri.
+
+Mountain landscapes and romantic hospitality for Darjeeling.
+
+Use destination-appropriate photography.
+
+Do not show unrelated Maldives resorts as actual included destinations.
+
+Icon:
+
+Airplane or travel symbol.
+
+Animation:
+
+A golden travel ticket unfolds.
+
+Destination cards emerge.
+
+A subtle cinematic landscape transition occurs.
+
+CTA:
+
+EXPLORE HONEYMOON OFFER
+
+Display only approved travel package information.
+
+Do not claim free travel, free accommodation, specific hotels, transportation or meal inclusions unless confirmed.
+
+---
+
+# 12. INTERACTIVE OFFER EXPLORER
+
+Allow customers to explore each offer.
+
+When an offer card is selected:
+
+- Bring the selected card into focus.
+- Expand the card into a detailed glass panel.
+- Display campaign terms.
+- Display eligibility information.
+- Display actual available benefits.
+- Provide a relevant inquiry CTA.
+- Preserve the customer's selected offer.
+
+Support:
+
+Desktop hover where appropriate.
+
+Touch interaction.
+
+Keyboard navigation.
+
+Mobile bottom sheets or accessible detail dialogs.
+
+Do not make all four offers appear automatically awarded to the customer.
+
+Clearly distinguish:
+
+Available campaign offer.
+
+Claimed coupon.
+
+Assigned reward.
+
+Verified reward.
+
+Redeemed reward.
+
+---
+
+# 13. SECTION 06 — STARVNT SERVICE UNIVERSE
+
+Preserve the service categories shown in the campaign poster.
+
+Display:
+
+Weddings.
+
+Corporate Events.
+
+Social Celebrations.
+
+Destination Events.
+
+Live Shows.
+
+Cultural Events.
+
+MICE.
+
+Virtual Events.
+
+And More.
+
+Create a cinematic horizontal gallery on desktop.
+
+Use responsive stacked or swipeable cards on mobile.
+
+Each service card may include:
+
+Approved service photograph.
+
+Service name.
+
+Short description.
+
+Explore Service CTA.
+
+Consultation CTA.
+
+Only link to existing verified service destinations.
+
+Do not imply that every STARVNT service qualifies for the Lucky Coupon campaign.
+
+---
+
+# 14. SECTION 07 — TRUST AND BENEFITS
+
+Recreate the four trust pillars from the original poster.
+
+EXPERT PLANNING
+
+TRUSTED VENDORS
+
+PERSONALISED EXPERIENCES
+
+END-TO-END SUPPORT
+
+Use elegant gold outline icons.
+
+Suggested icons:
+
+Professional planning team.
+
+Shield.
+
+Heart.
+
+Customer support headset.
+
+Animate each icon through a restrained golden light reveal.
+
+Keep descriptions concise.
+
+Do not fabricate customer reviews, booking statistics, awards or certifications.
+
+---
+
+# 15. SECTION 08 — HOW TO GET YOUR LUCKY COUPON
+
+Preserve the campaign's original three-stage redemption journey.
+
+Original poster process:
+
+01 — Scan the QR Code.
+
+02 — Visit Our Office, Madhyamgram.
+
+03 — Scratch & Claim Your Gift.
+
+For customers already authenticated inside the website, adapt the first stage:
+
+01 — Claim Your Digital Coupon.
+
+02 — Visit Our Madhyamgram Office.
+
+03 — Scratch & Claim Your Gift.
+
+Clearly explain that the digital claim replaces the initial poster QR scan for signed-in users.
+
+Create three cinematic connected golden platforms.
+
+Platform 01:
+
+Digital coupon and QR illustration.
+
+Platform 02:
+
+Office location illustration.
+
+Platform 03:
+
+Luxury gift and scratch coupon illustration.
+
+Animate golden connection trails between the stages.
+
+Display:
+
+HOW TO GET YOUR LUCKY COUPON?
+
+Primary CTA:
+
+GET MY DIGITAL COUPON
+
+Secondary CTA:
+
+PLAN MY OFFICE VISIT
+
+Preserve the physical office visit and scratch-card redemption requirement unless the campaign administrator explicitly authorizes a different redemption process.
+
+Do not silently replace physical redemption with online prize allocation.
+
+---
+
+# 16. SECURE DIGITAL COUPON CLAIM SYSTEM
+
+Implement actual backend-supported coupon claiming.
+
+A coupon claim must be associated with the authenticated user.
+
+Suggested default rule:
+
+One active claim per eligible user per campaign, subject to approved campaign policy.
+
+Use secure server-generated identifiers.
+
+Use database uniqueness constraints or equivalent concurrency-safe protection.
+
+Prevent duplicate claims caused by:
+
+Repeated clicks.
+
+Browser refresh.
+
+Multiple tabs.
+
+Concurrent API requests.
+
+React Strict Mode.
+
+Network retries.
+
+Use idempotent claim operations.
+
+The frontend must not determine reward value.
+
+The frontend must not assign discount percentages.
+
+The frontend must not determine coupon inventory.
+
+All eligibility and allocation rules must be enforced by the backend.
+
+If the campaign is not configured, display a truthful unavailable state.
+
+Do not issue fake redeemable coupons.
+
+---
+
+# 17. COUPON LIFECYCLE
+
+Implement a clear coupon lifecycle.
+
+Suggested states:
+
+AVAILABLE
+
+CLAIMED
+
+OFFICE_VISIT_REQUESTED
+
+VERIFICATION_PENDING
+
+VERIFIED
+
+REWARD_ASSIGNED
+
+REDEEMED
+
+EXPIRED
+
+CANCELLED
+
+Only authorized transitions are permitted.
+
+For the original physical scratch-card campaign:
+
+Claimed means the customer has received a digital coupon reference.
+
+It does not mean a specific prize has been won.
+
+Reward assignment occurs through the approved office redemption process.
+
+Redeemed means the authorized staff member has recorded actual redemption.
+
+Expired must depend on an approved campaign expiry rule.
+
+Do not fabricate coupon status transitions.
+
+Record timestamps and authorized actor identifiers.
+
+Maintain an audit trail.
+
+---
+
+# 18. OPTIONAL DIGITAL SCRATCH EXPERIENCE
+
+The original campaign requires visiting the Madhyamgram office to scratch and claim the gift.
+
+Preserve this requirement by default.
+
+Before office verification:
+
+Display a locked scratch-card preview.
+
+Headline:
+
+YOUR SURPRISE IS WAITING.
+
+Supporting copy:
+
+Visit our Madhyamgram office to scratch your Lucky Coupon and discover your reward.
+
+CTA:
+
+PLAN MY OFFICE VISIT
+
+Do not reveal an assigned prize prematurely.
+
+If the campaign administrator explicitly enables an authorized digital scratch mode:
+
+Use an accessible HTML Canvas or equivalent scratch interaction.
+
+Support touch and mouse.
+
+Provide an accessible Reveal Reward alternative.
+
+The actual reward must already be assigned securely by the backend according to approved campaign rules.
+
+Scratching only reveals the assigned reward.
+
+It must not calculate the prize.
+
+Do not use Math.random in the frontend to determine a reward.
+
+Do not allow repeated scratching to obtain a different prize.
+
+Do not implement paid entry, wagers or deceptive prize mechanics.
+
+Any chance-based allocation must follow approved campaign rules and applicable legal requirements.
+
+---
+
+# 19. SECTION 09 — MY COUPON WALLET
+
+Create a customer reward wallet.
+
+Suggested navigation:
+
+Profile → My Rewards
+
+Display:
+
+Active coupons.
+
+Claimed coupons.
+
+Office visit status.
+
+Assigned rewards.
+
+Redemption history.
+
+Actual expiration information.
+
+Coupon details.
+
+Secure QR code.
+
+Relevant terms.
+
+Available actions:
+
+View Coupon.
+
+Download Coupon.
+
+Copy Coupon Reference.
+
+View Redemption Instructions.
+
+Request Office Visit.
+
+Contact STARVNT.
+
+Use the existing account system.
+
+Do not create a separate rewards login.
+
+Do not expose another customer's coupon information.
+
+Allow returning customers to access their rewards without replaying the welcome animation.
+
+---
+
+# 20. SECURE QR CODE ARCHITECTURE
+
+The attached poster contains a campaign QR code.
+
+Do not assume its destination without verification.
+
+Preserve the original QR destination only after it has been decoded and approved.
+
+Distinguish two QR code types:
+
+Public Campaign QR:
+
+Opens the verified marketing or registration destination.
+
+Private Redemption QR:
+
+Identifies an issued customer coupon through a secure token.
+
+Generate actual redemption QR codes only from server-issued coupon references.
+
+Do not encode passwords, authentication tokens, private wedding details or unnecessary personal information.
+
+QR verification must not automatically redeem a coupon.
+
+Require authorized staff confirmation for redemption.
+
+Prevent duplicate redemption and replay attacks.
+
+Do not use decorative QR codes that appear functional.
+
+---
+
+# 21. SECTION 10 — EASY EMI EXPERIENCE
+
+Preserve the poster's financing message.
+
+Headline:
+
+BOOK YOUR EVENT IN EASY EMI
+
+Supporting benefits:
+
+Flexible Plans.
+
+Hassle-Free Process.
+
+Make Your Dream Event Reality.
+
+Visual direction:
+
+Premium black and gold payment card.
+
+Elegant installment timeline.
+
+Subtle golden calendar animation.
+
+CTA:
+
+EXPLORE EASY EMI OPTIONS
+
+Do not invent financing partners.
+
+Do not advertise guaranteed financing approval.
+
+Do not invent interest rates, processing fees or repayment periods.
+
+If verified financing information is available, display the actual terms.
+
+If financing terms are not configured, provide an EMI inquiry form instead of fabricated calculations.
+
+Clearly distinguish free invitation creation from paid event-service bookings.
+
+---
+
+# 22. SECTION 11 — OFFICE VISIT AND CONTACT
+
+Use the contact information supplied in the official campaign poster.
+
+Business:
+
+StarVnt Entertainment
+
+Office location:
+
+Madhyamgram, Kolkata
+
+West Bengal — 700129
+
+Contact number:
+
++91 94038 91095
+
+Contact label:
+
+CALL ONLY
+
+Website:
+
+www.starvnt.com
+
+Primary CTA:
+
+CALL NOW
+
+Telephone link:
+
+tel:+919403891095
+
+Secondary CTA:
+
+BOOK YOUR SLOT NOW
+
+Additional CTA:
+
+PLAN MY OFFICE VISIT
+
+Do not convert the call-only phone number into a WhatsApp contact without authorization.
+
+Do not invent a precise street address.
+
+Use a verified Maps URL or business location when configured.
+
+Do not invent office opening hours.
+
+Do not display an appointment as confirmed until the backend or authorized staff confirms it.
+
+---
+
+# 23. OFFICE VISIT APPOINTMENT EXPERIENCE
+
+Create a lightweight appointment request form.
+
+Prefill available authenticated customer information where appropriate.
+
+Suggested fields:
+
+Full Name.
+
+Contact Number.
+
+Event Category.
+
+Preferred Visit Date.
+
+Preferred Time.
+
+Interested Offer.
+
+Optional Event Date.
+
+Optional Message.
+
+Do not ask for business name, vendor KYC or vendor registration information.
+
+Display:
+
+REQUEST MY OFFICE VISIT
+
+After successful submission:
+
+Your visit request has been received. Our team will contact you to confirm availability.
+
+Use a real backend appointment or inquiry record.
+
+Do not show success if the request failed.
+
+Prevent duplicate submissions.
+
+Preserve the user's ability to skip appointment booking and continue to the free invitation builder.
+
+---
+
+# 24. LEAD GENERATION AND CRM INTEGRATION
+
+Integrate with the existing STARVNT CRM or lead management architecture where available.
+
+Do not create an unnecessary disconnected CRM.
+
+Record relevant customer interactions.
+
+Suggested lead sources:
+
+Welcome Rewards.
+
+Lucky Coupon Claim.
+
+Wedding Photography Offer.
+
+Wedding Package Offer.
+
+Stage Decor Offer.
+
+Honeymoon Inquiry.
+
+EMI Inquiry.
+
+Office Visit Request.
+
+Call CTA.
+
+Suggested lead fields:
+
+Lead ID.
+
+Authenticated user ID.
+
+Campaign ID.
+
+Coupon reference.
+
+Interested service.
+
+Event category.
+
+Event date, if voluntarily provided.
+
+Preferred contact method.
+
+Inquiry status.
+
+Consent status.
+
+Campaign attribution.
+
+Created timestamp.
+
+Use customer information only for appropriate requested purposes.
+
+Separate service inquiries from optional marketing consent.
+
+Do not automatically enroll customers in promotional messaging.
+
+Do not send automated messages without the necessary authorization and configured provider.
+
+---
+
+# 25. AURA+ AI REWARDS CONCIERGE
+
+Extend the existing Aura+ AI experience with an optional rewards concierge.
+
+Suggested welcome:
+
+Hello, [First Name]. Welcome to STARVNT! Would you like to explore your Lucky Coupon benefits or start creating your free invitation?
+
+Suggested quick actions:
+
+Explore My Rewards.
+
+Wedding Package Offers.
+
+Photography Benefits.
+
+Easy EMI Options.
+
+Plan an Office Visit.
+
+Start My Free Invitation.
+
+Aura+ must retrieve actual approved campaign information.
+
+Do not allow Aura+ to invent discount amounts.
+
+Do not allow Aura+ to promise a specific prize.
+
+Do not allow Aura+ to override coupon eligibility.
+
+Do not allow Aura+ to redeem coupons without authorization.
+
+Do not allow Aura+ to confirm appointments without verified availability.
+
+If campaign information is missing, direct the customer to the appropriate consultation process.
+
+Preserve existing AI authentication and server-side credential security.
+
+---
+
+# 26. THIRTY-SECOND CINEMATIC MASTER TIMELINE
+
+Create a normalized thirty-second creative timeline.
+
+This is cinematic pacing, not a mandatory waiting period.
+
+Use scroll-based progression or user-triggered reveals.
+
+Scene 01 — 00–04 seconds.
+
+Personalized welcome.
+
+Official logo.
+
+Golden spotlight.
+
+Customer name reveal.
+
+Scene 02 — 04–08 seconds.
+
+Luxury gift box opening.
+
+Golden ribbon movement.
+
+Warm internal light.
+
+Coupon emergence.
+
+Scene 03 — 08–12 seconds.
+
+UP TO 100% OFF typography.
+
+Royal red ribbon.
+
+Lucky Coupon Offer headline.
+
+Selected services disclaimer.
+
+Scene 04 — 12–18 seconds.
+
+Four signature reward cards.
+
+Photography.
+
+Wedding packages.
+
+Grand entrance and stage decor.
+
+Honeymoon packages.
+
+Scene 05 — 18–24 seconds.
+
+Golden coupon preview.
+
+Three-stage redemption process.
+
+Digital coupon wallet illustration.
+
+Scene 06 — 24–30 seconds.
+
+Easy EMI.
+
+Office contact.
+
+Lucky Coupon claim CTA.
+
+Free Invitation CTA.
+
+Final brand signature.
+
+Allow visitors to skip the animation.
+
+Allow immediate coupon exploration.
+
+Never make essential offer terms dependent on the animation.
+
+---
+
+# 27. CINEMATIC CAMERA AND MOTION ENGINEERING
+
+Reuse existing STARVNT cinematic animation infrastructure.
+
+Use compatible technologies where appropriate:
+
+Three.js.
+
+React Three Fiber.
+
+Drei.
+
+GSAP.
+
+ScrollTrigger.
+
+Existing Motion library.
+
+CSS transforms.
+
+SVG.
+
+Use one shared renderer where practical.
+
+Camera direction:
+
+Slow cinematic dolly-in.
+
+Controlled product orbit.
+
+Macro focus on the golden seal.
+
+Smooth gift-box opening reveal.
+
+Coupon focus transition.
+
+Elegant camera pullback.
+
+Offer card spotlight.
+
+Final stable composition.
+
+Do not introduce abrupt camera jumps.
+
+Do not create excessive WebGL contexts.
+
+Do not introduce unnecessary packages.
+
+Verify installed dependency versions.
+
+Use version-compatible shadow configuration.
+
+Do not reintroduce removed PCFSoftShadowMap references in incompatible Three.js versions.
+
+Dispose owned resources safely.
+
+Preserve existing Vite HMR and backend stability.
+
+---
+
+# 28. CINEMATIC SOUND DESIGN
+
+Provide optional original or properly licensed sound.
+
+Suggested sound sequence:
+
+Soft cinematic welcome atmosphere.
+
+Velvet ribbon movement.
+
+Premium gift-box opening sound.
+
+Golden coupon reveal chime.
+
+Subtle wedding-inspired instrumental atmosphere.
+
+Elegant reward-card transitions.
+
+Warm cinematic finale.
+
+Sound must remain disabled by default.
+
+Provide visible sound controls.
+
+Do not autoplay audible audio.
+
+Do not repeatedly trigger sound effects during reverse scrolling.
+
+---
+
+# 29. MULTILINGUAL EXPERIENCE
+
+Support the existing application language system.
+
+Suggested campaign languages:
+
+English.
+
+বাংলা.
+
+हिन्दी.
+
+English headline:
+
+Unlock Your Exclusive Celebration Rewards.
+
+Bengali headline:
+
+আপনার উদ্‌যাপনের জন্য বিশেষ উপহার আনলক করুন।
+
+Hindi headline:
+
+अपने जश्न के लिए खास रिवॉर्ड्स अनलॉक करें।
+
+Preserve all actual offer amounts across languages.
+
+Preserve phone numbers, dates, coupon identifiers and redemption requirements.
+
+Do not alter campaign terms through AI translation.
+
+Use reviewed localized terms for important offer conditions.
+
+---
+
+# 30. MOBILE-FIRST CONVERSION DESIGN
+
+Design for mobile users arriving from:
+
+Facebook.
+
+Instagram.
+
+WhatsApp.
+
+QR campaigns.
+
+Direct website registration.
+
+Support viewport widths from 320px upward.
+
+Use a vertical cinematic experience.
+
+Display important offer information without requiring horizontal scrolling.
+
+Use lightweight mobile animation alternatives.
+
+Provide a persistent bottom action area.
+
+Primary action:
+
+CLAIM MY COUPON
+
+Secondary action:
+
+CREATE FREE INVITATION
+
+Do not cover important content or legal terms.
+
+Do not hide the free invitation CTA behind an event-service purchase.
+
+Use accessible touch targets.
+
+Support in-app browsers.
+
+---
+
+# 31. ADMIN CAMPAIGN MANAGEMENT
+
+Extend the existing authorized admin dashboard.
+
+Suggested module:
+
+Welcome Rewards Campaigns.
+
+Authorized administrators should be able to manage:
+
+Campaign activation.
+
+Campaign availability.
+
+Approved offer descriptions.
+
+Actual eligibility rules.
+
+Coupon inventory.
+
+Coupon claim restrictions.
+
+Campaign start and end dates.
+
+Reward definitions.
+
+Redemption instructions.
+
+Office visit requirements.
+
+Digital scratch authorization.
+
+Approved terms and conditions.
+
+Campaign media.
+
+Coupon status.
+
+Office visit requests.
+
+Reward assignments.
+
+Redemption history.
+
+Campaign performance.
+
+Do not expose admin functionality through public registration.
+
+Do not reintroduce the public Claim Super Admin option.
+
+Use existing secure role-based authorization.
+
+Preserve existing vendor and EventVerse data without exposing vendor onboarding in the customer-facing STARVNT INVITE experience.
+
+---
+
+# 32. DATABASE AND API ARCHITECTURE
+
+Inspect the existing database and backend architecture.
+
+Reuse the existing ORM or database driver.
+
+Suggested logical entities:
+
+RewardCampaign.
+
+RewardOffer.
+
+CouponClaim.
+
+RewardAssignment.
+
+CouponRedemption.
+
+OfficeVisitRequest.
+
+RewardInquiry.
+
+CampaignTermsVersion.
+
+RewardAuditLog.
+
+These are logical suggestions, not instructions to create duplicate tables.
+
+Reuse existing equivalent entities where available.
+
+Suggested API operations:
+
+GET /api/rewards/campaigns/active
+
+POST /api/rewards/coupons/claim
+
+GET /api/rewards/my-coupons
+
+GET /api/rewards/coupons/:id
+
+POST /api/rewards/office-visits
+
+POST /api/rewards/inquiries
+
+Authorized administrative operations for campaign management, verification, reward assignment and redemption.
+
+Adapt route names to existing project conventions.
+
+Enforce authentication and authorization on every private operation.
+
+Use transactions and uniqueness protections where appropriate.
+
+Preserve existing DATABASE_URL configuration.
+
+Do not overwrite external database configuration.
+
+Do not reset the SQLite database.
+
+Do not delete existing users, invitations, guest lists, RSVP records or vendor records.
+
+Use non-destructive migrations only when necessary.
+
+---
+
+# 33. CAMPAIGN TERMS AND CUSTOMER PROTECTION
+
+Provide an accessible Terms & Conditions page.
+
+Include administrator-approved information concerning:
+
+Campaign organizer.
+
+Eligibility.
+
+Campaign availability.
+
+Claim restrictions.
+
+Reward definitions.
+
+Discount applicability.
+
+Selected service limitations.
+
+Office visit requirements.
+
+Scratch-card redemption process.
+
+Actual validity period.
+
+Booking conditions.
+
+Service exclusions.
+
+Cancellation rules.
+
+EMI conditions.
+
+Contact information.
+
+Do not invent missing legal or commercial conditions.
+
+If important terms are unavailable, mark the campaign as pending configuration rather than issuing misleading redeemable coupons.
+
+Only display Limited Coupons Available when actual limited availability is configured.
+
+Do not display fake stock counters.
+
+Do not display fake countdowns.
+
+Do not fabricate winners.
+
+Do not automatically promise the highest discount.
+
+Ensure that the FREE digital invitation remains available independently of the optional Lucky Coupon campaign.
+
+---
+
+# 34. META PIXEL AND GOOGLE TAG MANAGER
+
+Preserve existing Meta Pixel ID:
+
+1694475908953355
+
+Preserve existing Google Tag Manager ID:
+
+GTM-PWG3DN52
+
+Inspect existing analytics architecture.
+
+Reuse consent-aware tracking.
+
+Suggested internal analytics events:
+
+WelcomeRewardsViewed.
+
+WelcomeGiftRevealed.
+
+OfferDetailsViewed.
+
+LuckyCouponClaimStarted.
+
+LuckyCouponClaimCompleted.
+
+CouponWalletViewed.
+
+OfficeVisitRequested.
+
+WeddingPackageInquirySubmitted.
+
+PhotographyInquirySubmitted.
+
+HoneymoonInquirySubmitted.
+
+EMIInquirySubmitted.
+
+CallButtonClicked.
+
+ContinueToFreeInvitation.
+
+RewardVerified.
+
+RewardRedeemed.
+
+Map events to existing analytics conventions.
+
+Record claim completion only after successful backend issuance.
+
+Record lead completion only after successful backend submission.
+
+Do not count coupon claims as completed paid purchases.
+
+Prevent duplicate events.
+
+Exclude development and test traffic where possible.
+
+Never transmit private coupon tokens, personal guest information, passwords, OTPs or private invitation content.
+
+Do not assume Meta Pixel is configured through GTM unless verified.
+
+---
+
+# 35. REWARDS PERFORMANCE DASHBOARD
+
+Where the existing admin analytics architecture supports it, display actual aggregated metrics.
+
+Suggested metrics:
+
+Registered customers.
+
+Welcome Rewards views.
+
+Gift reveal interactions.
+
+Offer detail interactions.
+
+Successful coupon claims.
+
+Office visit requests.
+
+Confirmed office visits.
+
+Verified coupons.
+
+Redeemed coupons.
+
+Event-service inquiries.
+
+Confirmed bookings.
+
+Free invitation creation starts.
+
+Invitation publishing completion.
+
+Suggested funnel:
+
+Signup → Rewards View → Coupon Claim → Office Visit → Reward Redemption → Event Booking.
+
+Distinguish marketing interactions from actual commercial conversions.
+
+Do not fabricate data.
+
+Do not display sample metrics as production results.
+
+---
+
+# 36. SECURITY AND ABUSE PREVENTION
+
+Implement appropriate safeguards.
+
+Prevent unauthorized coupon access.
+
+Prevent coupon identifier enumeration.
+
+Prevent duplicate coupon claims.
+
+Prevent unauthorized reward assignment.
+
+Prevent repeated redemption.
+
+Prevent frontend manipulation of discount values.
+
+Prevent unauthorized administrator actions.
+
+Validate all inputs.
+
+Use appropriate rate limiting.
+
+Use secure random coupon identifiers.
+
+Use database transactions for inventory-sensitive operations.
+
+Redact sensitive information from logs.
+
+Preserve existing authentication and session handling.
+
+Do not expose private campaign administration APIs.
+
+Do not weaken application security to simplify the rewards experience.
+
+---
+
+# 37. SECTION 12 — GRAND FINALE
+
+Create a cinematic final conversion section.
+
+Visual composition:
+
+Official STARVNT logo.
+
+Golden Lucky Coupon.
+
+Luxury wedding photography.
+
+Royal red velvet ribbon.
+
+Four reward symbols.
+
+Subtle gold particles.
+
+Primary headline:
+
+YOUR CELEBRATION DESERVES MORE.
+
+Secondary headline:
+
+LET'S PLAN YOUR DREAM EVENT!
+
+Primary CTA:
+
+CLAIM MY LUCKY COUPON
+
+Secondary CTA:
+
+BOOK YOUR SLOT NOW
+
+Persistent alternative CTA:
+
+CREATE MY FREE INVITATION
+
+Supporting copy:
+
+Your digital invitation is free. Discover additional celebration rewards from STARVNT Entertainment.
+
+Display contact:
+
+CALL ONLY
+
++91 94038 91095
+
+Office:
+
+Madhyamgram, Kolkata, West Bengal — 700129.
+
+Website:
+
+www.starvnt.com
+
+Footer campaign line:
+
+Weddings | Corporate Events | Cultural Events | MICE | Virtual Events
+
+Display actual approved social links.
+
+Display Terms & Conditions.
+
+Preserve the official campaign identity.
+
+---
+
+# 38. PERFORMANCE AND ACCESSIBILITY
+
+Maintain existing application stability.
+
+Requirements:
+
+Immediate marketing copy rendering.
+
+Immediate CTA availability.
+
+Lazy-loaded cinematic assets.
+
+Optimized responsive photographs.
+
+Adaptive WebGL quality.
+
+Reduced-motion support.
+
+Keyboard-accessible controls.
+
+Accessible gift reveal.
+
+Accessible scratch-card alternative.
+
+Proper animation cleanup.
+
+No unnecessary render loops.
+
+No scroll hijacking.
+
+No mandatory animation waiting.
+
+No blank screen when WebGL fails.
+
+No duplicate HTTP servers.
+
+No unnecessary backend restarts.
+
+Preserve existing Vite and TSX runtime compatibility.
+
+Measure performance rather than claiming unverified results.
+
+---
+
+# 39. REGRESSION TESTING
+
+Verify the complete customer journey.
+
+Test:
+
+New customer signup.
+
+Account verification.
+
+Welcome Rewards redirect.
+
+Returning customer login.
+
+Skip Rewards action.
+
+Gift reveal.
+
+Offer exploration.
+
+Coupon claim.
+
+Duplicate claim prevention.
+
+Concurrent claim handling.
+
+Coupon wallet.
+
+Secure QR generation.
+
+Office visit request.
+
+Authorized verification.
+
+Reward assignment.
+
+Redemption.
+
+Repeated redemption prevention.
+
+Free invitation builder access.
+
+Invitation creation.
+
+Invitation publishing.
+
+Public invitation viewing.
+
+RSVP functionality.
+
+Aura+ AI integration.
+
+Mobile responsiveness.
+
+Analytics deduplication.
+
+TypeScript compilation.
+
+Production build.
+
+Database preservation.
+
+Use isolated test records.
+
+Do not issue real promotional rewards during testing.
+
+Do not submit production leads or conversion events from test operations.
+
+Report actual test results.
+
+---
+
+# 40. FINAL IMPLEMENTATION DIRECTIVE
+
+Inspect the existing STARVNT INVITE & EventVerse AI application.
+
+Implement the complete Welcome Rewards experience inside the existing project.
+
+Do not return only a design description.
+
+Do not create a disconnected demo.
+
+Do not rebuild the existing application.
+
+Preserve:
+
+Existing authentication.
+
+Existing invitation builder.
+
+Existing dashboard.
+
+Existing cinematic landing page.
+
+Existing database records.
+
+Existing public invitation links.
+
+Existing RSVP functionality.
+
+Existing Aura+ AI.
+
+Existing Meta Pixel.
+
+Existing Google Tag Manager.
+
+Preserve the original campaign's office visit and scratch-card redemption process.
+
+Clearly distinguish the free invitation product from optional event-service rewards.
+
+Use the attached poster as the primary source for campaign content.
+
+Report:
+
+Modified files.
+
+New routes.
+
+Backend operations.
+
+Database changes.
+
+Animation implementation.
+
+Campaign configuration requirements.
+
+Security protections.
+
+Actual test results.
+
+Missing assets.
+
+Unverified offer conditions.
+
+Remaining limitations.
+
+Do not deploy without explicit authorization.
+
+---
+
+FINAL CREATIVE DIRECTION
+
+The customer arrives for a free invitation.
+
+A golden gift box opens.
+
+An extraordinary celebration opportunity is revealed.
+
+The customer discovers real STARVNT Entertainment rewards.
+
+They can claim a coupon, explore services or continue creating their free invitation.
+
+Make the experience emotional.
+
+Make it cinematic.
+
+Make it trustworthy.
+
+Make every interaction functional.
+
+STARVNT WELCOME REWARDS
+
+THE EXCLUSIVE UNLOCK EXPERIENCE
+
+UP TO 100% OFF
+
+LUCKY COUPON OFFER
+
+WHERE YOUR STORY BECOMES A CELEBRATION.
+
+PLAN. DESIGN. CELEBRATE. TOGETHER.
+
+An Exclusive Experience by STARVNT Entertainment.
+
+START IMPLEMENTATION NOW.

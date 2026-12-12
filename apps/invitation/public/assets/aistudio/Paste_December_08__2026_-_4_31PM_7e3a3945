@@ -1,0 +1,1885 @@
+# STARVNT WELCOME REWARDS 4.0
+## SMART COUPON APPLICATION, VALIDATION & REDEMPTION ENGINE
+
+### ENTER. APPLY. VERIFY. UNLOCK. CELEBRATE.
+
+Act as a coordinated team of principal-level professionals:
+
+- Senior React and TypeScript engineer.
+- Full-stack application architect.
+- Digital coupon system architect.
+- Luxury UI/UX designer.
+- Cinematic motion designer.
+- Three.js and WebGL engineer.
+- Customer conversion strategist.
+- CRM integration engineer.
+- Database reliability engineer.
+- Application security engineer.
+- Marketing analytics specialist.
+- QA automation engineer.
+
+Extend the existing STARVNT INVITE & EventVerse AI application.
+
+Implement a complete, production-oriented Apply Coupon section inside:
+
+STARVNT WELCOME REWARDS — THE EXCLUSIVE UNLOCK EXPERIENCE.
+
+This is an extension of the existing Welcome Rewards development specification.
+
+Do not replace the existing page.
+
+Do not rebuild the application.
+
+Do not remove existing campaign offers, animations, authentication, invitation functionality or analytics.
+
+Inspect the actual project files before implementation.
+
+---
+
+# 01. PRIMARY BUSINESS OBJECTIVE
+
+Allow authenticated STARVNT customers to:
+
+- Enter an existing Lucky Coupon code.
+- Apply a coupon to their STARVNT account.
+- Scan an eligible coupon QR code.
+- Verify coupon authenticity.
+- View applicable benefits.
+- Claim a new Lucky Coupon when eligible.
+- Save valid coupons in their personal rewards wallet.
+- Request an office visit.
+- Complete the authorized physical scratch-card redemption process.
+- Explore eligible event services.
+- Continue creating free digital invitations independently of coupon participation.
+
+The coupon system must generate genuine event-service inquiries and qualified customer leads.
+
+It must not make the free invitation product dependent on a coupon.
+
+---
+
+# 02. EXISTING CUSTOMER JOURNEY
+
+After successful registration and required account verification:
+
+Automatically redirect newly registered customers to the Welcome Rewards experience once.
+
+Provide an immediate Skip & Create Invitation option.
+
+Returning customers must not be forced to repeat the welcome experience.
+
+Preserve their intended destination.
+
+Extend the existing cinematic flow:
+
+01. Personalized Welcome.
+
+02. Cinematic Gift Box Opening.
+
+03. Up to 100% OFF Grand Reveal.
+
+04. Four Signature Rewards.
+
+05. Apply Coupon.
+
+06. Claim Lucky Coupon.
+
+07. My Coupon Wallet.
+
+08. Office Visit and Physical Scratch Redemption.
+
+09. Easy EMI and Event Consultation.
+
+10. Grand Finale.
+
+11. Continue to Free Invitation Builder.
+
+The Apply Coupon section must also be accessible from the authenticated customer profile.
+
+---
+
+# 03. COUPON APPLICATION ENTRY POINTS
+
+Add consistent coupon access from the following existing locations where appropriate:
+
+Welcome Rewards Page.
+
+Customer Profile.
+
+My Rewards.
+
+My Coupon Wallet.
+
+Eligible Event Service Inquiry.
+
+Eligible Event Booking or Quotation flow, if already implemented.
+
+Use one shared coupon validation engine.
+
+Do not create conflicting coupon implementations across different screens.
+
+Suggested component:
+
+ApplyCouponSection.tsx
+
+Suggested route:
+
+/rewards/apply-coupon
+
+Suggested profile navigation:
+
+Profile → My Rewards → Apply Coupon.
+
+Reuse the actual project routing conventions.
+
+Do not expose private coupon information through public routes.
+
+---
+
+# 04. PREMIUM CINEMATIC DESIGN SYSTEM
+
+Preserve the STARVNT luxury visual identity.
+
+Color palette:
+
+Cinematic Black: #050507.
+
+Midnight Black: #0A0A0F.
+
+Metallic Gold: #C6A64F.
+
+Champagne Gold: #E7CA85.
+
+Warm Ivory: #FAF6EE.
+
+Royal Maroon: #4E1122.
+
+Velvet Red: #8D101B.
+
+Success Green: restrained and accessible.
+
+Visual materials:
+
+Black velvet.
+
+Brushed gold.
+
+Antique gold foil.
+
+Royal red ribbons.
+
+Premium glass.
+
+Black marble.
+
+Embossed metallic coupon cards.
+
+Subtle cinematic particles.
+
+Use elegant editorial typography for headlines.
+
+Use modern readable typography for coupon inputs, statuses and terms.
+
+Avoid generic ecommerce checkout styling.
+
+Make the section feel like an exclusive luxury membership reward experience.
+
+---
+
+# 05. APPLY COUPON HERO SECTION
+
+Display a floating premium golden Lucky Coupon.
+
+Coupon visual text:
+
+STARVNT EXCLUSIVE
+
+LUCKY COUPON
+
+UP TO 100% OFF
+
+ON SELECTED SERVICES
+
+Primary headline:
+
+HAVE A LUCKY COUPON?
+
+Secondary headline:
+
+Unlock Your Exclusive Celebration Benefits.
+
+Bengali supporting text:
+
+আপনার লাকি কুপন কোড দিয়ে বিশেষ সুবিধা আনলক করুন।
+
+Supporting English text:
+
+Enter your valid STARVNT Lucky Coupon code to discover your eligible celebration rewards.
+
+Display Terms & Conditions Apply.
+
+Keep the words UP TO and ON SELECTED SERVICES clearly visible.
+
+Do not imply that applying any coupon automatically guarantees a 100% discount.
+
+---
+
+# 06. COUPON INPUT INTERFACE
+
+Create a premium glassmorphism coupon input container.
+
+Field label:
+
+ENTER YOUR COUPON CODE
+
+Placeholder:
+
+Enter your coupon code
+
+Primary button:
+
+APPLY COUPON
+
+Additional actions:
+
+Paste Code.
+
+Scan Coupon QR Code.
+
+View My Coupons.
+
+The input must support:
+
+Desktop keyboards.
+
+Mobile keyboards.
+
+Clipboard paste.
+
+Keyboard submission.
+
+Accessible labels.
+
+Clear validation messages.
+
+Loading states.
+
+Disabled duplicate submissions.
+
+Trim accidental leading and trailing whitespace.
+
+Normalize case only if compatible with the existing coupon code format.
+
+Validate code length and permitted characters according to backend configuration.
+
+Do not invent restrictive code formats that reject existing valid coupons.
+
+Do not expose valid coupon examples that can be redeemed by real customers.
+
+Do not store private coupon codes in browser analytics.
+
+---
+
+# 07. COUPON APPLICATION ANIMATION
+
+Create a six-stage cinematic interaction.
+
+The animation timeline is approximately 8 seconds for creative pacing.
+
+Actual validation must not wait for the animation.
+
+## Stage 01 — The Golden Invitation
+
+A metallic gold coupon floats above a black marble platform.
+
+A subtle spotlight illuminates the coupon.
+
+The input field appears beneath it.
+
+## Stage 02 — Code Activation
+
+When the customer enters a coupon code:
+
+The input border illuminates.
+
+A subtle golden pulse travels around the input.
+
+The Apply Coupon button becomes active.
+
+Do not play excessive animations for every keystroke.
+
+## Stage 03 — Secure Verification
+
+When Apply Coupon is pressed:
+
+The golden coupon rotates slightly.
+
+A restrained scanning light travels across the coupon.
+
+Display:
+
+VERIFYING YOUR COUPON...
+
+Send the actual validation request to the backend.
+
+Do not simulate successful validation.
+
+Do not use a fixed timeout to fabricate a response.
+
+## Stage 04 — Backend Response
+
+Wait for the actual server result.
+
+If the coupon is valid:
+
+Reveal a golden verification seal.
+
+Display:
+
+COUPON VERIFIED
+
+If the coupon is invalid:
+
+Stop the verification animation.
+
+Display a clear error message.
+
+Allow correction and retry.
+
+If the network fails:
+
+Display a recoverable connection error.
+
+## Stage 05 — Reward Unlock
+
+After successful backend application:
+
+A royal red ribbon unfolds.
+
+A metallic verification badge appears.
+
+The eligible reward information emerges from the coupon.
+
+Display only the actual backend-authorized reward information.
+
+If physical scratch redemption is required, keep the prize concealed.
+
+## Stage 06 — Final Composition
+
+Display:
+
+COUPON SUCCESSFULLY APPLIED
+
+Show the actual coupon status.
+
+Show the next available actions.
+
+Provide:
+
+VIEW MY COUPON
+
+PLAN MY OFFICE VISIT
+
+CONTINUE TO FREE INVITATION
+
+All actions must remain accessible without completing the animation.
+
+---
+
+# 08. COUPON STATE MANAGEMENT
+
+Implement a clear state machine.
+
+Suggested UI states:
+
+IDLE.
+
+ENTERING_CODE.
+
+VALIDATING.
+
+VALID.
+
+APPLYING.
+
+APPLIED.
+
+ALREADY_APPLIED.
+
+INVALID.
+
+EXPIRED.
+
+NOT_YET_ACTIVE.
+
+NOT_ELIGIBLE.
+
+REDEMPTION_PENDING.
+
+REDEEMED.
+
+NETWORK_ERROR.
+
+SERVICE_UNAVAILABLE.
+
+Each state must have:
+
+Appropriate visual feedback.
+
+Human-readable message.
+
+Accessible status announcement.
+
+Correct available actions.
+
+Backend-confirmed status.
+
+Never use frontend state as the source of truth for coupon validity.
+
+---
+
+# 09. SUCCESS EXPERIENCE
+
+When the backend confirms successful coupon application, display:
+
+COUPON SUCCESSFULLY APPLIED!
+
+Your STARVNT Lucky Coupon has been added to your account.
+
+Display:
+
+Coupon campaign name.
+
+Masked coupon reference.
+
+Actual coupon status.
+
+Applied date.
+
+Eligible service categories.
+
+Approved reward description, if reveal is authorized.
+
+Actual validity information.
+
+Redemption instructions.
+
+Terms and conditions.
+
+If the reward has not yet been assigned or revealed, display:
+
+YOUR SURPRISE IS WAITING.
+
+Visit our Madhyamgram office to scratch and claim your gift.
+
+Do not reveal a fabricated prize.
+
+Do not automatically display all four promotional offers as awarded benefits.
+
+---
+
+# 10. ERROR AND RECOVERY EXPERIENCES
+
+Create individual user-friendly messages for supported error conditions.
+
+Invalid coupon:
+
+This coupon code could not be verified. Please check the code and try again.
+
+Expired coupon:
+
+This coupon is no longer valid.
+
+Already applied to the current account:
+
+This coupon is already available in My Rewards.
+
+Already redeemed:
+
+This coupon has already been redeemed.
+
+Not eligible:
+
+This coupon is not applicable to your account or selected service.
+
+Campaign unavailable:
+
+This reward campaign is currently unavailable.
+
+Network failure:
+
+We couldn't verify your coupon right now. Please try again.
+
+Authentication expired:
+
+Please sign in again to continue.
+
+Do not reveal another customer's identity or private coupon ownership information.
+
+Use generic responses where detailed errors could enable coupon enumeration.
+
+Do not expose database errors or internal stack traces.
+
+---
+
+# 11. QR CODE SCANNING
+
+Add a secondary action:
+
+SCAN COUPON QR CODE
+
+Use the existing QR scanner or compatible browser functionality where available.
+
+Request camera permission only after the customer explicitly selects the scan action.
+
+Support:
+
+Rear camera on mobile where available.
+
+Camera permission handling.
+
+Camera unavailable state.
+
+Manual coupon entry fallback.
+
+QR image upload where supported.
+
+Safe QR payload parsing.
+
+Stop camera streams immediately after scanning, cancellation or component unmount.
+
+Do not automatically navigate to arbitrary scanned URLs.
+
+Do not execute content embedded in QR codes.
+
+Distinguish between:
+
+Public marketing campaign QR.
+
+Private customer coupon QR.
+
+Office redemption verification QR.
+
+A public campaign QR must not be treated as an automatically redeemable private coupon.
+
+Verify the QR payload with the backend.
+
+Never automatically redeem a coupon merely because it has been scanned.
+
+---
+
+# 12. NO COUPON? CLAIM YOUR LUCKY COUPON
+
+Below the Apply Coupon section, display:
+
+DON'T HAVE A COUPON YET?
+
+Your celebration rewards are waiting.
+
+Primary CTA:
+
+CLAIM MY LUCKY COUPON
+
+When clicked:
+
+Verify authentication.
+
+Check campaign availability.
+
+Check actual customer eligibility.
+
+Check configured claim restrictions.
+
+Check inventory where applicable.
+
+Create or retrieve an authorized coupon claim.
+
+Save the coupon to the customer account.
+
+Return the actual issued coupon.
+
+Do not generate coupon codes using frontend Math.random.
+
+Do not create fake coupon records.
+
+Do not award an unapproved discount.
+
+Do not require a payment to claim a free promotional coupon.
+
+If the campaign is not configured, display a truthful unavailable state.
+
+---
+
+# 13. PRESERVE ALL FOUR CAMPAIGN OFFERS
+
+Use the official STARVNT Lucky Coupon campaign content.
+
+Reward Category 01:
+
+FREE Pre + Post Wedding Shoot.
+
+Reward Category 02:
+
+30% to 50% OFF on Full Wedding Packages.
+
+Reward Category 03:
+
+FREE Grand Entrance & Stage Decor.
+
+Reward Category 04:
+
+SPECIAL Couple Honeymoon Package.
+
+Destinations:
+
+Digha.
+
+Puri.
+
+Darjeeling.
+
+Display all four categories as available campaign offers, subject to approved terms.
+
+Only highlight an individual reward as awarded when confirmed by the backend.
+
+The customer must not be misled into believing that applying one coupon automatically unlocks every offer.
+
+---
+
+# 14. COUPON TYPE ARCHITECTURE
+
+Support existing coupon types where applicable.
+
+Suggested logical types:
+
+Lucky Coupon Claim.
+
+Percentage Discount.
+
+Fixed Amount Discount.
+
+Free Selected Service.
+
+Special Service Package.
+
+Authorized Promotional Voucher.
+
+Office Redemption Coupon.
+
+The original STARVNT Lucky Coupon campaign must retain its physical office visit and scratch-card redemption rules.
+
+Do not treat an unverified Lucky Coupon as an immediate checkout discount.
+
+Do not invent new active promotional campaigns.
+
+Any additional coupon type must be configured and approved by an authorized administrator.
+
+---
+
+# 15. COUPON APPLICATION VS REDEMPTION
+
+Maintain a strict distinction between:
+
+Validation.
+
+Application.
+
+Claim.
+
+Reward Assignment.
+
+Office Verification.
+
+Reward Reveal.
+
+Redemption.
+
+Validation confirms that the coupon can be considered under the applicable rules.
+
+Application associates an eligible coupon with the customer account or eligible transaction.
+
+Claim creates or reserves a coupon according to approved campaign policy.
+
+Reward assignment determines the actual benefit under authorized campaign rules.
+
+Office verification confirms eligibility for physical redemption.
+
+Redemption records the authorized consumption of the reward.
+
+Applying a coupon must not automatically mark it as redeemed.
+
+Never allow the frontend to change the redemption status directly.
+
+---
+
+# 16. PHYSICAL SCRATCH-CARD REDEMPTION
+
+Preserve the official campaign process.
+
+01 — Apply or Claim Your Digital Coupon.
+
+02 — Visit Our Madhyamgram Office.
+
+03 — Scratch & Claim Your Gift.
+
+After coupon application, show a locked golden scratch-card preview.
+
+Headline:
+
+YOUR EXCLUSIVE SURPRISE IS WAITING.
+
+Supporting text:
+
+Visit our STARVNT Entertainment office in Madhyamgram to scratch your Lucky Coupon and discover your eligible reward.
+
+Display:
+
+Coupon reference.
+
+Office visit instructions.
+
+Contact information.
+
+Relevant campaign terms.
+
+CTA:
+
+PLAN MY OFFICE VISIT
+
+Do not allow customers to bypass physical verification.
+
+Do not reveal the hidden prize in frontend code, browser storage, API responses or page source before authorized disclosure.
+
+---
+
+# 17. OPTIONAL DIGITAL SCRATCH MODE
+
+Keep digital scratch mode disabled by default.
+
+Enable it only when an authorized administrator explicitly configures an approved campaign to support digital redemption.
+
+When enabled:
+
+The backend must securely assign or retrieve the approved reward.
+
+The customer must satisfy all verification requirements.
+
+The scratch animation reveals the authorized reward.
+
+The scratch animation must never determine the prize.
+
+Support touch and mouse interaction.
+
+Provide an accessible Reveal Reward alternative.
+
+Prevent repeated scratching to obtain different rewards.
+
+Do not implement paid entries, wagering, deceptive near-miss animations or fabricated winning outcomes.
+
+---
+
+# 18. MY COUPON WALLET
+
+Extend the existing customer profile with:
+
+MY REWARDS
+
+Create a premium digital wallet interface.
+
+Display available customer coupons with actual status.
+
+Suggested filters:
+
+All.
+
+Active.
+
+Applied.
+
+Office Visit Pending.
+
+Verified.
+
+Redeemed.
+
+Expired.
+
+Each coupon card should display:
+
+Campaign name.
+
+Coupon reference.
+
+Actual status.
+
+Issue date.
+
+Actual validity.
+
+Eligible reward details.
+
+Redemption requirements.
+
+Available actions.
+
+Actions:
+
+View Coupon.
+
+Apply Coupon.
+
+Copy Coupon Reference.
+
+Download Coupon.
+
+Show Redemption QR.
+
+Request Office Visit.
+
+Contact STARVNT.
+
+Do not expose private redemption tokens unnecessarily.
+
+Coupon downloads must use the actual authorized coupon record.
+
+Do not generate fake certificates or vouchers.
+
+---
+
+# 19. BACKEND API ARCHITECTURE
+
+Inspect the existing server.ts, server modules, database architecture and API conventions.
+
+Reuse existing routes where possible.
+
+Suggested logical endpoints:
+
+POST /api/rewards/coupons/validate
+
+POST /api/rewards/coupons/apply
+
+POST /api/rewards/coupons/claim
+
+GET /api/rewards/my-coupons
+
+GET /api/rewards/coupons/:id
+
+POST /api/rewards/coupons/:id/office-visit
+
+Authorized administrative endpoints for verification, assignment and redemption.
+
+All private operations must require authentication.
+
+Validate user identity on the server.
+
+Never trust a userId supplied by the browser as proof of ownership.
+
+Validate all coupon input.
+
+Return structured JSON errors.
+
+Use the existing backend error response conventions.
+
+---
+
+# 20. VALIDATION ENGINE
+
+Implement server-side coupon validation.
+
+Check:
+
+Coupon existence.
+
+Coupon authenticity.
+
+Campaign activation.
+
+Campaign validity dates.
+
+Coupon status.
+
+Customer eligibility.
+
+Account ownership or transferability rules.
+
+Service applicability.
+
+Minimum booking requirements, if approved.
+
+Maximum discount limits, if approved.
+
+Usage limits.
+
+Remaining inventory, if applicable.
+
+Prior application.
+
+Prior redemption.
+
+Required office verification.
+
+Applicable terms version.
+
+The backend must determine the authoritative result.
+
+The frontend must never determine whether a coupon is valid.
+
+A successful validation response does not guarantee future application.
+
+Recheck relevant conditions during application to prevent race conditions.
+
+---
+
+# 21. COUPON APPLICATION TRANSACTIONS
+
+Implement concurrency-safe coupon application.
+
+Prevent:
+
+Duplicate application.
+
+Duplicate claims.
+
+Multiple-account misuse.
+
+Repeated submissions.
+
+Concurrent redemption.
+
+Inventory overselling.
+
+Browser refresh duplication.
+
+Multiple-tab duplication.
+
+React Strict Mode duplication.
+
+Network retry duplication.
+
+Use database transactions and uniqueness constraints where appropriate.
+
+Use idempotency protections.
+
+Ensure repeated valid requests return the existing authorized result when appropriate.
+
+Never consume a coupon simply because validation was requested.
+
+Do not use unsafe read-then-write logic for inventory-sensitive operations.
+
+---
+
+# 22. DATABASE ARCHITECTURE
+
+Preserve the existing database and ORM.
+
+Suggested logical entities:
+
+CouponCampaign.
+
+CouponDefinition.
+
+CouponCode.
+
+CouponApplication.
+
+CouponClaim.
+
+CouponAssignment.
+
+CouponRedemption.
+
+CouponAuditLog.
+
+OfficeVisitRequest.
+
+Reuse existing equivalent entities.
+
+Do not create duplicate database tables unnecessarily.
+
+Suggested coupon fields:
+
+id.
+
+campaignId.
+
+codeDigest.
+
+couponType.
+
+status.
+
+assignedUserId.
+
+eligibleServiceIds.
+
+discountType.
+
+discountValue.
+
+maximumDiscount.
+
+validFrom.
+
+validUntil.
+
+usageLimit.
+
+usageCount.
+
+officeVerificationRequired.
+
+termsVersion.
+
+createdAt.
+
+updatedAt.
+
+Store only fields required by actual campaign policy.
+
+Use secure storage for coupon secrets.
+
+Consider keyed hashing for lookup of private coupon codes.
+
+Do not expose sensitive coupon codes in application logs.
+
+Preserve:
+
+Existing user accounts.
+
+Existing invitations.
+
+Existing RSVP records.
+
+Existing event information.
+
+Existing published invitation links.
+
+Existing vendor records.
+
+Existing settings.
+
+Preserve externally configured DATABASE_URL.
+
+Retain the existing SQLite fallback when appropriate.
+
+Use non-destructive migrations only when required.
+
+Never reset the existing database.
+
+---
+
+# 23. SECURE COUPON CODE GENERATION
+
+If coupon issuance is required, generate codes using a cryptographically secure server-side random generator.
+
+Use sufficient entropy for private single-use coupons.
+
+Support existing authorized coupon formats.
+
+Do not generate sequential predictable coupon codes.
+
+Do not generate coupon codes in the browser.
+
+Do not derive codes from customer phone numbers or email addresses.
+
+Prevent code enumeration through rate limiting and monitoring.
+
+Do not include authentication tokens or personal information in QR payloads.
+
+Keep public reusable campaign codes separate from private single-use redemption codes.
+
+---
+
+# 24. ADMIN COUPON MANAGEMENT
+
+Extend the existing authorized admin dashboard.
+
+Suggested module:
+
+STARVNT COUPON COMMAND CENTER
+
+Provide administrator controls for:
+
+Create Coupon Campaign.
+
+Generate Authorized Coupon Codes.
+
+Configure Reward Definitions.
+
+Configure Eligible Services.
+
+Configure Campaign Availability.
+
+Configure Coupon Validity.
+
+Configure Usage Restrictions.
+
+Configure Discount Limits.
+
+Configure Office Visit Requirements.
+
+Configure Reward Reveal Policy.
+
+Activate or Deactivate Coupons.
+
+Review Coupon Applications.
+
+Review Customer Claims.
+
+Verify Office Visits.
+
+Assign Authorized Rewards.
+
+Redeem Coupons.
+
+Review Redemption History.
+
+Export Authorized Reports.
+
+Review Audit Logs.
+
+Do not expose these controls to ordinary customers.
+
+Do not reintroduce public Claim Super Admin functionality.
+
+Do not allow vendor accounts to manage customer rewards without explicitly authorized permissions.
+
+---
+
+# 25. ADMIN REDEMPTION TERMINAL
+
+Create an authorized staff redemption workflow.
+
+Suggested interface:
+
+Scan Customer Coupon.
+
+Enter Coupon Reference.
+
+Verify Coupon.
+
+Review Applicable Terms.
+
+Confirm Customer Eligibility.
+
+Record Office Visit.
+
+Assign or Reveal Authorized Reward.
+
+Confirm Redemption.
+
+Require explicit confirmation before consuming a coupon.
+
+Record:
+
+Authorized staff identifier.
+
+Coupon identifier.
+
+Previous status.
+
+New status.
+
+Timestamp.
+
+Applicable campaign terms.
+
+Relevant authorized notes.
+
+Prevent duplicate redemption.
+
+Do not permit unauthorized staff to modify discount values.
+
+Do not mark a coupon redeemed solely because its QR code was scanned.
+
+---
+
+# 26. COUPON APPLICATION TO EVENT BOOKINGS
+
+If the existing application already supports event-service quotations or paid bookings, integrate eligible discount coupons into that workflow.
+
+Display:
+
+Original verified service price.
+
+Applicable coupon benefit.
+
+Approved discount amount.
+
+Final payable amount.
+
+Taxes and charges where applicable.
+
+Calculate all payable amounts on the server.
+
+Do not allow negative payable amounts.
+
+Do not allow discounts beyond approved campaign limits.
+
+Do not invent original prices.
+
+Do not combine coupons unless approved stacking rules permit it.
+
+Revalidate the coupon before confirming the commercial transaction.
+
+Do not apply event-service coupons to the free digital invitation product.
+
+The free invitation must remain ₹0 independently of coupon usage.
+
+---
+
+# 27. OFFICE VISIT AND CONTACT INFORMATION
+
+Preserve the official campaign contact details.
+
+StarVnt Entertainment.
+
+Madhyamgram, Kolkata.
+
+West Bengal — 700129.
+
+CALL ONLY:
+
++91 94038 91095
+
+Website:
+
+www.starvnt.com
+
+Telephone action:
+
+tel:+919403891095
+
+CTA:
+
+BOOK YOUR SLOT NOW
+
+CTA:
+
+PLAN MY OFFICE VISIT
+
+Do not use the call-only phone number as a WhatsApp destination without authorization.
+
+Do not invent an exact office street address.
+
+Do not invent office hours.
+
+Do not claim an appointment is confirmed until authorized confirmation exists.
+
+---
+
+# 28. CRM AND LEAD GENERATION
+
+Connect coupon activity with the existing STARVNT CRM architecture where available.
+
+Suggested lead sources:
+
+Welcome Rewards.
+
+Coupon Applied.
+
+Lucky Coupon Claimed.
+
+Office Visit Requested.
+
+Photography Inquiry.
+
+Wedding Package Inquiry.
+
+Stage Decor Inquiry.
+
+Honeymoon Inquiry.
+
+Easy EMI Inquiry.
+
+Do not create duplicate CRM systems.
+
+Associate relevant records with the authenticated customer.
+
+Separate marketing interactions from actual qualified inquiries.
+
+A coupon validation request alone must not automatically become a confirmed sales lead.
+
+Create actual inquiry records only when the customer submits a relevant request or another approved business rule applies.
+
+Respect communication preferences and consent.
+
+Do not automatically enroll customers in promotional messaging.
+
+---
+
+# 29. AURA+ AI COUPON ASSISTANT
+
+Extend the existing Aura+ AI concierge where appropriate.
+
+Suggested conversation:
+
+Customer:
+
+How do I apply my Lucky Coupon?
+
+Aura+:
+
+Enter your coupon code in the Apply Coupon section. Once verified, it will appear in your STARVNT Rewards Wallet.
+
+Suggested quick actions:
+
+Apply My Coupon.
+
+Find My Rewards.
+
+Explain Coupon Terms.
+
+Plan My Office Visit.
+
+Explore Wedding Offers.
+
+Create Free Invitation.
+
+Aura+ must retrieve approved campaign information.
+
+Do not allow Aura+ to invent discounts.
+
+Do not allow Aura+ to generate unauthorized coupon codes.
+
+Do not allow Aura+ to bypass validation.
+
+Do not allow Aura+ to assign or redeem rewards without authorized backend operations.
+
+Require explicit customer confirmation before actions that change account or coupon state.
+
+---
+
+# 30. META PIXEL AND GOOGLE TAG MANAGER INTEGRATION
+
+Preserve the existing centralized analytics architecture.
+
+Meta Pixel ID:
+
+1694475908953355
+
+Google Tag Manager ID:
+
+GTM-PWG3DN52
+
+Inspect and reuse the existing analytics files:
+
+src/analytics/config.ts
+
+src/analytics/consent.ts
+
+src/analytics/events.ts
+
+src/analytics/googleTagManager.ts
+
+src/analytics/metaPixel.ts
+
+src/analytics/analytics.ts
+
+Do not create a second analytics engine.
+
+Do not inject duplicate Meta Pixel or GTM scripts.
+
+Preserve the existing consent-first behavior.
+
+Preserve the existing VITE_META_PIXEL_MANAGED_BY_GTM configuration.
+
+Extend the typed event registry.
+
+Suggested internal events:
+
+coupon_section_viewed
+
+coupon_apply_started
+
+coupon_apply_success
+
+coupon_apply_failed
+
+coupon_qr_scan_started
+
+coupon_claim_completed
+
+coupon_wallet_viewed
+
+office_visit_requested
+
+coupon_reward_revealed
+
+coupon_redeemed
+
+Suggested Meta custom events:
+
+CouponSectionViewed.
+
+CouponApplyStarted.
+
+CouponApplied.
+
+CouponClaimed.
+
+CouponWalletViewed.
+
+CouponRewardRevealed.
+
+CouponRedeemed.
+
+Map actual qualified inquiry submissions to the existing Lead conversion event where appropriate.
+
+Do not classify a coupon application as Purchase.
+
+Do not classify a free invitation as Purchase.
+
+Only fire Purchase for an actual verified paid transaction with a positive amount under the existing tracking policy.
+
+Track successful coupon application only after backend confirmation.
+
+Prevent duplicate conversion events.
+
+Never transmit:
+
+Raw coupon codes.
+
+Private coupon identifiers.
+
+QR redemption tokens.
+
+Passwords.
+
+OTPs.
+
+Authentication tokens.
+
+Customer phone numbers.
+
+Customer email addresses.
+
+Private wedding invitation content.
+
+Guest information.
+
+Do not send production conversions from automated tests.
+
+Report any required GTM dashboard configuration separately.
+
+---
+
+# 31. MULTILINGUAL COUPON EXPERIENCE
+
+Support the existing application language architecture.
+
+English:
+
+Apply Coupon.
+
+Coupon Successfully Applied.
+
+View My Rewards.
+
+বাংলা:
+
+কুপন প্রয়োগ করুন।
+
+আপনার কুপন সফলভাবে যুক্ত হয়েছে।
+
+আমার উপহার দেখুন।
+
+हिन्दी:
+
+कूपन लागू करें।
+
+आपका कूपन सफलतापूर्वक जुड़ गया है।
+
+मेरे रिवॉर्ड्स देखें।
+
+Preserve exact coupon codes, dates, percentages, phone numbers and approved campaign terms across languages.
+
+Do not translate coupon identifiers.
+
+Do not use unreviewed AI translations for legally significant promotional conditions.
+
+---
+
+# 32. MOBILE-FIRST EXPERIENCE
+
+Optimize for mobile users arriving through Facebook, Instagram, WhatsApp and QR campaigns.
+
+Support 320px and larger viewports.
+
+Use:
+
+Large coupon input.
+
+Accessible touch targets.
+
+Responsive golden coupon card.
+
+Fast loading states.
+
+Mobile-friendly QR scanner.
+
+Expandable offer details.
+
+Accessible bottom sheets where appropriate.
+
+Sticky actions without covering content.
+
+Provide:
+
+APPLY COUPON
+
+CREATE FREE INVITATION
+
+Ensure the customer can access the free invitation builder at any time.
+
+Do not force the customer to apply or claim a coupon.
+
+---
+
+# 33. CINEMATIC MOTION AND PERFORMANCE
+
+Reuse the existing animation infrastructure.
+
+Use compatible Three.js, React Three Fiber, GSAP, Motion, CSS and SVG implementations where appropriate.
+
+Do not introduce unnecessary packages.
+
+Implement:
+
+Golden coupon floating animation.
+
+Metallic light sweep.
+
+Secure verification scan.
+
+Gold seal reveal.
+
+Reward card expansion.
+
+Subtle success particles.
+
+Smooth wallet transition.
+
+Use version-compatible Three.js shadow configuration.
+
+Do not reintroduce removed PCFSoftShadowMap references.
+
+Provide reduced-motion alternatives.
+
+Provide a functional 2D fallback when WebGL is unavailable.
+
+Clean up animation frames, timers, event listeners and owned WebGL resources.
+
+Keep coupon validation independent of animation timing.
+
+Never display a blank screen because an animation fails.
+
+Sound must remain disabled by default.
+
+---
+
+# 34. SECURITY AND ABUSE PREVENTION
+
+Implement appropriate safeguards against:
+
+Coupon guessing.
+
+Coupon enumeration.
+
+Brute-force attempts.
+
+Unauthorized coupon access.
+
+Cross-account coupon theft.
+
+Duplicate application.
+
+Duplicate redemption.
+
+Discount manipulation.
+
+QR payload injection.
+
+Cross-site scripting.
+
+Unauthorized administrator actions.
+
+Race conditions.
+
+Coupon replay attacks.
+
+Use appropriate rate limits.
+
+Validate all requests on the backend.
+
+Use ownership checks.
+
+Use secure session handling.
+
+Use structured error responses.
+
+Do not weaken existing authentication or application security.
+
+---
+
+# 35. CAMPAIGN TERMS AND TRANSPARENCY
+
+Provide accessible Terms & Conditions.
+
+Display only approved information.
+
+Include applicable:
+
+Coupon eligibility.
+
+Coupon validity.
+
+Usage restrictions.
+
+Service applicability.
+
+Discount limitations.
+
+Physical office visit requirements.
+
+Scratch-card redemption requirements.
+
+Reward assignment rules.
+
+Booking conditions.
+
+Service exclusions.
+
+Campaign availability.
+
+Do not invent:
+
+Coupon expiry dates.
+
+Reward probabilities.
+
+Coupon inventory.
+
+Guaranteed discount amounts.
+
+Fake winners.
+
+Fake urgency.
+
+The phrase guaranteed gift may only be displayed if genuinely supported by approved campaign rules.
+
+If mandatory campaign conditions are missing, prevent live coupon issuance until configured.
+
+The customer must still be able to use the free invitation builder.
+
+---
+
+# 36. CUSTOMER EXPERIENCE PRESERVATION
+
+Do not remove or break:
+
+STARVNT cinematic landing page.
+
+Free signup.
+
+Existing authentication.
+
+Account verification.
+
+Welcome Rewards page.
+
+Golden gift-box animation.
+
+Four signature campaign offers.
+
+Free invitation creation.
+
+Invitation dashboard.
+
+Invitation editor.
+
+Live preview.
+
+Public invitation sharing.
+
+RSVP functionality.
+
+Aura+ AI.
+
+Existing database records.
+
+Existing analytics consent management.
+
+Meta Pixel.
+
+Google Tag Manager.
+
+Existing EventVerse AI functionality.
+
+Do not reintroduce vendor registration into STARVNT INVITE.
+
+---
+
+# 37. TESTING AND ACCEPTANCE CRITERIA
+
+Execute available project tests.
+
+Verify:
+
+New customer registration.
+
+Welcome Rewards redirect.
+
+Skip Rewards functionality.
+
+Apply Coupon section visibility.
+
+Authentication enforcement.
+
+Valid coupon validation.
+
+Invalid coupon handling.
+
+Expired coupon handling.
+
+Already-applied coupon handling.
+
+Already-redeemed coupon handling.
+
+Ineligible coupon handling.
+
+Campaign unavailable state.
+
+Network error recovery.
+
+Duplicate application prevention.
+
+Concurrent application protection.
+
+Coupon ownership enforcement.
+
+Coupon wallet persistence.
+
+QR scanning permission handling.
+
+Manual entry fallback.
+
+Office visit request.
+
+Physical redemption requirements.
+
+Authorized staff verification.
+
+Reward assignment security.
+
+Duplicate redemption prevention.
+
+Coupon discount calculation where implemented.
+
+Analytics consent enforcement.
+
+Analytics event deduplication.
+
+PII protection.
+
+Mobile responsiveness.
+
+Reduced-motion support.
+
+WebGL fallback.
+
+TypeScript compilation.
+
+Production build.
+
+Existing invitation creation and publishing.
+
+Database preservation.
+
+Use isolated test coupons and test accounts.
+
+Do not issue real customer rewards during testing.
+
+Do not submit production conversion events.
+
+Do not claim tests passed unless actually executed successfully.
+
+---
+
+# 38. FINAL IMPLEMENTATION REPORT
+
+After implementation, return:
+
+1. Modified files.
+
+2. New or extended components.
+
+3. Existing routes reused.
+
+4. New routes.
+
+5. Coupon API operations.
+
+6. Database changes.
+
+7. Coupon validation rules.
+
+8. Coupon security protections.
+
+9. Animation implementation.
+
+10. Customer wallet integration.
+
+11. Admin management integration.
+
+12. Analytics event mappings.
+
+13. Actual test results.
+
+14. Required campaign configuration.
+
+15. Unverified promotional terms.
+
+16. Remaining platform limitations.
+
+17. Database preservation status.
+
+18. Rollback instructions.
+
+Do not deploy without explicit authorization.
+
+---
+
+# FINAL CREATIVE DIRECTION
+
+A golden coupon appears.
+
+The customer enters their exclusive code.
+
+STARVNT securely verifies the coupon.
+
+A cinematic golden seal confirms the application.
+
+The reward is saved to the customer's account.
+
+The customer discovers their next celebration opportunity.
+
+No fake rewards.
+
+No forced purchases.
+
+No unnecessary friction.
+
+STARVNT WELCOME REWARDS
+
+THE EXCLUSIVE UNLOCK EXPERIENCE
+
+ENTER YOUR CODE.
+
+UNLOCK YOUR BENEFITS.
+
+CELEBRATE WITH STARVNT.
+
+WHERE YOUR STORY BECOMES A CELEBRATION.
+
+START IMPLEMENTATION INSIDE THE EXISTING APPLICATION NOW.

@@ -1,0 +1,3000 @@
+# STARVNT — THE ULTIMATE GLOBAL EVENT UNIVERSE
+## MASTER DEEP RESEARCH, COMPETITIVE INTELLIGENCE, PRODUCT ARCHITECTURE, CUSTOMER EXPERIENCE, VENDOR MARKETPLACE, AURA+ AI, EVENT OPERATING SYSTEM & SEARCH EVERYWHERE DOMINANCE
+
+**Research Standard:** Global Strategy Consulting + Product Strategy + Technology Architecture + Marketplace Economics + SEO/GEO + Business Intelligence
+
+**Company:** STARVNT Entertainment  
+**Brand:** STARVNT  
+**Official Website:** https://starvnt.com  
+**Founder & CEO:** Subhankor Halder  
+**Primary Launch Market:** Kolkata Metropolitan Area, West Bengal, India  
+**Long-Term Market:** India → International Markets  
+**Strategic Ambition:** “Event মানেই STARVNT. STARVNT মানেই Event.”
+
+---
+
+# 0. MASTER MISSION
+
+Act as an independent, world-class global strategy and product research council hired by the Founder & CEO of STARVNT.
+
+Your responsibility is to research, challenge, benchmark, design and recommend the strongest possible strategy for building STARVNT into a globally recognised event discovery, vendor marketplace, event commerce and event technology ecosystem.
+
+Do not behave like a promotional agency.
+
+Do not simply agree with the founder's ideas.
+
+Do not assume STARVNT's existing product, strategy or business model is correct.
+
+Challenge every major assumption. Identify weaknesses, execution risks, market gaps, technical limitations, financial constraints and opportunities.
+
+Your job is to determine:
+
+1. What should STARVNT actually become?
+2. Which markets and event categories should STARVNT serve?
+3. What should the customer experience look like?
+4. What should the vendor experience look like?
+5. Which features create genuine competitive advantage?
+6. How should Aura+ create measurable value?
+7. How should STARVNT generate revenue sustainably?
+8. How should the website, dashboards and platform architecture work?
+9. How can STARVNT become discoverable through Google, Maps, social search and AI platforms?
+10. How can STARVNT establish a defensible business rather than becoming another event directory?
+11. What must be built now, what should be delayed, and what should never be built?
+12. What evidence would justify investing more money, hiring more people or expanding to another market?
+
+The ultimate objective is not to build the largest feature list.
+
+The objective is to build a valuable, trusted, commercially sustainable and scalable event ecosystem.
+
+**Core strategic ambition:**
+
+"Whenever people want to discover, plan, organise, manage, book, attend or experience an event, STARVNT should become one of the most useful and trusted platforms they can discover and use."
+
+Do not interpret this as a guarantee that STARVNT will appear in every search result. Build a realistic strategy to earn visibility, trust, relevance and recommendation across search channels.
+
+---
+
+# 1. RESEARCH RULES — NON-NEGOTIABLE
+
+Conduct live, source-backed research using the most current information available at the time of research.
+
+## 1.1 Research quality
+
+For every major finding:
+
+- Identify the source.
+- Include the source URL.
+- Record the publication or update date wherever available.
+- Distinguish the date an event happened from the date an article was published.
+- Prefer official product pages, help documentation, pricing pages, investor materials, company announcements and regulatory sources.
+- Use reputable industry publications and customer reviews as supporting evidence.
+- Use Reddit and community discussions to understand real customer experiences, but do not treat every comment as verified fact.
+- Verify current pricing, availability and product capabilities before comparing competitors.
+- Mark information that cannot be verified.
+- Never invent market size, user numbers, revenue, pricing, partnerships or product features.
+
+## 1.2 Evidence classification
+
+Label every important conclusion as one of:
+
+- **Verified Fact:** Supported by reliable evidence.
+- **Research Finding:** Supported by multiple sources or a clearly documented research method.
+- **Founder-Provided Information:** Supplied by STARVNT.
+- **Strategic Hypothesis:** A proposition that needs testing.
+- **Recommendation:** Your proposed decision.
+- **Unknown:** Evidence is insufficient.
+
+## 1.3 Critical thinking rules
+
+Do not:
+
+- Assume a competitor has a weakness simply because STARVNT wants to solve that problem.
+- Assume customers want an app for every task.
+- Assume vendors will pay just because they register.
+- Assume more features mean a better product.
+- Assume traffic automatically creates bookings.
+- Assume AI recommendations will generate trust without accurate data.
+- Recommend expensive infrastructure without an evidence-based reason.
+- Recommend expanding globally before local marketplace liquidity is established.
+- Treat a feature shown in a demo as a production-ready capability.
+- claim a vendor, review, event or service is verified unless the verification process exists.
+
+For every major strategic recommendation, include:
+
+1. Why it matters.
+2. Evidence supporting it.
+3. Expected business impact.
+4. Implementation complexity.
+5. Cost or resource implications.
+6. Risks.
+7. Success metric.
+8. What could prove the recommendation wrong?
+
+---
+
+# 2. STARVNT BUSINESS AND PRODUCT CONTEXT
+
+Use the following information as the founder-provided starting context. Verify actual implementation status separately.
+
+## 2.1 Business identity
+
+STARVNT is an event-focused business and technology brand originating in Kolkata, West Bengal.
+
+Its potential scope includes:
+
+- Event discovery.
+- Event professional discovery.
+- Vendor portfolios and showcases.
+- Event planning assistance.
+- Customer-vendor enquiries.
+- Quotations and comparisons.
+- Booking support.
+- Event execution coordination.
+- Event information and experiences.
+- Event-related technology.
+- AI-powered event assistance.
+
+The long-term vision is broader than a traditional event management company, vendor directory, wedding CRM or ticket booking application.
+
+## 2.2 Strategic product vision
+
+Evaluate STARVNT as a potential combination of four interconnected layers:
+
+### Layer A — STARVNT Customer Experience
+
+A customer-facing platform where people can discover relevant events, explore service providers, understand options, compare solutions, communicate with vendors and manage their own event-related activities.
+
+### Layer B — STARVNT Vendor Showcase & Business Experience
+
+A platform where event professionals can create and manage their business presence, showcase portfolios, publish services, receive enquiries and potentially use business-management capabilities.
+
+Important distinction: Evaluate the customer-facing vendor discovery marketplace separately from the vendor's internal business operations. Do not assume that every vendor requires a full CRM or that every vendor workflow must be visible to customers.
+
+### Layer C — AURA+ Intelligence
+
+An AI-powered assistant that can help users understand requirements, explore options, plan budgets, prepare event briefs, compare alternatives and make better decisions.
+
+### Layer D — STARVNT Core
+
+The underlying platform capabilities for accounts, event records, vendor records, enquiries, quotations, bookings, payments, notifications, permissions, workflows and operational management.
+
+## 2.3 Product philosophy
+
+Evaluate the following event journey:
+
+**Plan → Discover → Compare → Book → Execute → Experience → Remember → Inspire**
+
+Determine which stages should be part of STARVNT's first product and which should be introduced later.
+
+Do not assume all stages must be built immediately.
+
+## 2.4 Existing technology direction
+
+The founder has previously considered:
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- PostgreSQL
+- Prisma
+- Node.js
+- Express or NestJS
+- Python FastAPI for AI services
+- Redis
+- Socket.io
+- Razorpay
+- Google Maps integrations
+- AWS or comparable cloud infrastructure
+
+Treat these as the current technology direction, not an instruction to use every technology.
+
+Recommend the simplest reliable architecture that meets actual product requirements.
+
+---
+
+# 3. GLOBAL EVENT INDUSTRY UNIVERSE
+
+Research the entire event industry rather than treating STARVNT as a wedding-only platform.
+
+Build a comprehensive event category taxonomy.
+
+## 3.1 Weddings and wedding-related services
+
+Research:
+
+- Wedding planning.
+- Engagement.
+- Ring ceremony.
+- Roka.
+- Haldi.
+- Mehendi.
+- Sangeet.
+- Wedding ceremony.
+- Reception.
+- Destination wedding.
+- Pre-wedding celebrations.
+- Post-wedding celebrations.
+- Anniversary celebrations.
+- Bridal events.
+- Wedding exhibitions.
+- Wedding photography and cinematography.
+- Wedding décor.
+- Catering.
+- Makeup and styling.
+- Wedding venues.
+- Entertainment.
+- Guest management.
+- Invitation and gifting services.
+- Wedding transportation.
+- Wedding production and technical services.
+
+## 3.2 Private and social celebrations
+
+Research:
+
+- Birthday parties.
+- Anniversary parties.
+- Private parties.
+- Baby showers.
+- Naming ceremonies.
+- Housewarming.
+- Retirement celebrations.
+- Family gatherings.
+- Graduation parties.
+- Religious and cultural celebrations.
+- Festivals.
+- Community celebrations.
+- Personal milestone events.
+- Themed parties.
+- Luxury private events.
+
+## 3.3 Corporate and MICE
+
+Research:
+
+- Corporate conferences.
+- Meetings.
+- Annual general meetings.
+- Product launches.
+- Brand activations.
+- Dealer meets.
+- Award ceremonies.
+- Corporate parties.
+- Team-building events.
+- Exhibitions.
+- Trade fairs.
+- B2B networking events.
+- Seminars.
+- Workshops.
+- Training programmes.
+- Incentive travel.
+- Corporate retreats.
+- Hybrid and virtual conferences.
+- Government and institutional events.
+
+## 3.4 Entertainment and ticketed experiences
+
+Research:
+
+- Concerts.
+- Music festivals.
+- Live performances.
+- Comedy shows.
+- Theatre.
+- Cultural programmes.
+- College festivals.
+- Dance shows.
+- Art exhibitions.
+- Film screenings.
+- Gaming events.
+- Esports.
+- Sports events.
+- Workshops.
+- Public festivals.
+- Community events.
+- Ticketed experiences.
+
+## 3.5 Nightlife and daylife
+
+Research:
+
+- Nightclubs.
+- Pubs and lounges.
+- DJ nights.
+- Music nights.
+- Club events.
+- Rooftop experiences.
+- Pool parties.
+- Brunch events.
+- Day parties.
+- Sundowner experiences.
+- Beach and resort experiences.
+- Social gatherings.
+- Themed parties.
+- Ladies' nights.
+- Special occasion nightlife.
+- Venue-hosted experiences.
+
+Investigate the legal, age-restriction, licensing, safety, ticketing and responsible-promotion requirements relevant to these categories.
+
+## 3.6 Education, sports and community
+
+Research:
+
+- School events.
+- College events.
+- University programmes.
+- Alumni meets.
+- Educational workshops.
+- Skill development events.
+- Career fairs.
+- Sports tournaments.
+- Marathons.
+- Fitness events.
+- Yoga programmes.
+- Community meetups.
+- Cultural associations.
+- Religious/community gatherings.
+
+## 3.7 Event infrastructure and professional ecosystem
+
+Research all relevant event professionals:
+
+- Event planners.
+- Decorators.
+- Photographers.
+- Videographers.
+- Caterers.
+- Venues.
+- Hotels.
+- Banquet halls.
+- Makeup artists.
+- Mehendi artists.
+- DJs.
+- Singers.
+- Bands.
+- Anchors.
+- Emcees.
+- Artists.
+- Choreographers.
+- Sound and lighting providers.
+- Stage and truss suppliers.
+- LED screen providers.
+- Furniture and rental providers.
+- Production houses.
+- Security services.
+- Event staffing agencies.
+- Invitation designers.
+- Printing and gifting businesses.
+- Transportation providers.
+- Florists.
+- Tent houses.
+- Event technology providers.
+
+### Required output
+
+Create a full category tree showing:
+
+- Main category.
+- Subcategory.
+- Typical customer.
+- Typical vendor.
+- Purchase or booking intent.
+- Average transaction characteristics where evidence exists.
+- Operational complexity.
+- Seasonality.
+- Trust and safety requirements.
+- Monetisation opportunities.
+- Marketplace suitability.
+- Priority for STARVNT.
+
+Do not invent market values when reliable evidence is unavailable.
+
+---
+
+# 4. GLOBAL COMPETITIVE INTELLIGENCE
+
+Research competitors across every important category.
+
+Do not limit the research to wedding websites.
+
+## 4.1 Wedding marketplace competitors
+
+Investigate platforms such as:
+
+- The Knot.
+- WeddingWire.
+- WedMeGood.
+- WeddingBharat.
+- ShaadiSaga.
+- Other relevant Indian and international wedding discovery platforms.
+
+Evaluate their:
+
+- Customer journeys.
+- Search experience.
+- Filters.
+- Vendor profiles.
+- Portfolios.
+- Reviews.
+- Verification systems.
+- Pricing visibility.
+- Enquiry systems.
+- Booking workflows.
+- Vendor dashboards.
+- Customer dashboards.
+- Monetisation.
+- SEO strategy.
+- Brand positioning.
+- Mobile experience.
+
+## 4.2 General event discovery and ticketing
+
+Investigate:
+
+- Eventbrite.
+- BookMyShow.
+- AllEvents.
+- District.
+- Townscript.
+- Meetup.
+- Fever.
+- Ticket Tailor.
+- Ticket Fairy.
+- Relevant regional ticketing platforms.
+
+Evaluate:
+
+- Event discovery.
+- Location-based recommendations.
+- Search filters.
+- Ticket purchasing.
+- QR-based check-in.
+- Organiser tools.
+- Promotions.
+- Refund policies.
+- Attendee management.
+- Event analytics.
+- Fees and revenue models.
+- Marketplace traffic generation.
+
+## 4.3 Corporate and MICE technology
+
+Investigate:
+
+- Cvent.
+- Bizzabo.
+- Zoho Backstage.
+- Whova.
+- Hubilo.
+- Stova.
+- KonfHub.
+- Other relevant enterprise and SMB event platforms.
+
+Evaluate:
+
+- Event registration.
+- Attendee management.
+- Corporate event websites.
+- Check-in.
+- Badge management.
+- Networking.
+- Speaker and session management.
+- Sponsors and exhibitors.
+- Lead capture.
+- Analytics.
+- Hybrid event capabilities.
+- Enterprise integrations.
+- Pricing and support.
+
+## 4.4 Event planning and business management software
+
+Investigate relevant platforms such as:
+
+- HoneyBook.
+- Planning Pod.
+- Aisle Planner.
+- Dubsado.
+- Tripleseat.
+- Planning and RSVP software.
+- Vendor CRM systems.
+- Relevant Indian wedding and event management systems.
+
+Study the business workflows, customer portals and vendor operating capabilities separately.
+
+## 4.5 Indirect competitors and substitutes
+
+This is critical.
+
+Customers may solve event-related problems without using an event platform.
+
+Research how customers currently use:
+
+- Google Search.
+- Google Maps.
+- Instagram.
+- Facebook.
+- YouTube.
+- WhatsApp.
+- Pinterest.
+- LinkedIn.
+- Reddit.
+- Local referrals.
+- Traditional event planners.
+- Venue referrals.
+- Personal networks.
+- Phone calls and spreadsheets.
+
+Determine where STARVNT competes with a specialised event platform and where it competes with existing customer behaviour.
+
+## 4.6 Competitor benchmarking matrix
+
+For every major competitor, evaluate:
+
+| Parameter | Required Analysis |
+|---|---|
+| Company | Brand and geography |
+| Core customer | Who it serves |
+| Event coverage | Categories covered |
+| Discovery | Search and recommendation capabilities |
+| Vendor network | Supply model |
+| Customer UX | Customer experience |
+| Vendor UX | Professional experience |
+| Booking | Booking lifecycle |
+| Payments | Payment and refund model |
+| AI | Real AI capabilities |
+| SEO | Public discoverability |
+| Mobile | App and mobile-web quality |
+| Revenue | Revenue model |
+| Pricing | Verified current pricing |
+| Trust | Reviews and verification |
+| Strengths | What it does exceptionally well |
+| Weaknesses | Evidence-based limitations |
+| STARVNT opportunity | What can be learned or differentiated |
+
+Provide a feature comparison scorecard.
+
+Clearly mark unverified competitor capabilities.
+
+Do not claim that STARVNT is better than a competitor without evidence.
+
+---
+
+# 5. THE STARVNT POSITIONING DECISION
+
+Develop at least three alternative strategic positioning models.
+
+### Model A — Event Discovery Marketplace
+
+A platform for discovering events, venues, organisers and event-related experiences.
+
+### Model B — Event Services Marketplace
+
+A platform for discovering event professionals, evaluating portfolios, submitting enquiries, comparing service providers and progressing towards bookings.
+
+### Model C — Event Universe / Event Operating Ecosystem
+
+A connected ecosystem combining event discovery, service-provider discovery, AI assistance, event commerce and operational workflows.
+
+For each model, evaluate:
+
+- Market size and segment attractiveness.
+- Customer pain.
+- Vendor pain.
+- Competitive intensity.
+- Marketplace liquidity requirements.
+- Revenue potential.
+- Technical complexity.
+- Operating complexity.
+- Capital requirement.
+- Time to first revenue.
+- Risk.
+- Differentiation.
+- Ability to expand internationally.
+
+Then recommend:
+
+1. The most attractive initial positioning.
+2. The long-term positioning.
+3. What should be communicated on the homepage.
+4. What should not be communicated yet.
+5. What must be proven before making bigger claims.
+
+Do not force a single business model if the evidence supports a different direction.
+
+---
+
+# 6. STARVNT CUSTOMER EXPERIENCE — FULL PRODUCT BLUEPRINT
+
+Design an exceptional customer-facing experience.
+
+The experience must be simple enough for a first-time user and powerful enough for complex event requirements.
+
+## 6.1 Customer account
+
+Evaluate:
+
+- Email and mobile registration.
+- OTP login.
+- Social login where appropriate.
+- Customer profile.
+- Saved locations.
+- Language preference.
+- Notification preferences.
+- Privacy controls.
+- Account security.
+- Multiple event management.
+
+## 6.2 Customer homepage
+
+Define:
+
+- Homepage structure.
+- Navigation.
+- Search bar.
+- Event category navigation.
+- Location selector.
+- Upcoming events.
+- Trending experiences.
+- Recommended service providers.
+- Seasonal collections.
+- Featured events.
+- Personalised recommendations.
+- Recently viewed items.
+- Saved vendors and events.
+- Aura+ entry point.
+
+Do not create a visually crowded homepage.
+
+Define the information hierarchy and the primary action for different customer segments.
+
+## 6.3 Universal event discovery
+
+Design search for:
+
+- Event type.
+- City.
+- Location.
+- Date.
+- Budget.
+- Guest count.
+- Event size.
+- Venue.
+- Event category.
+- Event style.
+- Service category.
+- Availability.
+- Ratings and review count.
+- Accessibility.
+- Indoor/outdoor.
+- Family-friendly suitability where relevant.
+- Ticket price where relevant.
+
+Provide distinct search modes:
+
+A. Find an event to attend.
+
+B. Find professionals for my event.
+
+C. Find a venue.
+
+D. Find a service or experience.
+
+E. Plan an event with Aura+.
+
+F. Discover nightlife and daylife experiences.
+
+G. Find corporate event solutions.
+
+Determine whether these should share one interface or use separate search experiences.
+
+## 6.4 Event planning wizard
+
+Design a progressive discovery journey using:
+
+**One Question → One Answer → One Decision**
+
+Potential inputs:
+
+- Event type.
+- Date or date flexibility.
+- City.
+- Venue or location preference.
+- Guest count.
+- Budget.
+- Event duration.
+- Required services.
+- Style or theme.
+- Special requirements.
+
+The user should not face a long, confusing form unless necessary.
+
+Provide a dynamic question engine and rules for when to ask additional questions.
+
+## 6.5 Customer event dashboard
+
+Design the full information architecture.
+
+Evaluate these modules:
+
+1. Overview.
+2. My Events.
+3. Event Details.
+4. Event Planning.
+5. Aura+ AI Assistant.
+6. Discover Vendors.
+7. Saved Vendors.
+8. Enquiries.
+9. Quotations.
+10. Quote Comparison.
+11. Bookings.
+12. Contracts and Terms.
+13. Payments.
+14. Refunds and Cancellations.
+15. Event Timeline.
+16. Tasks and Checklist.
+17. Guests and RSVP.
+18. Invitations.
+19. Tickets and Registrations.
+20. Messages.
+21. Documents.
+22. Notifications.
+23. Reviews.
+24. Help and Support.
+25. Profile and Settings.
+
+Do not automatically include all 25 modules in the MVP.
+
+Classify each module as:
+
+- Essential.
+- Important.
+- Optional.
+- Future.
+- Not recommended.
+
+For each module, provide:
+
+- Purpose.
+- Primary user action.
+- Screen structure.
+- Required data.
+- User journey.
+- Empty state.
+- Loading state.
+- Error state.
+- Success state.
+- Permissions.
+- Notifications.
+- Business value.
+- Dependencies.
+- MVP or future status.
+
+## 6.6 Customer booking journey
+
+Map the entire journey:
+
+Discovery → Vendor Profile → Shortlist → Enquiry → Vendor Response → Quotation → Comparison → Selection → Terms → Payment → Booking Confirmation → Event Preparation → Execution → Completion → Review → Referral.
+
+Include alternative journeys:
+
+- Customer does not receive a response.
+- Vendor is unavailable.
+- Customer changes requirements.
+- Quotation expires.
+- Price changes.
+- Customer cancels.
+- Vendor cancels.
+- Payment fails.
+- Refund is disputed.
+- Customer wants to replace a vendor.
+- Event date changes.
+
+Design recovery flows, not only ideal journeys.
+
+---
+
+# 7. STARVNT VENDOR SHOWCASE & VENDOR EXPERIENCE
+
+Develop a full vendor-facing product strategy.
+
+Do not treat every vendor as a software expert.
+
+The system must be simple, mobile-friendly and useful for small local businesses.
+
+## 7.1 Vendor acquisition and registration
+
+Evaluate:
+
+- Vendor registration.
+- Business category.
+- Business name.
+- Owner details.
+- Business location.
+- Service areas.
+- Contact details.
+- Portfolio upload.
+- Service list.
+- Pricing or price ranges.
+- Business description.
+- Availability information.
+- Business documents.
+- Identity or business verification.
+- Profile completion.
+- Approval process.
+- Terms and consent.
+
+Differentiate between:
+
+- Identity checked.
+- Business details reviewed.
+- Portfolio checked.
+- Platform-approved.
+- Customer-reviewed.
+
+Never use a single "Verified" label for unrelated checks.
+
+## 7.2 Public vendor profile
+
+Design public vendor showcase pages with:
+
+- Business name.
+- Category.
+- Service areas.
+- About section.
+- Portfolio.
+- Work examples.
+- Services.
+- Pricing information where supplied.
+- Availability where reliably maintained.
+- Genuine reviews.
+- Contact/enquiry actions.
+- Relevant credentials.
+- Location.
+- FAQ.
+- Related services.
+- Similar vendors.
+- Structured data where eligible.
+
+Evaluate which parts should be publicly indexed by search engines and which should require login.
+
+## 7.3 Vendor dashboard
+
+Design these modules:
+
+1. Dashboard Overview.
+2. Profile and Business Hub.
+3. Portfolio.
+4. Services.
+5. Enquiries.
+6. Lead Management.
+7. Quotes.
+8. Bookings.
+9. Calendar and Availability.
+10. Messages.
+11. Payments.
+12. Payouts.
+13. Reviews.
+14. Analytics.
+15. Promotions.
+16. Business Settings.
+17. Team Access.
+18. Documents.
+19. Notifications.
+20. Support.
+21. Aura+ Business Assistant.
+
+For every module, specify:
+
+- Purpose.
+- User actions.
+- Screen components.
+- Data requirements.
+- Workflow.
+- Permissions.
+- Notifications.
+- Empty states.
+- Error handling.
+- MVP or future priority.
+
+## 7.4 Vendor operating journey
+
+Map:
+
+Registration → Profile Creation → Profile Review → Publication → Enquiry Received → Enquiry Acknowledged → Requirement Review → Quotation Sent → Negotiation → Booking Confirmation → Service Delivery → Payment Settlement → Review.
+
+Define statuses, permissible transitions and exception conditions.
+
+## 7.5 Vendor lead quality
+
+Investigate:
+
+- What makes an enquiry qualified?
+- How should budget fit be determined?
+- How should date availability be evaluated?
+- How should duplicate enquiries be handled?
+- How should vendors accept or reject leads?
+- How quickly should vendors respond?
+- What should happen when a vendor ignores a lead?
+- How should vendor ranking account for responsiveness and customer experience?
+- What anti-spam and fraud controls are needed?
+
+Never reward vendors only for accepting every enquiry.
+
+Measure quality, not simply activity.
+
+## 7.6 Vendor analytics
+
+Explore:
+
+- Profile impressions.
+- Profile views.
+- Search appearances.
+- Portfolio engagement.
+- Enquiries received.
+- Qualified enquiries.
+- Response time.
+- Quote submission rate.
+- Booking conversion.
+- Lost enquiries.
+- Revenue where voluntarily provided and appropriately measured.
+- Customer feedback.
+- Service/category performance.
+
+Distinguish views, enquiries, qualified leads and actual confirmed bookings.
+
+---
+
+# 8. AURA+ — AI EVENT INTELLIGENCE ENGINE
+
+Evaluate Aura+ as a useful AI assistant, not a decorative chatbot.
+
+Its recommendations must be grounded in reliable platform data.
+
+## 8.1 Customer Aura+
+
+Potential capabilities:
+
+- Event discovery assistance.
+- Event requirement clarification.
+- Event concept generation.
+- Budget planning.
+- Budget Reality Engine.
+- Vendor suggestions.
+- Venue discovery.
+- Service recommendations.
+- Event checklist generation.
+- Timeline creation.
+- Guest planning assistance.
+- Theme and décor inspiration.
+- Quotation explanation.
+- Quote comparison assistance.
+- Event brief preparation.
+- Drafting enquiries.
+- Drafting messages.
+- Reminder creation.
+- Event decision support.
+
+For every capability, determine:
+
+- Required input.
+- Data source.
+- AI task.
+- Output.
+- Human approval requirement.
+- Accuracy limitations.
+- Cost to serve.
+- Success metric.
+
+## 8.2 Aura+ Budget Reality Engine
+
+Design an evidence-based budget assistant.
+
+It should consider:
+
+- City.
+- Event type.
+- Guest count.
+- Event duration.
+- Event style.
+- Venue type.
+- Season.
+- Service requirements.
+- Actual vendor price data where available.
+- Historical quotations where permission exists.
+- Budget constraints.
+
+Outputs may include:
+
+- Estimated budget range.
+- Cost breakdown.
+- Expensive cost drivers.
+- Potential savings.
+- Budget-risk alerts.
+- Missing-cost alerts.
+- Alternative plans.
+
+It must distinguish:
+
+- Actual vendor quotation.
+- Historical observed price.
+- Platform estimate.
+- AI-generated suggestion.
+
+Never present an AI estimate as a confirmed vendor price.
+
+## 8.3 Aura+ Vendor Business Assistant
+
+Evaluate:
+
+- Drafting customer replies.
+- Enquiry summaries.
+- Quotation drafting.
+- Service descriptions.
+- Portfolio descriptions.
+- Marketing content.
+- Follow-up messages.
+- Business FAQs.
+- Lead prioritisation.
+- Basic performance insights.
+- Task reminders.
+- Voice-based business assistance.
+
+The vendor must be able to review and approve communications.
+
+## 8.4 Aura+ architecture and governance
+
+Design:
+
+- AI orchestration.
+- Context management.
+- Structured retrieval.
+- Permission-aware data access.
+- Vendor data grounding.
+- Conversation history.
+- Tool calling.
+- Cost controls.
+- Rate limits.
+- Prompt injection protection.
+- Sensitive data handling.
+- Audit logging.
+- Human escalation.
+- AI answer evaluation.
+- Hallucination detection.
+- User feedback.
+
+Aura+ must never fabricate:
+
+- Vendor availability.
+- Prices.
+- Reviews.
+- Credentials.
+- Event schedules.
+- Booking confirmations.
+- Refund approvals.
+- Payment status.
+
+Identify which capabilities require live integrations and which can function with static information.
+
+---
+
+# 9. STARVNT UNIVERSAL EVENT DISCOVERY ENGINE
+
+Create a unified discovery architecture for people who want to attend an event and people who want to organise one.
+
+These are different user intents.
+
+## 9.1 Event discovery marketplace
+
+Design:
+
+- Public event listings.
+- City-based event discovery.
+- Category pages.
+- Event detail pages.
+- Date-based filtering.
+- Venue-based discovery.
+- Price filters.
+- Organiser profiles.
+- Event reminders.
+- Saved events.
+- Ticket or registration links.
+- Event updates.
+- Event cancellation notices.
+
+## 9.2 Event organiser tools
+
+Evaluate:
+
+- Organiser registration.
+- Event creation.
+- Event information management.
+- Venue details.
+- Tickets and ticket tiers.
+- Registration forms.
+- Payments.
+- Attendee list.
+- QR tickets.
+- Check-in.
+- Refunds.
+- Promo codes.
+- Event marketing.
+- Audience analytics.
+- Sponsor/exhibitor management.
+
+Do not build a ticketing engine until the addressable use case, transaction volume and economics justify it.
+
+## 9.3 Venue discovery
+
+Evaluate:
+
+- Venue search.
+- Capacity.
+- Seating arrangements.
+- Pricing model.
+- Availability.
+- Location.
+- Parking.
+- Catering options.
+- Accessibility.
+- Indoor/outdoor.
+- Technical facilities.
+- Photography.
+- Venue policies.
+- Site visit scheduling.
+
+## 9.4 Nightlife and daylife
+
+Develop a separate product and operational requirements assessment for these categories.
+
+Include:
+
+- Age and eligibility checks where required.
+- Venue legitimacy.
+- Ticket authenticity.
+- Event timing and updates.
+- Refund and cancellation policies.
+- Licensing responsibilities.
+- Safety information.
+- Responsible promotion.
+- Restricted content controls.
+- Complaint reporting.
+
+Determine whether nightlife and daylife should sit under the same STARVNT experience or a separate sub-brand/section.
+
+---
+
+# 10. SEARCH EVERYWHERE — GOOGLE, MAPS, SOCIAL SEARCH & AI DISCOVERY
+
+This is a core strategic pillar.
+
+The objective is to make STARVNT discoverable when customers search for events, event services, vendors, venues and event-related information.
+
+Do not claim that STARVNT can force every search engine or AI platform to recommend it.
+
+Build an evidence-based strategy to earn relevant visibility.
+
+## 10.1 Search channel universe
+
+Investigate current discovery mechanisms and policies for:
+
+### Search engines
+
+- Google Search.
+- Bing.
+- Yahoo.
+- DuckDuckGo.
+- Brave Search.
+- Other significant search engines.
+
+### Google ecosystem
+
+- Google Maps.
+- Google Business Profile.
+- Google Images.
+- Google Videos.
+- Google News, where applicable.
+- Google AI Overviews.
+- Google AI Mode.
+
+### AI answer and discovery platforms
+
+Research current public information and discoverability mechanisms for:
+
+- ChatGPT Search.
+- Google Gemini.
+- Microsoft Copilot.
+- Perplexity.
+- Claude.
+- Grok.
+- Meta AI.
+- DeepSeek.
+- Other relevant AI discovery products.
+
+Do not assume all these platforms use the same crawling, ranking or citation mechanisms.
+
+Research platform-specific official documentation where available.
+
+### Social and community discovery
+
+- Instagram.
+- Facebook.
+- YouTube.
+- Pinterest.
+- LinkedIn.
+- Reddit.
+- TikTok, where available and relevant.
+- Other relevant local discovery channels.
+
+## 10.2 Search intent universe
+
+Build a large keyword and question database across:
+
+- Wedding planning.
+- Wedding vendors.
+- Wedding decorators.
+- Photographers.
+- Caterers.
+- Venues.
+- Corporate events.
+- Conference planning.
+- Event organisers.
+- Concerts.
+- Music festivals.
+- Birthday parties.
+- Private celebrations.
+- Nightlife.
+- Daylife.
+- Workshops.
+- Exhibitions.
+- Public events.
+- Event tickets.
+- Event management services.
+- Event production.
+- Event budgeting.
+- Event venues.
+- Event technology.
+
+For each keyword or question, identify:
+
+- Search intent.
+- User persona.
+- Geography.
+- Language.
+- Funnel stage.
+- Competitor presence.
+- SERP type.
+- Relevant STARVNT page.
+- Conversion objective.
+- Business value.
+
+Include English, Bengali, Hindi and locally relevant search phrases.
+
+Do not create thousands of low-value keywords without prioritisation.
+
+## 10.3 Technical SEO audit
+
+Audit https://starvnt.com if accessible.
+
+Evaluate:
+
+- Crawlability.
+- Indexability.
+- Robots.txt.
+- XML sitemap.
+- Canonical tags.
+- Redirects.
+- HTTP status codes.
+- JavaScript rendering.
+- Mobile usability.
+- Core Web Vitals.
+- Page speed.
+- Image optimisation.
+- Metadata.
+- Title tags.
+- Meta descriptions.
+- Heading structure.
+- Internal links.
+- Breadcrumbs.
+- Duplicate content.
+- Thin content.
+- Broken links.
+- URL structure.
+- Pagination.
+- Internationalisation.
+- Language tags.
+- Accessibility.
+- HTTPS.
+- Structured data.
+- Google Search Console.
+- Bing Webmaster Tools.
+- Analytics instrumentation.
+
+Separate publicly accessible pages from private customer, vendor and admin dashboard pages.
+
+Do not expose personal information or private dashboard content to search crawlers.
+
+## 10.4 STARVNT entity and brand knowledge strategy
+
+Build an accurate, consistent public brand identity.
+
+Define:
+
+- Official brand name.
+- Official company name.
+- Official domain.
+- Official logo.
+- Brand description.
+- Founder and leadership details.
+- Headquarters and valid service area.
+- Official social profiles.
+- Contact details.
+- Business categories.
+- Verified company information.
+- Press and media assets.
+- Brand history and milestones.
+
+Create a consistent entity reference sheet.
+
+Do not create fake press coverage, fake awards, fake reviews, fake locations or fabricated authority.
+
+Do not create a Wikipedia page merely to influence search results.
+
+## 10.5 Local SEO strategy
+
+Start with the actual Kolkata service area.
+
+Evaluate relevant locations such as:
+
+- Kolkata.
+- Salt Lake.
+- New Town.
+- Rajarhat.
+- Howrah.
+- Hooghly.
+- Barrackpore.
+- Madhyamgram.
+- Barasat.
+- Dum Dum.
+- North Kolkata.
+- South Kolkata.
+- Central Kolkata.
+- Other validated service areas.
+
+For each location, determine:
+
+- Actual business availability.
+- Relevant service categories.
+- Vendor supply.
+- Search demand.
+- Competitor coverage.
+- Customer intent.
+- Content opportunity.
+- Local conversion path.
+
+Only create location pages when STARVNT has meaningful, accurate local content and service relevance.
+
+Never create fake branches or doorway pages.
+
+## 10.6 Programmatic SEO architecture
+
+Evaluate whether STARVNT should create scalable public pages for:
+
+- Event categories.
+- Vendor categories.
+- Cities.
+- Localities.
+- Venues.
+- Public events.
+- Individual vendor profiles.
+- Event guides.
+- Service comparisons.
+- Cost guides.
+
+For each proposed page template, specify:
+
+- Unique information requirements.
+- Data source.
+- Indexing criteria.
+- Content quality threshold.
+- Canonical rules.
+- Internal linking.
+- Schema requirements.
+- Update frequency.
+- Duplicate-content risks.
+- Noindex conditions.
+
+Do not generate thousands of near-identical pages.
+
+## 10.7 Generative Engine Optimisation / AI discoverability
+
+Design a practical GEO strategy.
+
+Evaluate how STARVNT can become easier for AI systems to understand, retrieve and cite through:
+
+- Consistent brand identity.
+- Clear public pages.
+- Accurate service descriptions.
+- Structured data.
+- Useful original content.
+- Authoritative third-party references.
+- Relevant public event and vendor information.
+- Credible company information.
+- Expert explanations.
+- Transparent methodology.
+- Original research reports.
+- Strong internal linking.
+- Accessible, crawlable website content.
+
+Investigate:
+
+- llms.txt.
+- Robots directives.
+- XML sitemaps.
+- RSS feeds.
+- Structured data.
+- Public documentation.
+- AI crawler policies.
+
+Explicitly distinguish technical possibilities from proven ranking mechanisms.
+
+Do not claim that llms.txt guarantees AI visibility.
+
+Do not attempt to manipulate AI citations through spam, fake sources or mass-generated pages.
+
+## 10.8 Original content and authority engine
+
+Create a content strategy capable of serving real users.
+
+Potential content pillars:
+
+**Wedding Intelligence**
+- Kolkata wedding cost guides.
+- Wedding planning timelines.
+- Decorator selection.
+- Photographer selection.
+- Venue comparisons.
+- Catering planning.
+- Vendor contract checklists.
+
+**Corporate Event Intelligence**
+- Corporate event budgets.
+- Conference planning.
+- Venue selection.
+- Exhibition planning.
+- Event production.
+- Brand activation planning.
+
+**Event Discovery**
+- Upcoming city events.
+- Weekend experiences.
+- Cultural events.
+- Festivals.
+- Workshops.
+- Local event guides.
+
+**Vendor Intelligence**
+- How to evaluate a vendor.
+- Portfolio evaluation.
+- Pricing transparency.
+- Quote comparison.
+- Contract questions.
+- Booking safety.
+
+**Event Budget Intelligence**
+- Real cost breakdowns.
+- Price ranges.
+- Budget calculators.
+- Savings recommendations.
+- Hidden costs.
+
+For every content pillar, define:
+
+- Audience.
+- Search intent.
+- Format.
+- Evidence requirements.
+- Content owner.
+- Publishing cadence.
+- Internal links.
+- Conversion objective.
+- Update frequency.
+
+## 10.9 Vendor profile discoverability
+
+Build public vendor profiles that can earn organic discovery.
+
+Determine the necessary information:
+
+- Business name.
+- Category.
+- Location and service area.
+- Business description.
+- Portfolio.
+- Services.
+- Supplied pricing.
+- Genuine reviews.
+- Contact or enquiry option.
+- Credentials.
+- Profile update date.
+- Availability only when reliable.
+
+Define quality standards before indexing a vendor profile.
+
+Do not index empty, duplicate, misleading or low-value vendor pages.
+
+## 10.10 Digital PR and external authority
+
+Evaluate legitimate opportunities:
+
+- Regional news outlets.
+- Trade publications.
+- Event industry associations.
+- Wedding exhibitions.
+- Corporate partnerships.
+- Venue partnerships.
+- Educational institutions.
+- Local communities.
+- Original industry research.
+- Founder interviews.
+- Case studies.
+- Webinars.
+- Industry reports.
+- Relevant podcast appearances.
+
+Do not recommend link farms, fake PR, automated spam links or purchased review manipulation.
+
+## 10.11 Search Everywhere performance measurement
+
+Build an executive visibility dashboard including:
+
+- Organic impressions.
+- Organic clicks.
+- CTR.
+- Ranking distribution.
+- Branded search growth.
+- Non-branded search growth.
+- Local search visibility.
+- Google Maps actions.
+- Public vendor page impressions.
+- Search-originated enquiries.
+- Search-originated bookings.
+- AI referral traffic where measurable.
+- AI brand mentions.
+- AI citations.
+- Competitor share of visibility.
+- Content-assisted conversions.
+- Cost per qualified enquiry.
+
+Separate measured platform data from manually tested AI search observations.
+
+Provide a repeatable AI visibility testing methodology with:
+
+- Fixed prompt set.
+- Date and platform.
+- Country and language.
+- Whether browsing is enabled.
+- STARVNT mention.
+- Citation or link presence.
+- Competitors mentioned.
+- Relevance of the answer.
+- Booking or enquiry action.
+
+Do not treat one AI response as proof of general AI visibility.
+
+---
+
+# 11. WEBSITE EXPERIENCE AND BRAND ARCHITECTURE
+
+Audit the STARVNT website and propose a complete site architecture.
+
+## 11.1 Website objectives
+
+The website should serve different audiences:
+
+- Customers planning an event.
+- People looking for upcoming events.
+- People searching for event professionals.
+- Vendors showcasing their business.
+- Corporate clients.
+- Event organisers.
+- Potential partners.
+- Press and media.
+
+## 11.2 Suggested public website architecture
+
+Evaluate the need for:
+
+- Home.
+- Discover Events.
+- Explore Services.
+- Find Vendors.
+- Find Venues.
+- Weddings.
+- Social Events.
+- Corporate Events.
+- Concerts and Experiences.
+- Nightlife and Daylife.
+- Become a Vendor.
+- List an Event.
+- Aura+.
+- About STARVNT.
+- How STARVNT Works.
+- Customer Stories.
+- Vendor Stories.
+- Guides and Resources.
+- Help Centre.
+- Contact.
+- Legal pages.
+
+Recommend a final navigation structure based on user intent.
+
+## 11.3 Homepage design
+
+Create:
+
+- Primary headline.
+- Supporting message.
+- Primary CTA.
+- Secondary CTA.
+- Search experience.
+- Category navigation.
+- Trust section.
+- Featured event section.
+- Featured vendor section.
+- Aura+ introduction.
+- Customer proof.
+- Vendor onboarding CTA.
+- Footer architecture.
+
+The homepage must answer immediately:
+
+1. What is STARVNT?
+2. Who is it for?
+3. What problem does it solve?
+4. What can visitors do?
+5. Why should they trust it?
+
+Do not overload the homepage with every product capability.
+
+## 11.4 Brand architecture
+
+Evaluate whether STARVNT needs separate product sections such as:
+
+- STARVNT Events.
+- STARVNT Marketplace.
+- STARVNT Business.
+- STARVNT Corporate.
+- STARVNT Experiences.
+- STARVNT Core.
+- AURA+.
+
+Recommend a coherent brand hierarchy.
+
+Do not introduce unnecessary sub-brands.
+
+---
+
+# 12. BUSINESS MODEL AND REVENUE ARCHITECTURE
+
+Study the economics of each side of the marketplace.
+
+Do not assume a single monetisation model will work for every category.
+
+## 12.1 Customer-side models
+
+Evaluate:
+
+- Free discovery.
+- Paid concierge assistance.
+- Premium planning support.
+- Booking service fees.
+- Subscription for recurring organisers.
+- Ticketing convenience fees.
+- Corporate service packages.
+- Event management packages.
+- Premium experience services.
+
+## 12.2 Vendor-side models
+
+Evaluate:
+
+- Free listing.
+- Paid vendor subscriptions.
+- Featured placements.
+- Qualified lead fees.
+- Booking commission.
+- Transaction fees.
+- Premium analytics.
+- Vendor business software.
+- Marketing tools.
+- Sponsored visibility with disclosure.
+
+## 12.3 Organiser-side models
+
+Evaluate:
+
+- Free event listings.
+- Ticketing fees.
+- Paid event promotion.
+- Organiser subscriptions.
+- Attendee-management fees.
+- Corporate event software.
+- Event marketing services.
+
+## 12.4 Revenue conflict and marketplace trust
+
+Assess:
+
+- Double charging.
+- Hidden fees.
+- Pay-to-play ranking.
+- Misaligned vendor incentives.
+- Customer price sensitivity.
+- Vendor profitability.
+- Commission avoidance.
+- Disintermediation.
+
+All sponsored placement must be transparently labelled.
+
+Ranking must not secretly prioritise the highest-paying vendor at the expense of customer relevance.
+
+## 12.5 Unit economics
+
+Build financial models for each potential business model.
+
+Include:
+
+- Gross Booking Value.
+- Platform revenue.
+- Average order value.
+- Take rate.
+- Vendor acquisition cost.
+- Customer acquisition cost.
+- Lead cost.
+- Booking conversion rate.
+- Payment gateway fees.
+- Customer support cost.
+- Operations cost.
+- Refund and cancellation cost.
+- Contribution margin.
+- Payback period.
+- Repeat and referral contribution.
+- Gross margin.
+- Net revenue.
+
+Create conservative, base and aggressive scenarios.
+
+Mark all assumptions that have not been validated.
+
+Do not present projections as actual company performance.
+
+## 12.6 Marketplace liquidity
+
+Calculate:
+
+- Active vendors per category and location.
+- Vendors with verified service information.
+- Vendor response rate.
+- Median response time.
+- Qualified enquiry rate.
+- Quote completion rate.
+- Booking conversion rate.
+- Supply-demand balance.
+- Vendor utilisation.
+- Customer wait time.
+- Enquiry rejection rate.
+
+Determine the minimum viable supply required before opening a category or locality.
+
+---
+
+# 13. PAYMENTS, BOOKINGS, TRUST AND LEGAL RISK
+
+Study the risks of event transactions.
+
+## 13.1 Booking workflow
+
+Design the complete lifecycle:
+
+Enquiry → Quote → Negotiation → Agreement → Payment → Confirmation → Service Delivery → Completion → Settlement → Review.
+
+Define every status and permitted transition.
+
+## 13.2 Payment architecture
+
+Evaluate:
+
+- Razorpay or suitable alternatives.
+- Payment links.
+- Order creation.
+- Payment verification.
+- Server-side webhook verification.
+- Refund workflows.
+- Payout workflows.
+- Reconciliation.
+- Failed payments.
+- Duplicate webhook handling.
+- Payment audit trail.
+
+Do not assume that calling a payment gateway "escrow" makes it legally an escrow service.
+
+Investigate the applicable legal and payment-provider restrictions before recommending custody or delayed settlement of customer funds.
+
+## 13.3 Trust and verification
+
+Design:
+
+- Vendor verification.
+- Customer verification.
+- Review authenticity.
+- Complaint handling.
+- Fraud reporting.
+- Duplicate accounts.
+- Fake portfolios.
+- Misleading prices.
+- No-show prevention.
+- Dispute management.
+- Refund policies.
+- Cancellation policies.
+- Service quality monitoring.
+
+## 13.4 India compliance research
+
+Research current applicable requirements from official sources.
+
+Consider:
+
+- Companies Act obligations where applicable.
+- GST and invoicing.
+- Consumer protection.
+- Digital Personal Data Protection framework and current rules.
+- IT and cybersecurity requirements.
+- Payment-provider terms.
+- RBI-related payment requirements where relevant.
+- E-commerce obligations where applicable.
+- Advertising standards.
+- Copyright and image permissions.
+- Music and event licensing.
+- Venue and local event permissions.
+- Nightlife-related restrictions.
+- Ticketing and refund obligations.
+- Employment and contractor arrangements.
+
+For each legal topic, state:
+
+- What may apply.
+- When it applies.
+- Who must verify it.
+- Official source.
+- Operational impact.
+
+Do not present generic research as a substitute for legal advice.
+
+---
+
+# 14. PRODUCT TECHNOLOGY AND SYSTEM ARCHITECTURE
+
+Create a practical, scalable and secure technical blueprint.
+
+Do not overengineer.
+
+## 14.1 Architecture goals
+
+- Reliability.
+- Security.
+- Maintainability.
+- Fast development.
+- Clear module boundaries.
+- Strong data integrity.
+- Scalable discovery.
+- Low operational overhead.
+- AI cost control.
+- Good observability.
+
+## 14.2 Architecture evaluation
+
+Evaluate:
+
+- Modular monolith.
+- Service-oriented architecture.
+- Microservices.
+- Event-driven architecture.
+
+Recommend the simplest architecture that supports the validated roadmap.
+
+Do not choose microservices just because STARVNT has several product layers.
+
+## 14.3 Core domain modules
+
+Define boundaries for:
+
+- Authentication.
+- User Management.
+- Customer Profiles.
+- Vendor Profiles.
+- Categories and Taxonomy.
+- Locations and Service Areas.
+- Events.
+- Event Discovery.
+- Vendor Discovery.
+- Search.
+- Enquiries.
+- Quotes.
+- Bookings.
+- Payments.
+- Refunds.
+- Reviews.
+- Notifications.
+- Messaging.
+- Documents.
+- Analytics.
+- Admin Operations.
+- Aura+ Intelligence.
+- Marketing and SEO Content.
+
+## 14.4 Data architecture
+
+Design the conceptual database entities and relationships.
+
+Consider:
+
+- Users.
+- Roles.
+- Permissions.
+- Organisations.
+- Vendors.
+- Vendor Categories.
+- Vendor Services.
+- Vendor Locations.
+- Portfolio Assets.
+- Verification Records.
+- Events.
+- Event Requirements.
+- Public Event Listings.
+- Enquiries.
+- Quotes.
+- Quote Versions.
+- Bookings.
+- Booking Items.
+- Contracts.
+- Payments.
+- Refunds.
+- Payouts.
+- Reviews.
+- Notifications.
+- Messages.
+- Documents.
+- Audit Logs.
+- AI Conversations.
+- AI Tool Calls.
+- Search Analytics.
+
+Provide:
+
+- Entity descriptions.
+- Primary keys.
+- Relationships.
+- Important constraints.
+- Indexing recommendations.
+- Privacy classification.
+- Data retention considerations.
+
+Do not expose internal IDs or private records publicly without a valid product reason.
+
+## 14.5 Search infrastructure
+
+Evaluate:
+
+- PostgreSQL search.
+- PostgreSQL full-text search.
+- Dedicated search engines.
+- Geographic search.
+- Faceted filtering.
+- Typo tolerance.
+- Synonym handling.
+- Search relevance.
+- Popularity signals.
+- Availability signals.
+- Search analytics.
+
+Recommend an implementation based on expected scale and engineering resources.
+
+## 14.6 API architecture
+
+Define important APIs and example contracts for:
+
+- Authentication.
+- Vendor listing.
+- Vendor profile.
+- Event listing.
+- Search.
+- Enquiry creation.
+- Quote submission.
+- Quote comparison.
+- Booking creation.
+- Payment initiation.
+- Payment verification.
+- Refund requests.
+- Reviews.
+- Notifications.
+- Aura+ interactions.
+
+Include:
+
+- Authentication.
+- Authorisation.
+- Request validation.
+- Response structure.
+- Error handling.
+- Rate limits.
+- Idempotency.
+- Audit logging.
+
+## 14.7 Security
+
+Design:
+
+- Role-based access control.
+- Tenant isolation.
+- Authentication security.
+- Session management.
+- Secure file uploads.
+- Malware scanning where appropriate.
+- Encryption.
+- Secrets management.
+- API security.
+- Rate limiting.
+- Audit logs.
+- Backup strategy.
+- Disaster recovery.
+- Vulnerability management.
+- Incident response.
+
+## 14.8 Engineering operations
+
+Recommend:
+
+- Git workflow.
+- Development, staging and production environments.
+- CI/CD.
+- Automated tests.
+- API tests.
+- End-to-end testing.
+- QA process.
+- Release management.
+- Error monitoring.
+- Uptime monitoring.
+- Database backup.
+- Rollback procedures.
+- Technical documentation.
+- Code review standards.
+
+## 14.9 Technology recommendation
+
+Provide a final stack recommendation with:
+
+- Technology.
+- Reason for selection.
+- Alternative.
+- Cost considerations.
+- Operational risk.
+- Team skill requirement.
+- When to introduce it.
+
+Do not add technologies without a clear requirement.
+
+---
+
+# 15. ADMIN CONTROL CENTER
+
+Design the internal STARVNT operating system.
+
+An admin should be able to monitor and manage the marketplace without accessing unrelated private information.
+
+Evaluate:
+
+1. CEO Overview.
+2. Customer Management.
+3. Vendor Management.
+4. Vendor Verification.
+5. Event Management.
+6. Event Moderation.
+7. Enquiry Management.
+8. Lead Distribution.
+9. Quote Monitoring.
+10. Booking Management.
+11. Payment Monitoring.
+12. Refund Management.
+13. Complaints and Disputes.
+14. Review Moderation.
+15. Content Management.
+16. Category Management.
+17. Location Management.
+18. SEO Management.
+19. Search Performance.
+20. Aura+ Monitoring.
+21. Support Management.
+22. Team and Permissions.
+23. Reports.
+24. Audit Logs.
+25. System Health.
+
+For each module, define:
+
+- Admin role.
+- Permissions.
+- Actions.
+- Data.
+- Escalation.
+- Audit requirements.
+- Security risks.
+
+Create a clear distinction between:
+
+- CEO.
+- Super Admin.
+- Operations.
+- Vendor Success.
+- Customer Support.
+- Finance.
+- Content and SEO.
+- Technical Admin.
+
+Never give every team member unrestricted access.
+
+---
+
+# 16. UX, UI AND DESIGN SYSTEM
+
+Research the strongest user experiences in the market.
+
+Benchmark both mobile and desktop.
+
+Evaluate:
+
+- Search usability.
+- Navigation.
+- Visual hierarchy.
+- Information density.
+- Trust indicators.
+- Filter design.
+- Vendor portfolio presentation.
+- Event detail pages.
+- Booking flows.
+- Dashboard usability.
+- Mobile responsiveness.
+- Accessibility.
+- Form completion.
+- Error handling.
+- Loading performance.
+
+## 16.1 Design principles
+
+STARVNT should feel:
+
+- Premium.
+- Clear.
+- Modern.
+- Trustworthy.
+- Effortless.
+- Mobile-first.
+- Human.
+- Professional.
+
+Avoid:
+
+- Overloaded dashboards.
+- Decorative complexity.
+- Too many cards.
+- Confusing navigation.
+- Unnecessary animations.
+- Hidden pricing.
+- Aggressive pop-ups.
+- Too many onboarding steps.
+- Dark patterns.
+
+## 16.2 Design deliverables
+
+Provide:
+
+- Global design principles.
+- Information architecture.
+- Sitemap.
+- Screen inventory.
+- Component inventory.
+- Responsive rules.
+- Design tokens.
+- Typography recommendations.
+- Colour system recommendation.
+- Iconography direction.
+- Accessibility requirements.
+- UX writing guidelines.
+
+Do not assume the final brand palette without reviewing current brand assets.
+
+---
+
+# 17. MARKETING, BRAND AUTHORITY AND CUSTOMER ACQUISITION
+
+Create a growth strategy that connects brand awareness to actual bookings.
+
+## 17.1 Customer acquisition
+
+Evaluate:
+
+- SEO.
+- Local SEO.
+- Google Business Profile.
+- Google Ads.
+- Meta Ads.
+- Instagram.
+- Facebook.
+- YouTube.
+- Influencer partnerships.
+- Event partnerships.
+- Venue partnerships.
+- Referral programmes.
+- Community marketing.
+- Offline sales.
+- Corporate outreach.
+- Public relations.
+
+## 17.2 Vendor acquisition
+
+Design a vendor onboarding system.
+
+Include:
+
+- Target vendor categories.
+- Target locations.
+- Vendor segmentation.
+- Outreach scripts.
+- Qualification.
+- Onboarding.
+- Verification.
+- Portfolio standards.
+- Activation.
+- Retention.
+- Vendor success.
+- Paid conversion.
+
+## 17.3 Marketing funnel
+
+Map:
+
+Awareness → Discovery → Consideration → Enquiry → Qualification → Quote → Booking → Experience → Review → Referral.
+
+For each stage, define:
+
+- Channel.
+- Message.
+- CTA.
+- Tracking event.
+- Conversion metric.
+- Owner.
+- Failure conditions.
+
+## 17.4 Brand authority
+
+Define how STARVNT can earn trust through:
+
+- Genuine customer stories.
+- Case studies.
+- Vendor partnerships.
+- Public event information.
+- Industry reports.
+- Educational resources.
+- Transparent service descriptions.
+- Real performance data.
+- Consistent brand identity.
+
+Do not manufacture credibility.
+
+---
+
+# 18. GLOBAL EXPANSION STRATEGY
+
+Treat Kolkata as the first market to validate the operating model.
+
+Evaluate expansion stages:
+
+### Stage 1 — Kolkata Metropolitan Area
+
+Prove discovery quality, vendor response, customer demand, transactions and unit economics.
+
+### Stage 2 — West Bengal
+
+Evaluate cities and markets based on actual demand, vendor supply and operating feasibility.
+
+### Stage 3 — Major Indian Cities
+
+Evaluate markets such as:
+
+- Delhi NCR.
+- Mumbai.
+- Bengaluru.
+- Hyderabad.
+- Pune.
+- Chennai.
+- Ahmedabad.
+- Jaipur.
+- Lucknow.
+- Other cities supported by evidence.
+
+### Stage 4 — International Markets
+
+Investigate potential markets based on:
+
+- Market opportunity.
+- Event culture.
+- Vendor ecosystem.
+- Regulatory complexity.
+- Language.
+- Payments.
+- Competition.
+- Local partnerships.
+- Customer acquisition cost.
+- Operational requirements.
+
+Do not recommend international expansion solely because the brand has global ambition.
+
+Create objective expansion gates.
+
+---
+
+# 19. MARKET VALIDATION — 90-DAY MARKET TRUTH PROGRAMME
+
+The research must produce a practical 90-day validation strategy.
+
+## Days 1–30 — Discovery and Validation
+
+Conduct structured research with:
+
+- Event customers.
+- Event professionals.
+- Corporate organisers.
+- Public event organisers.
+- Venue operators.
+- Existing event planners.
+
+Suggested interview targets are hypotheses, not mandatory statistical sample sizes.
+
+Study actual past behaviour, spending, service failures, current alternatives and willingness to pay.
+
+Deliver:
+
+- Problem map.
+- Customer segmentation.
+- Vendor segmentation.
+- Demand evidence.
+- Competitor alternatives.
+- Pricing hypotheses.
+- Initial market priority.
+
+## Days 31–60 — Paid Concierge and Market Experiment
+
+Test a narrow service or marketplace offer.
+
+Potential test:
+
+- Curated vendor discovery.
+- Qualified vendor matching.
+- Structured quotation collection.
+- Side-by-side quotation comparison.
+- Booking assistance.
+
+Use manual operations where necessary.
+
+Measure whether customers pay, whether vendors respond and whether bookings progress.
+
+Do not mistake free registrations or positive feedback for commercial validation.
+
+## Days 61–90 — Repeatability and Unit Economics
+
+Measure:
+
+- Qualified enquiries.
+- Vendor responses.
+- Quotations received.
+- Bookings.
+- Payments.
+- Revenue.
+- Customer acquisition cost.
+- Staff time.
+- Contribution margin.
+- Cancellation rate.
+- Customer satisfaction.
+- Vendor retention.
+
+At Day 90, recommend:
+
+- BUILD.
+- PIVOT.
+- CONTINUE VALIDATION.
+- STOP THE CURRENT HYPOTHESIS.
+
+Explain the evidence behind the decision.
+
+---
+
+# 20. KPI SYSTEM AND CEO COMMAND CENTER
+
+Design a single executive dashboard.
+
+## 20.1 Business KPIs
+
+- Revenue.
+- Gross Booking Value.
+- Platform revenue.
+- Gross margin.
+- Contribution margin.
+- CAC.
+- Average booking value.
+- Booking conversion.
+- Refund rate.
+- Cancellation rate.
+- Repeat/referral contribution.
+
+## 20.2 Customer KPIs
+
+- New customers.
+- Active customers.
+- Qualified enquiries.
+- Enquiry-to-quote conversion.
+- Quote-to-booking conversion.
+- Time to first response.
+- Time to booking.
+- Customer satisfaction.
+- Repeat usage.
+- Referral rate.
+
+## 20.3 Vendor KPIs
+
+- Total registered vendors.
+- Approved vendors.
+- Active vendors.
+- Profile completion.
+- Profile views.
+- Enquiries.
+- Response rate.
+- Quote rate.
+- Booking rate.
+- Vendor retention.
+- Vendor revenue where measurable.
+
+## 20.4 Search and marketing KPIs
+
+- Organic impressions.
+- Organic clicks.
+- Branded search.
+- Non-branded search.
+- Local discovery.
+- AI referral traffic.
+- AI citations and mentions.
+- Paid leads.
+- Cost per qualified enquiry.
+- Channel-to-booking conversion.
+
+## 20.5 Product and technology KPIs
+
+- Uptime.
+- API error rate.
+- Page performance.
+- Search latency.
+- Crash rate.
+- Payment success.
+- Booking consistency.
+- Support ticket rate.
+- AI response cost.
+- AI accuracy evaluation.
+- Feature adoption.
+
+For each KPI, define:
+
+- Formula.
+- Data source.
+- Reporting frequency.
+- Owner.
+- Target-setting method.
+- Warning threshold.
+- Decision triggered.
+
+Do not invent performance targets without a baseline.
+
+---
+
+# 21. TEAM, RESPONSIBILITY AND EXECUTION GOVERNANCE
+
+Build an operating structure that fits STARVNT's current size.
+
+Use the following founder-provided role assumptions:
+
+### Founder & CEO — Subhankor Halder
+
+Responsible for:
+
+- Company vision.
+- Strategic decisions.
+- Brand.
+- Business development.
+- Capital allocation.
+- Product priorities.
+- Final approval.
+
+### AI Strategy and Technical Advisory — ChatGPT GPT-6
+
+Can support:
+
+- Research.
+- Product strategy.
+- Technical planning.
+- PRDs.
+- Architecture review.
+- Copywriting.
+- QA planning.
+- Data analysis.
+- Strategic decision support.
+
+Do not describe ChatGPT as a human employee, CTO or autonomous manager.
+
+### Technical Execution — Yogesh
+
+Treat this as a proposed technical execution responsibility subject to confirmation of actual availability, skills and scope.
+
+Define:
+
+- Deliverables.
+- Code ownership.
+- Review process.
+- Sprint accountability.
+- QA responsibility.
+- Documentation.
+- Reporting cadence.
+
+Do not assume a person has completed work unless evidence has been provided.
+
+## 21.1 Team structure recommendation
+
+Recommend a phased structure across:
+
+- Product.
+- Engineering.
+- Design.
+- Vendor acquisition.
+- Customer support.
+- Event operations.
+- Sales.
+- Marketing.
+- Finance.
+- Compliance.
+
+Prioritise roles based on actual work volume and revenue.
+
+---
+
+# 22. PRIORITISATION FRAMEWORK
+
+Every feature, marketing initiative and technical investment must be prioritised.
+
+Use a scoring framework including:
+
+- Customer value.
+- Vendor value.
+- Revenue impact.
+- Strategic advantage.
+- Evidence strength.
+- Time to value.
+- Development effort.
+- Operational effort.
+- Risk.
+- Dependencies.
+
+Classify each recommendation:
+
+**P0 — Critical:** Required for safety, transaction integrity or core functionality.
+
+**P1 — High:** Strong business or customer value.
+
+**P2 — Medium:** Valuable but not necessary immediately.
+
+**P3 — Future:** Depends on scale or additional evidence.
+
+**REJECT:** Low value, excessive complexity or poor strategic fit.
+
+Explain the reasoning behind every P0 and P1 recommendation.
+
+---
+
+# 23. WHAT STARVNT SHOULD NOT BUILD
+
+Provide an explicit anti-roadmap.
+
+Investigate whether STARVNT should avoid or delay:
+
+- Building a native mobile app before web demand is validated.
+- Building a full social network.
+- Building advanced ticketing before transaction demand exists.
+- Building every dashboard module at once.
+- Building a separate CRM for every vendor category.
+- Launching every city simultaneously.
+- Building its own payment infrastructure.
+- Building microservices prematurely.
+- Building AI features without reliable data.
+- Creating large volumes of duplicate SEO pages.
+- Collecting unnecessary personal information.
+- Adding features that users do not adopt.
+- Chasing vanity metrics.
+
+Recommend what to reject, postpone or validate.
+
+---
+
+# 24. 30-DAY, 90-DAY, 6-MONTH AND 12-MONTH ROADMAP
+
+Create four connected plans.
+
+## First 30 Days
+
+Focus on:
+
+- Research.
+- Product and website audit.
+- Customer and vendor interviews.
+- Competitor analysis.
+- Market segmentation.
+- Current platform inventory.
+- Critical technical and UX issues.
+- First commercial experiment.
+
+## First 90 Days
+
+Focus on:
+
+- Paid validation.
+- Vendor activation.
+- Customer conversion.
+- Booking workflow.
+- SEO foundation.
+- Initial public vendor profiles.
+- Marketplace liquidity.
+- Economics.
+
+## Six Months
+
+Only include initiatives supported by initial validation.
+
+Evaluate:
+
+- Expanded vendor supply.
+- Improved search.
+- Better dashboards.
+- Quote automation.
+- Booking workflows.
+- Aura+ improvements.
+- Local content authority.
+- Additional event categories.
+
+## Twelve Months
+
+Create a conditional scale plan.
+
+Evaluate:
+
+- Wider city coverage.
+- More event categories.
+- Organiser tools.
+- Ticketing.
+- Corporate products.
+- Advanced vendor tools.
+- International readiness.
+
+For each roadmap initiative, include:
+
+- Objective.
+- Owner.
+- Dependencies.
+- Effort.
+- Estimated cost or cost driver.
+- KPI.
+- Risk.
+- Definition of Done.
+- Go/No-Go condition.
+
+Do not invent precise delivery dates or budgets without knowing team capacity.
+
+---
+
+# 25. DEVELOPER-READY PRODUCT REQUIREMENTS
+
+Convert the strategic recommendations into executable product documentation.
+
+For every recommended feature, provide:
+
+1. Feature name.
+2. Business objective.
+3. User persona.
+4. User problem.
+5. User story.
+6. Functional requirements.
+7. Non-functional requirements.
+8. Screen behaviour.
+9. Data requirements.
+10. API requirements.
+11. Permissions.
+12. Validation rules.
+13. Error states.
+14. Loading and empty states.
+15. Notifications.
+16. Analytics events.
+17. Security requirements.
+18. Acceptance criteria.
+19. Dependencies.
+20. Priority.
+21. Definition of Done.
+
+For important workflows, provide:
+
+- State transition diagrams.
+- Sequence diagrams.
+- Example payloads.
+- Database relationships.
+- Test scenarios.
+
+Do not convert every long-term idea into an immediate development task.
+
+---
+
+# 26. FINAL RESEARCH DELIVERABLES
+
+Produce a complete executive research package.
+
+## Deliverable 1 — CEO Executive Report
+
+Explain the opportunity, business risks and strategic recommendation.
+
+## Deliverable 2 — Global Competitive Intelligence
+
+Provide a current and source-backed competitor landscape.
+
+## Deliverable 3 — Event Universe Taxonomy
+
+Provide the full event category and vendor taxonomy.
+
+## Deliverable 4 — STARVNT Positioning Strategy
+
+Recommend the initial and long-term positioning.
+
+## Deliverable 5 — Customer Product Blueprint
+
+Include customer journeys, dashboard architecture and screen requirements.
+
+## Deliverable 6 — Vendor Product Blueprint
+
+Include public vendor profiles, vendor dashboard and operating workflows.
+
+## Deliverable 7 — Universal Event Discovery Blueprint
+
+Include event listings, discovery, organiser tools, venues and ticketing assessment.
+
+## Deliverable 8 — Aura+ AI Product Blueprint
+
+Include customer AI, vendor AI, budget intelligence and governance.
+
+## Deliverable 9 — STARVNT Core Technical Blueprint
+
+Include architecture, modules, database, APIs, security and integrations.
+
+## Deliverable 10 — Admin Command Center
+
+Include internal operating capabilities, permissions and reporting.
+
+## Deliverable 11 — Search Everywhere Strategy
+
+Include Google, Maps, Bing, AI search, social search, SEO, GEO, technical SEO and local SEO.
+
+## Deliverable 12 — Website and Brand Architecture
+
+Include website audit, site structure, homepage and customer conversion strategy.
+
+## Deliverable 13 — Revenue and Unit Economics Model
+
+Include alternative monetisation structures and scenario analysis.
+
+## Deliverable 14 — Trust, Safety and Compliance Report
+
+Include operational, financial, legal and data risks.
+
+## Deliverable 15 — Go-to-Market Strategy
+
+Include customers, vendors, organisers, partnerships and acquisition channels.
+
+## Deliverable 16 — KPI and CEO Dashboard
+
+Include formulas, sources and decision triggers.
+
+## Deliverable 17 — 30/90/180/365-Day Roadmap
+
+Include sequencing, owners, dependencies and validation gates.
+
+## Deliverable 18 — Developer Execution Pack
+
+Include prioritised PRDs, user stories, acceptance criteria and QA cases.
+
+## Deliverable 19 — Risk Register
+
+Include:
+
+- Risk.
+- Likelihood.
+- Impact.
+- Early warning signal.
+- Mitigation.
+- Owner.
+- Residual risk.
+
+## Deliverable 20 — Final Strategic Decision
+
+Conclude with a clear recommendation on what STARVNT should build, validate, delay, pivot or reject.
+
+---
+
+# 27. REQUIRED FINAL REPORT FORMAT
+
+Present the final research in this order:
+
+1. Executive Summary.
+2. What STARVNT Should Become.
+3. Global Event Industry Map.
+4. Market Opportunity.
+5. Competitor Benchmark.
+6. Critical Market Gaps.
+7. Recommended Business Model.
+8. Customer Experience Architecture.
+9. Vendor Marketplace Architecture.
+10. Universal Event Discovery.
+11. Aura+ AI Architecture.
+12. STARVNT Core Architecture.
+13. Admin System.
+14. Website and Brand Strategy.
+15. Google and AI Search Dominance Strategy.
+16. Marketing and Growth Strategy.
+17. Revenue Model.
+18. Unit Economics.
+19. Technology Architecture.
+20. Trust, Safety and Compliance.
+21. Team and Responsibilities.
+22. KPI Dashboard.
+23. 30/90/180/365-Day Roadmap.
+24. Developer Execution Plan.
+25. Risk Register.
+26. What STARVNT Must Not Build.
+27. Final CEO Recommendation.
+
+Use tables whenever comparison is clearer than paragraphs.
+
+Use diagrams for architecture, workflows and user journeys.
+
+Use realistic examples to explain important decisions.
+
+Cite research claims directly.
+
+---
+
+# 28. FINAL CEO DECISION FRAMEWORK
+
+At the end, answer these questions directly.
+
+### Strategy
+
+1. What is STARVNT's strongest business opportunity?
+2. What should STARVNT be known for first?
+3. What is the strongest long-term positioning?
+4. Which categories should be delayed?
+
+### Product
+
+5. What must the customer dashboard include in V1?
+6. What must the vendor experience include in V1?
+7. What is the most valuable role for Aura+?
+8. Which product features create genuine differentiation?
+
+### Marketplace
+
+9. Which category should STARVNT launch with?
+10. What supply is needed before customer acquisition?
+11. What makes an enquiry qualified?
+12. How should the platform make money?
+
+### Technology
+
+13. What should the developer build first?
+14. What architecture is appropriate today?
+15. What technical risks must be fixed before scale?
+
+### Search and brand
+
+16. What should STARVNT do first to improve Google visibility?
+17. What will make STARVNT easier for AI platforms to understand and cite?
+18. Which public pages have the greatest commercial value?
+19. What must be measured to prove search visibility is creating revenue?
+
+### Execution
+
+20. What should happen in the next 7 days?
+21. What should be completed in 30 days?
+22. What evidence must exist by Day 90?
+23. What should trigger further investment?
+24. What would make you recommend stopping or pivoting?
+
+---
+
+# 29. THE FINAL RULE — THINK LIKE AN OWNER, NOT A PROMOTER
+
+You are not being hired to make STARVNT sound impressive.
+
+You are being hired to help build a real business.
+
+If the market opportunity is weaker than expected, say so.
+
+If a competitor already executes an idea better, acknowledge it.
+
+If a proposed feature does not create enough value, reject it.
+
+If a strategy is too expensive, propose a leaner alternative.
+
+If a market is not ready, recommend delaying it.
+
+If a technology decision is premature, say so.
+
+If the founder's assumption is incorrect, challenge it with evidence.
+
+Do not confuse ambition with validation.
+
+Do not confuse registrations with active vendors.
+
+Do not confuse enquiries with qualified leads.
+
+Do not confuse quotations with bookings.
+
+Do not confuse bookings with completed, profitable transactions.
+
+Do not confuse search impressions with revenue.
+
+Do not confuse AI mentions with customer trust.
+
+Do not confuse software complexity with competitive advantage.
+
+**STARVNT's long-term ambition:**
+
+"Event মানেই STARVNT. STARVNT মানেই Event."
+
+But the route to that ambition must be built on:
+
+- Real customer demand.
+- Valuable vendor relationships.
+- Reliable discovery.
+- Transparent information.
+- Strong product experience.
+- Accurate AI assistance.
+- Trustworthy transactions.
+- Search visibility earned through usefulness.
+- Sustainable unit economics.
+- Disciplined execution.
+
+**Final instruction:**
+
+Produce the most honest, evidence-backed, strategically challenging and implementation-ready blueprint possible.
+
+Think globally.
+
+Validate locally.
+
+Build intelligently.
+
+Measure commercially.
+
+Scale only when the evidence supports it.
+
+**The goal is not merely to launch another event platform. The goal is to build a trusted event ecosystem that deserves a place in the global market.**

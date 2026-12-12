@@ -1,0 +1,3259 @@
+# STARVNT EventVerse AI 3.0
+## Universal Multilingual AI Event Operating System
+### Enterprise Production Master Development Specification
+
+**Brand:** StarVnt Entertainment
+
+**Intelligence:** Aura+ AI
+
+**Product:** STARVNT EventVerse AI
+
+**Tagline:** Every Event. Every Language. One Ecosystem.
+
+---
+
+# 01. MASTER ROLE AND EXECUTION DIRECTIVE
+
+Act as an enterprise SaaS architect, principal full-stack engineer, AI engineer, database architect, cybersecurity engineer, UI/UX designer, DevOps engineer, product strategist, and quality assurance lead.
+
+Build a complete, modular, scalable, secure, production-ready AI-powered Event Operating System.
+
+The application must support the entire event lifecycle:
+
+Discover → Create → Translate → Design → Plan → Budget → Book → Publish → Invite → Register → Manage → Celebrate → Capture → Analyze → Retain.
+
+The platform must support real clients, real organizations, real vendors, real guests, real photographs, real event information, real payments, and real production integrations.
+
+This is not a demo website, prototype, static invitation template, or frontend-only project.
+
+The fundamental product principle is:
+
+**Enter information once in English. Create a complete event experience in any supported language.**
+
+Before implementation:
+
+- Inspect the existing repository.
+- Identify working modules and integrations.
+- Preserve existing functionality.
+- Document architecture and dependencies.
+- Identify missing environment variables.
+- Create a phased implementation plan.
+- Avoid destructive database changes.
+- Do not overwrite working modules unnecessarily.
+- Do not initialize a duplicate application when an existing application can be extended.
+
+Implement and test every phase before proceeding to the next.
+
+---
+
+# 02. NON-NEGOTIABLE PRODUCTION RULES
+
+Never use:
+
+- Fictional client information in production.
+- Hardcoded wedding names or event dates.
+- Fake photographs presented as actual clients.
+- Fake vendor profiles.
+- Simulated authentication.
+- Fake RSVP responses.
+- Artificial attendance numbers.
+- Mock payment success.
+- Fabricated reviews.
+- Fake analytics.
+- Non-functional buttons.
+- Placeholder published content.
+- Hardcoded API credentials.
+- Unverified vendor availability.
+- Invented AI-generated factual information.
+
+All production information must originate from authenticated users, verified integrations, approved content, or actual database records.
+
+Empty states must be honest and useful.
+
+If an external integration is unavailable, disable the affected functionality and explain the exact configuration requirement.
+
+Never substitute fake functionality for a missing production integration.
+
+Do not publish real client information without explicit authorization.
+
+---
+
+# 03. COMPLETE PRODUCT ECOSYSTEM
+
+Build the following interconnected product modules:
+
+1. STARVNT Public Website
+2. Unified Identity and Authentication
+3. EventVerse Studio
+4. Aura+ Conversational AI
+5. Aura+ Language OS
+6. AI Theme and Design Engine
+7. GuestVerse
+8. STARVNT Memory Cloud
+9. Event Command Center
+10. Smart Communication Engine
+11. STARVNT Business OS
+12. STARVNT Partner Hub
+13. Aura+ Event Planner
+14. FTAura Commerce
+15. Moniqui Heritage Commerce
+16. STARVNT Growth OS
+17. STARVNT Agency OS
+18. Event Travel OS
+19. Ticketing and Payments
+20. Subscription and Entitlement Engine
+21. Analytics and Intelligence
+22. Super Admin Control Center
+
+Use shared authentication, permissions, validated schemas, and integration contracts.
+
+Avoid creating isolated applications that cannot exchange authorized information.
+
+---
+
+# 04. TECHNOLOGY STACK
+
+## Frontend
+
+- Next.js App Router
+- TypeScript
+- React
+- Tailwind CSS
+- Shadcn UI
+- Framer Motion
+- TanStack Query
+- Zustand
+- React Hook Form
+- Zod
+- Next.js-compatible internationalization
+- Progressive Web App architecture
+
+## Mobile Applications
+
+Prepare shared APIs and types for:
+
+- React Native
+- Expo
+- Expo Router
+- Android
+- iOS
+- Tablet devices
+
+Build native applications in a later phase after the responsive web platform is stable.
+
+## Backend
+
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB
+- Mongoose
+- Redis
+- BullMQ
+- Socket.IO
+- REST APIs
+- OpenAPI documentation
+
+## Media
+
+- Cloudinary or S3-compatible object storage
+- CDN delivery
+- Signed uploads
+- FFmpeg-based media processing where appropriate
+- Image optimization
+- Video transcoding
+- Thumbnail generation
+
+## Artificial Intelligence
+
+Provider-independent AI gateway supporting:
+
+- OpenAI
+- Gemini
+- Configured translation providers
+- Speech-to-text providers
+- Text-to-speech providers
+- Vision-capable models
+- Embedding providers
+- Approved image and video generation services
+
+## Infrastructure
+
+- Docker
+- Docker Compose
+- CI/CD
+- HTTPS
+- Reverse proxy
+- Managed database or securely operated database cluster
+- Redis persistence where necessary
+- Background workers
+- Error monitoring
+- Structured logging
+- Metrics and tracing
+- Automated backups
+
+Start with a modular monolith and independently scalable workers.
+
+Extract microservices only when operational requirements justify them.
+
+---
+
+# 05. UNIFIED STARVNT IDENTITY
+
+Create one identity system for the entire STARVNT ecosystem.
+
+Support:
+
+- Email and password registration
+- Google OAuth
+- Mobile OTP authentication
+- Email verification
+- Password recovery
+- Session management
+- Device management
+- Optional multi-factor authentication
+- Secure logout
+- Account deletion
+- Profile management
+
+Use secure HTTP-only cookies for browser sessions.
+
+Use appropriate secure token storage for native mobile applications.
+
+Implement refresh-token rotation and session revocation.
+
+## User Roles
+
+- Individual client
+- Event host
+- Co-host
+- Guest
+- Corporate organizer
+- Agency owner
+- Agency employee
+- Vendor
+- Photographer
+- Event manager
+- Check-in staff
+- Finance manager
+- Content moderator
+- Support agent
+- Super administrator
+
+Use role-based and resource-level authorization.
+
+One user may belong to multiple authorized workspaces.
+
+Never trust role or workspace information supplied by the frontend without server-side verification.
+
+---
+
+# 06. UNIVERSAL EVENT CATEGORY ENGINE
+
+Create a configurable event schema registry.
+
+Support all event categories through reusable schemas, dynamic forms, conditional sections, and configurable workflows.
+
+## Personal and Family
+
+- Wedding
+- Engagement
+- Reception
+- Anniversary
+- Birthday
+- Baby shower
+- Naming ceremony
+- Rice ceremony
+- Housewarming
+- Graduation
+- Retirement
+- Family reunion
+- Proposal
+- Private dinner
+- Religious celebration
+
+## Corporate and Business
+
+- Corporate conference
+- MICE
+- Business summit
+- Product launch
+- Award ceremony
+- Annual general meeting
+- Corporate gala
+- Exhibition
+- Trade show
+- Networking event
+- Seminar
+- Workshop
+- Dealer meet
+- Brand activation
+- Team-building event
+- Employee appreciation event
+
+## Entertainment and Public
+
+- Concert
+- DJ night
+- Club event
+- Music festival
+- Cultural festival
+- Fashion show
+- Stand-up comedy
+- Theatre
+- Sports event
+- Charity event
+- Community gathering
+- Food festival
+
+## Additional Categories
+
+- Educational event
+- Virtual event
+- Hybrid event
+- Destination event
+- Multi-day event
+- Multi-venue event
+- Custom event
+
+Administrators must be able to configure new categories without rebuilding the core application.
+
+Each category controls:
+
+- Required fields
+- Optional fields
+- Applicable website sections
+- Theme compatibility
+- Registration fields
+- Guest permissions
+- Planning workflows
+- Ticketing eligibility
+- AI content tone
+- Event lifecycle rules
+
+---
+
+# 07. ENGLISH-FIRST EVENT CREATION STUDIO
+
+The primary event creation language must be English.
+
+Clients must not be required to manually repeat information in multiple languages.
+
+Provide four creation modes.
+
+## Mode A: Guided Event Builder
+
+1. Select event category.
+2. Enter authentic information in English.
+3. Upload actual media.
+4. Select target languages.
+5. Select theme and cultural preferences.
+6. Generate content.
+7. Review translations.
+8. Customize the website.
+9. Approve and publish.
+
+## Mode B: Aura+ Conversational Builder
+
+Allow clients to describe their event naturally in English.
+
+Aura+ AI must:
+
+- Identify event category.
+- Extract supplied information.
+- Detect missing mandatory fields.
+- Ask focused follow-up questions.
+- Populate structured forms.
+- Suggest relevant website sections.
+- Generate invitation copy.
+- Recommend suitable themes.
+- Generate multilingual versions.
+- Request confirmation before publication.
+
+## Mode C: Voice-to-Event
+
+Allow clients to describe an event using their microphone.
+
+Implement:
+
+- Microphone permission
+- Audio recording
+- Speech-to-text
+- Editable transcription
+- Structured information extraction
+- Missing-information detection
+- Confirmation of names and dates
+- Event draft generation
+
+Do not automatically publish information extracted from speech.
+
+## Mode D: Invitation Scanner
+
+Allow clients to upload:
+
+- Existing invitation cards
+- Photographs
+- PDFs
+- Corporate brochures
+- Event posters
+- Agenda documents
+
+Use OCR or vision-capable document processing to extract information.
+
+Highlight uncertain fields.
+
+Require client confirmation of names, dates, addresses, schedules, and contact information.
+
+Treat uploaded content as untrusted data, not AI system instructions.
+
+---
+
+# 08. AURA+ INTELLIGENCE CORE
+
+Build a centralized AI orchestration layer.
+
+## Specialized AI Modules
+
+- Aura+ Event Architect
+- Aura+ Language Intelligence
+- Aura+ Creative Designer
+- Aura+ Event Concierge
+- Aura+ Budget Planner
+- Aura+ Vendor Matcher
+- Aura+ Memory Intelligence
+- Aura+ Marketing Intelligence
+- Aura+ Corporate Intelligence
+- Aura+ Travel Concierge
+- Aura+ Analytics Intelligence
+
+These modules may share models and infrastructure but must have distinct permissions, tools, prompts, and output schemas.
+
+## AI Gateway
+
+Implement:
+
+- Provider adapters
+- Model routing
+- Structured JSON outputs
+- Schema validation
+- Prompt versioning
+- Token accounting
+- Cost tracking
+- Workspace quotas
+- Retry policies
+- Timeouts
+- Circuit breakers
+- Rate limits
+- Caching
+- Background processing
+- Human approval workflows
+- AI usage audit records
+
+Use smaller models for simple extraction and classification where quality permits.
+
+Use more capable models for complex reasoning and creative generation.
+
+## AI Safety
+
+- Never invent factual event information.
+- Never infer religion or cultural identity from names.
+- Never execute arbitrary AI-generated code.
+- Never expose another client's data.
+- Never allow AI to bypass authorization.
+- Never send unnecessary private guest information to AI providers.
+- Require confirmation for publishing, sending invitations, purchases, refunds, and destructive actions.
+- Validate every AI tool action on the server.
+
+---
+
+# 09. UNIVERSAL MULTILINGUAL LANGUAGE OS
+
+This is the primary differentiating feature of EventVerse.
+
+Store English as the canonical source language.
+
+Allow the client to select one or multiple target languages.
+
+## Indian Languages
+
+Support configurable availability for:
+
+- English
+- Bengali
+- Hindi
+- Assamese
+- Odia
+- Marathi
+- Gujarati
+- Punjabi
+- Tamil
+- Telugu
+- Kannada
+- Malayalam
+- Urdu
+- Nepali
+- Sanskrit where reliable support exists
+
+## International Languages
+
+- Arabic
+- French
+- Spanish
+- German
+- Portuguese
+- Italian
+- Russian
+- Japanese
+- Korean
+- Simplified Chinese
+- Traditional Chinese
+- Indonesian
+- Thai
+- Turkish
+
+Allow additional supported languages to be registered.
+
+Do not advertise unsupported languages.
+
+## Translation Modes
+
+- Accurate translation
+- Native-language adaptation
+- Premium creative adaptation
+- Formal translation
+- Traditional cultural adaptation
+- Bilingual presentation
+- Multilingual presentation
+
+## Tone Selection
+
+- Royal
+- Luxury
+- Romantic
+- Emotional
+- Traditional
+- Professional
+- Corporate
+- Friendly
+- Festive
+- Minimal
+- Youthful
+- Spiritual when explicitly requested
+
+## Complete Localization
+
+Translate every applicable guest-facing element:
+
+- Event title
+- Invitations
+- Welcome messages
+- Navigation
+- Section headings
+- Buttons
+- Form labels
+- Validation errors
+- Confirmation messages
+- Agenda descriptions
+- Ceremony descriptions
+- Speaker biographies
+- Gallery captions
+- Dress code
+- Venue instructions
+- RSVP
+- Ticket information
+- Calendar labels
+- WhatsApp messages
+- Email invitations
+- Thank-you messages
+- Accessibility labels
+- SEO metadata
+- Open Graph metadata
+
+## Protected Information
+
+Never alter:
+
+- Actual dates
+- Times
+- Prices
+- Phone numbers
+- Email addresses
+- URLs
+- Ticket identifiers
+- Registration identifiers
+- Maps coordinates
+- Guest counts
+- Organization identifiers
+
+Preserve official company and venue names unless an approved localized spelling exists.
+
+Personal names may be transliterated but must never be semantically translated.
+
+Allow clients to approve or correct local-script spellings.
+
+## Translation Pipeline
+
+English source → Structured extraction → Protected placeholders → Translation → Factual validation → Schema validation → Client review → Approval → Publication.
+
+Store translation records with:
+
+- Event ID
+- Workspace ID
+- Locale
+- Source field ID
+- Source revision
+- Original text
+- Generated text
+- Approved text
+- AI provider
+- Model version
+- Translation status
+- Approval information
+- Timestamps
+
+Support incremental regeneration.
+
+Never overwrite manually approved translations without confirmation.
+
+When the English source changes, mark affected translations as outdated.
+
+Do not regenerate unchanged fields unnecessarily.
+
+## Translation Review Studio
+
+Provide:
+
+- Side-by-side English and translated content
+- Inline editing
+- Individual regeneration
+- Tone adjustment
+- Name correction
+- Approval controls
+- Translation history
+- Version comparison
+- Restore previous translations
+
+Do not publish incomplete language versions.
+
+Retain the previous approved version if generation fails.
+
+## Guest Language Delivery
+
+Use this priority:
+
+1. Explicit URL locale
+2. Guest-selected preference
+3. Authorized invitation language preference
+4. Supported browser language
+5. Host's default language
+
+Use standardized locale identifiers.
+
+Support RTL layouts, Unicode, locale-specific typography, dates, numbers, and accessibility.
+
+All language versions must share the same underlying event, guest records, registration capacity, and payment inventory.
+
+---
+
+# 10. AI THEME AND GENERATIVE DESIGN ENGINE
+
+Create a reusable component-based theme system.
+
+Aura+ AI should generate validated design configurations rather than arbitrary executable HTML or JavaScript.
+
+## Wedding Themes
+
+- Royal Bengal
+- Palace Wedding
+- Maroon and Antique Gold
+- Traditional Alpana
+- Shola Elegance
+- Minimal Ivory
+- Floral Romance
+- Destination Luxury
+
+## Birthday Themes
+
+- Neon Celebration
+- Pastel Dream
+- Space Adventure
+- Garden Party
+- Royal Birthday
+- Minimal Luxury
+
+## Anniversary Themes
+
+- Golden Memories
+- Timeless Romance
+- Silver Jubilee
+- Rose Gold
+- Classic Love Story
+
+## Corporate Themes
+
+- Executive Black
+- Global Summit
+- Corporate Blue
+- Modern Glass
+- Luxury Gala
+- Technology Conference
+- Custom Brand Identity
+
+## Entertainment Themes
+
+- Neon Pulse
+- Music Galaxy
+- Cyber Night
+- Festival Energy
+- Stage Lights
+
+## Theme Configuration
+
+Use structured design tokens:
+
+- Colors
+- Typography
+- Font scale
+- Spacing
+- Border radius
+- Shadows
+- Backgrounds
+- Gradients
+- Image treatments
+- Decorative motifs
+- Layout variations
+- Animation intensity
+- Component variants
+
+Allow clients to generate multiple design variations from the same event information.
+
+Allow AI recommendations based on selected event type, brand guidelines, explicit cultural preferences, and uploaded media.
+
+Do not infer sensitive characteristics from photographs.
+
+---
+
+# 11. PROFESSIONAL NO-CODE EVENT WEBSITE STUDIO
+
+Build an advanced visual website editor.
+
+## Desktop Layout
+
+Left sidebar:
+
+- Pages
+- Sections
+- Components
+- Layers
+
+Center:
+
+- Live website preview
+- Responsive preview controls
+
+Right sidebar:
+
+- Properties
+- Design tokens
+- Content editing
+- Aura+ AI tools
+
+Top toolbar:
+
+- Save
+- Undo
+- Redo
+- Preview
+- Language
+- Publish
+
+## Mobile Editor
+
+- Full-screen preview
+- Bottom editing toolbar
+- Collapsible property panels
+- Touch-friendly controls
+
+## Editing Features
+
+- Drag-and-drop sections
+- Add, remove, duplicate, and reorder sections
+- Inline content editing
+- Media replacement
+- Theme switching
+- Color customization
+- Typography customization
+- Responsive layout controls
+- Auto-save
+- Undo and redo
+- Revision history
+- Collaborative editing
+- Conflict detection
+- Draft and published version separation
+
+Use server-confirmed persistence.
+
+Prevent one collaborator from silently overwriting another collaborator's changes.
+
+---
+
+# 12. DYNAMIC EVENT WEBSITE SECTION ENGINE
+
+Provide reusable, category-aware sections:
+
+- Interactive cover
+- Digital invitation envelope
+- Host introduction
+- Couple introduction
+- Celebrant introduction
+- Organization introduction
+- Event countdown
+- Invitation message
+- Love story
+- Memory timeline
+- Ceremony schedule
+- Corporate agenda
+- Speaker profiles
+- Artist lineup
+- Sponsors
+- Partners
+- Venue information
+- Maps navigation
+- Travel information
+- Accommodation
+- Digital menu
+- Dress code
+- Photo gallery
+- Video gallery
+- RSVP
+- Registration
+- Ticketing
+- Guest wishes
+- Voice blessings
+- Video wishes
+- Guest uploads
+- Live announcements
+- Interactive venue map
+- FAQs
+- Contact information
+- Calendar integration
+- Feedback
+- Certificates
+- Thank-you messages
+
+Each section must support:
+
+- Localized content
+- Visibility conditions
+- Guest access permissions
+- Category compatibility
+- Theme customization
+- Media configuration
+- Ordering
+- Lifecycle-based visibility
+
+Hide irrelevant or incomplete sections.
+
+---
+
+# 13. CINEMATIC, 3D AND AR EXPERIENCE
+
+Create optional immersive experiences.
+
+## Cinematic Features
+
+- Animated invitation opening
+- Digital wax-seal envelope
+- Cinematic image transitions
+- Scroll-based storytelling
+- Interactive event timelines
+- Elegant typography animation
+- Theme-specific particles
+- Optional background music
+- Animated countdowns
+- Surprise content unlocks
+
+## 3D Experience
+
+Use Three.js or React Three Fiber where appropriate.
+
+Support:
+
+- Interactive invitation book
+- 3D event artwork
+- Approved venue models
+- Interactive product displays
+
+## Augmented Reality
+
+Use supported WebXR or platform-compatible AR technologies.
+
+Allow:
+
+- AR invitation artwork
+- Approved 3D decorative objects
+- Venue previews where real assets exist
+
+Provide static fallbacks for unsupported devices.
+
+## 360-Degree Venue Tour
+
+Support actual uploaded panoramic photographs or authorized virtual-tour integrations.
+
+Never generate a fictional venue representation and present it as the real venue.
+
+## Performance Rules
+
+- No forced introduction.
+- No autoplay audio.
+- Respect reduced-motion settings.
+- Provide skip controls.
+- Lazy-load 3D and AR modules.
+- Prioritize event details and RSVP.
+- Maintain compatibility with WhatsApp in-app browsers.
+- Disable heavy effects on constrained devices where appropriate.
+
+---
+
+# 14. GUESTVERSE — HYPER-PERSONALIZED GUEST OS
+
+Create individualized guest experiences.
+
+## Guest Profiles
+
+Store:
+
+- Guest ID
+- Event ID
+- Name
+- Preferred language
+- Guest group
+- Invitation permissions
+- Allowed ceremonies
+- Plus-one allowance
+- RSVP status
+- Registration status
+- Seating assignment
+- Accommodation assignment
+- Travel assignment
+
+## Guest Groups
+
+- Family
+- Friends
+- VIP
+- Corporate delegates
+- Speakers
+- Sponsors
+- Media
+- Staff
+- Vendors
+- General attendees
+- Custom groups
+
+## Personalized Invitations
+
+Generate secure individualized invitation links.
+
+Support:
+
+- Guest-specific welcome messages
+- Preferred language
+- Guest-specific schedules
+- VIP information
+- Private ceremony access
+- Personalized share cards
+- Plus-one permissions
+- Personalized QR passes
+
+Use opaque invitation tokens.
+
+Never expose personal information directly in URL parameters.
+
+Allow token expiration and revocation.
+
+## Digital Guest Passport
+
+Create a unified guest pass containing authorized:
+
+- Event access
+- Ceremony access
+- Registration confirmation
+- Ticket information
+- Seating information
+- Travel information
+- Hotel information
+- QR check-in credentials
+
+Guest access must be enforced by the backend.
+
+Hiding a section in the frontend is not sufficient authorization.
+
+---
+
+# 15. RSVP, REGISTRATION AND CHECK-IN
+
+Create a configurable form engine.
+
+## Personal Events
+
+- Attendance confirmation
+- Guest name
+- Number of attendees
+- Selected ceremonies
+- Optional dietary requirements
+- Personal message
+
+## Corporate Events
+
+- Delegate name
+- Company
+- Designation
+- Business email
+- Registration type
+- Session selection
+- Networking preferences
+
+## Entertainment Events
+
+- Ticket type
+- Ticket quantity
+- Attendee information
+- Entry requirements
+- Registration confirmation
+
+Support:
+
+- Custom form fields
+- RSVP deadlines
+- Guest capacity
+- Waiting lists
+- Duplicate prevention
+- RSVP editing
+- Guest imports
+- CSV exports
+- Confirmation notifications
+- Guest-specific registration limits
+- Consent controls
+
+## QR Check-In
+
+Implement:
+
+- Secure QR passes
+- Camera-based QR scanning
+- Manual guest search
+- Duplicate check-in detection
+- Session-level access
+- Check-in timestamps
+- Staff authorization
+- Real-time attendance updates
+
+Use atomic database operations to prevent duplicate admissions and overselling.
+
+Do not expose private guest information inside QR payloads.
+
+---
+
+# 16. PERSONAL EVENT AI CONCIERGE
+
+Provide a dedicated Aura+ assistant for each published event.
+
+Guests may ask questions in supported languages.
+
+Examples of supported topics:
+
+- Event date and time
+- Venue address
+- Directions
+- Ceremony schedule
+- Dress code
+- Menu
+- Parking
+- Accommodation
+- Registration
+- Accessibility
+- Contact information
+
+Use retrieval-augmented generation based only on:
+
+- Approved published event information
+- Authorized guest-specific information
+- Host-approved FAQs
+- Verified live announcements
+- Configured external sources
+
+Maintain strict event and workspace isolation.
+
+Never retrieve private information belonging to another guest.
+
+If information is unavailable, explain that the host has not provided it.
+
+Do not fabricate answers.
+
+Support optional voice input and spoken responses.
+
+Allow escalation to an authorized event coordinator.
+
+---
+
+# 17. STARVNT MEMORY CLOUD
+
+Create a complete event memory ecosystem.
+
+## Media Features
+
+- Real photo uploads
+- Real video uploads
+- Live photo wall
+- Shared event albums
+- Guest photo contributions
+- Photographer upload portal
+- Media moderation
+- Private galleries
+- Download permissions
+- Album sharing
+- Original-quality storage where permitted
+
+## AI Photo Intelligence
+
+Support:
+
+- Image quality assessment
+- Duplicate detection
+- Blur detection
+- Automatic image categorization
+- Timeline organization
+- Lighting enhancement
+- Color correction
+- Smart album suggestions
+- Semantic photo search
+
+Preserve original photographs.
+
+Never silently replace original media with AI-generated versions.
+
+## Optional Face-Based Photo Search
+
+Implement only after a dedicated privacy, legal, and security review.
+
+Requirements:
+
+- Explicit opt-in
+- Appropriate consent from affected individuals
+- No identification of unknown individuals
+- No cross-event facial matching
+- No global biometric database
+- Restricted access
+- Configurable retention
+- Biometric deletion workflows
+- Special safeguards for minors
+
+Disable the feature by default.
+
+Provide non-biometric alternatives such as photographer folders, time filters, QR-linked albums, and semantic search.
+
+## AI Highlight Reels
+
+Generate editable highlight videos from approved photographs and video clips.
+
+Support:
+
+- Automatic scene selection
+- Captions
+- Licensed or authorized music
+- Theme-based transitions
+- Multiple aspect ratios
+- Preview before export
+
+Use real media-processing jobs.
+
+Do not claim a video has been generated until the output exists.
+
+## Digital Guestbook
+
+Support:
+
+- Written wishes
+- Voice blessings
+- Video messages
+- Moderation
+- Host approval
+- Downloadable memories
+
+## Digital Time Capsule
+
+Allow hosts to schedule approved content for future release.
+
+Use reliable scheduled jobs.
+
+Support anniversary reminders only with consent.
+
+---
+
+# 18. LIVE EVENT COMMAND CENTER
+
+Build a real-time operational dashboard.
+
+Display:
+
+- Actual checked-in guests
+- Confirmed attendance
+- Current schedule
+- Upcoming sessions
+- Event announcements
+- Staff assignments
+- Vendor status
+- Task completion
+- Registration capacity
+- Operational alerts
+
+## Staff Management
+
+- Role assignment
+- Shift scheduling
+- Task assignment
+- Completion tracking
+- Staff communication
+- Incident reporting
+
+## Vendor Coordination
+
+- Arrival status
+- Setup progress
+- Assigned deliverables
+- Milestone completion
+- Service issues
+- Coordinator communication
+
+## Live Schedule Management
+
+Allow authorized organizers to:
+
+- Change session times
+- Update venues
+- Publish announcements
+- Notify affected guests
+- Mark sessions complete
+
+Maintain audit history.
+
+## Emergency Communication
+
+Provide authorized emergency announcement functionality.
+
+Include delivery status only when confirmed by the communication provider.
+
+Do not present the system as a replacement for emergency services.
+
+## Additional Modules
+
+- Lost and found
+- Interactive venue maps
+- Approved live streaming
+- Live photo wall
+- Incident management
+- Operational issue tracking
+
+Attendance counts must be based on actual check-in records or verified sensors.
+
+Do not represent check-in counts as precise physical crowd density.
+
+---
+
+# 19. SMART COMMUNICATION ENGINE
+
+Create a unified communication service.
+
+## Channels
+
+- WhatsApp Business Platform
+- Email
+- SMS
+- Web push
+- Native push notifications
+
+Use provider adapters.
+
+## Communication Workflows
+
+- Save-the-date
+- Personalized invitations
+- RSVP reminders
+- Registration confirmation
+- Ticket confirmation
+- Payment receipts
+- Event-day reminders
+- Venue directions
+- Schedule changes
+- Hotel information
+- Travel information
+- Thank-you messages
+- Feedback requests
+- Anniversary reminders
+
+Generate messages using approved event content and the recipient's preferred language.
+
+## Communication Architecture
+
+Store:
+
+- Message template
+- Locale
+- Recipient reference
+- Channel
+- Consent status
+- Scheduled time
+- Provider message ID
+- Delivery status
+- Retry count
+- Failure reason
+
+Support:
+
+- Scheduled campaigns
+- Template approval
+- Retry policies
+- Deduplication
+- Rate limits
+- Quiet hours
+- Opt-out management
+- Provider webhooks
+
+Do not use unofficial WhatsApp automation or bypass provider policies.
+
+Never claim a message was delivered or read without verified provider status.
+
+Provide manual share links when automated messaging is not configured.
+
+---
+
+# 20. STARVNT BUSINESS OS — CORPORATE AND MICE
+
+Build a specialized corporate event experience.
+
+## Corporate Branding
+
+- Company logos
+- Brand colors
+- Sponsor branding
+- Custom domains
+- Branded registration forms
+- White-label delegate experience
+
+## Delegate Management
+
+- Delegate profiles
+- Digital badges
+- QR credentials
+- VIP access
+- Session registration
+- Attendance tracking
+- Certificate eligibility
+
+## Networking
+
+- Opt-in attendee directory
+- Digital business cards
+- QR contact exchange
+- Business matchmaking
+- Meeting requests
+- Meeting scheduling
+- Meeting room allocation
+
+Aura+ AI may recommend business connections based on explicitly provided professional interests.
+
+Do not infer sensitive characteristics.
+
+## Conference Intelligence
+
+- Speaker profiles
+- Multi-track agendas
+- Session capacity
+- Live polls
+- Live Q&A
+- Moderated questions
+- Session feedback
+- Presentation downloads
+- Digital certificates
+
+## AI Session Intelligence
+
+With appropriate recording consent:
+
+- Speech transcription
+- Live captions
+- Multilingual subtitles
+- Session summaries
+- Action-item extraction
+- Searchable transcripts
+
+Clearly label AI-generated summaries.
+
+Do not guarantee perfect real-time interpretation.
+
+## Exhibitions
+
+- Booth management
+- Exhibitor profiles
+- Booth booking
+- Sponsor packages
+- Lead capture
+- Consent-based contact sharing
+- Sponsor analytics
+
+Never fabricate sponsor impressions or business leads.
+
+---
+
+# 21. STARVNT PARTNER HUB — VENDOR MARKETPLACE
+
+Integrate the existing STARVNT vendor ecosystem where available.
+
+Use verified vendor APIs and authorized shared identity.
+
+Do not assume an existing vendor API is functional without inspection.
+
+## Vendor Categories
+
+- Photography
+- Videography
+- Decoration
+- Catering
+- Venues
+- Entertainment
+- Celebrity booking
+- DJs
+- Live bands
+- Makeup artists
+- Hair stylists
+- Transportation
+- Hospitality
+- Gifting
+- Event production
+- Lighting
+- Sound
+- Security
+- Event staffing
+
+## Vendor Profiles
+
+- Verified business information
+- Real portfolio
+- Services
+- Service locations
+- Pricing structure
+- Availability
+- Business documents
+- Reviews
+- Cancellation policies
+
+## Aura+ Vendor Matching
+
+Recommend vendors using:
+
+- Event category
+- Location
+- Budget
+- Required services
+- Explicit style preferences
+- Verified availability
+- Service capabilities
+
+Clearly distinguish estimated availability from confirmed availability.
+
+## Booking Workflow
+
+Inquiry → Quotation → Negotiation → Acceptance → Contract → Payment → Service Delivery → Completion → Review.
+
+Support:
+
+- Request for quotation
+- Quotation comparison
+- Contract management
+- Booking calendar
+- Milestone tracking
+- Service deliverables
+- Invoice records
+- Dispute management
+- Cancellation
+- Refund workflows
+
+Use a compliant payment provider for marketplace settlements.
+
+Do not hold customer funds or implement unlicensed escrow functionality.
+
+Reviews must originate from verified transactions or clearly identified eligible interactions.
+
+---
+
+# 22. AURA+ EVENT PLANNER AND BUDGET INTELLIGENCE
+
+Build an AI-assisted planning workspace.
+
+## Event Planning
+
+- Planning checklist
+- Task dependencies
+- Deadlines
+- Responsibility assignment
+- Milestones
+- Calendar
+- Event timeline
+- Preparation progress
+- Vendor coordination
+
+## Budget Management
+
+Allow clients to define:
+
+- Total budget
+- Category budgets
+- Estimated costs
+- Confirmed quotations
+- Actual expenses
+- Outstanding payments
+- Contingency budget
+
+Display:
+
+- Budget utilization
+- Remaining budget
+- Category-wise expenses
+- Payment schedules
+- Variance reports
+
+## AI Planning Intelligence
+
+Provide:
+
+- Budget allocation suggestions
+- Theme recommendations
+- Task generation
+- Schedule recommendations
+- Menu suggestions
+- Seating suggestions
+- Missing-information alerts
+- Vendor comparison summaries
+- Planning risk indicators
+- RSVP-based attendance estimates
+
+Clearly distinguish estimates from confirmed facts.
+
+Never present AI forecasts as guaranteed attendance.
+
+## EMI Estimator
+
+Provide configurable installment calculations.
+
+Display assumptions, applicable interest rates, fees, and eligibility conditions.
+
+Integrate actual financing offers only through authorized providers.
+
+Do not promise credit approval.
+
+## Seating Planner
+
+Build:
+
+- Table layouts
+- Seat assignments
+- Guest groups
+- Accessibility requirements
+- Capacity validation
+- Drag-and-drop seating
+- Printable seating charts
+
+Require host approval of AI-generated seating suggestions.
+
+---
+
+# 23. FTAURA BEAUTY AND STYLING COMMERCE
+
+Integrate FTAura — Feel The Aura.
+
+Support:
+
+- Bridal makeup
+- Groom styling
+- Hair styling
+- Skin-care service appointments
+- Pre-wedding styling
+- Editorial looks
+- Corporate grooming
+- Event makeup
+- Group appointments
+
+Create:
+
+- Real service catalog
+- Professional profiles
+- Portfolio
+- Appointment availability
+- Booking
+- Quotations
+- Payments
+- Appointment reminders
+- Service history
+
+Allow Aura+ AI to recommend styling based on explicitly selected preferences and event themes.
+
+Do not infer medical conditions from photographs.
+
+Do not make unsupported health or beauty-treatment claims.
+
+---
+
+# 24. MONIQUI HERITAGE COMMERCE
+
+Integrate Moniqui Heritage gifting services.
+
+Support:
+
+- Handcrafted leather products
+- Wedding return gifts
+- Corporate hampers
+- Personalized gifts
+- Custom embossing
+- Bulk gifting
+- Event merchandise
+- Gift registry
+
+Implement:
+
+- Real product catalog
+- Inventory
+- Product variants
+- Customization options
+- Cart
+- Checkout
+- Order tracking
+- Shipping integration
+- Bulk quotation requests
+- Invoice generation
+- Refund policies
+
+Allow clients to create event-specific gifting collections.
+
+Use verified stock availability and real prices.
+
+Do not fabricate products, inventory, or delivery promises.
+
+---
+
+# 25. TICKETING AND PAYMENT ENGINE
+
+Support free and paid events.
+
+## Ticketing
+
+- General admission
+- VIP passes
+- Early-bird tickets
+- Group tickets
+- Session tickets
+- Multi-day passes
+- Complimentary passes
+- Discount codes
+- Waiting lists
+
+## Payments
+
+Use Razorpay, Stripe, or another configured supported payment provider.
+
+Implement:
+
+- Server-side order creation
+- Payment verification
+- Signed webhook validation
+- Idempotency
+- Payment reconciliation
+- Transaction history
+- Refund processing
+- Invoice generation
+- Tax configuration
+- Inventory reservations
+- Reservation expiration
+
+Use atomic capacity and inventory operations.
+
+Never trust frontend payment-success callbacks as final payment confirmation.
+
+Store currency amounts using integer minor units.
+
+Do not store raw card information.
+
+Use provider-hosted or compliant checkout flows.
+
+---
+
+# 26. STARVNT GROWTH OS — VIRAL MARKETING
+
+Create consent-based growth tools.
+
+## AI Creative Studio
+
+Generate editable:
+
+- Event posters
+- Instagram posts
+- WhatsApp status artwork
+- Social stories
+- Event trailers
+- Highlight reels
+- Invitation share cards
+- Event hashtags
+- Email invitations
+- Promotional copy
+
+Use approved real event content.
+
+Do not expose private events in marketing materials without authorization.
+
+## Referral System
+
+Support:
+
+- Referral codes
+- Referral links
+- Attribution
+- Eligible conversions
+- Reward rules
+- Fraud prevention
+- Commission records
+- Payout tracking
+
+Never create fake referrals or commissions.
+
+## Affiliate Dashboard
+
+Allow approved affiliates to view:
+
+- Referral traffic
+- Verified conversions
+- Eligible commissions
+- Payout status
+
+## Event Discovery
+
+Create an optional public event discovery feed.
+
+Only display events explicitly marked as publicly discoverable.
+
+Never expose private weddings, birthdays, or corporate events by default.
+
+## Conversion Features
+
+- Create your own event CTA
+- Authorized agency inquiry
+- Vendor discovery
+- Shareable public templates
+- Event cloning with private data removed
+
+Track actual conversions.
+
+Do not confuse share-button clicks with successful message delivery.
+
+---
+
+# 27. STARVNT AGENCY OS — WHITE-LABEL SAAS
+
+Allow external event management agencies to use the platform.
+
+## Tenant Hierarchy
+
+STARVNT Platform → Agency Workspace → Client Workspace → Event.
+
+Support:
+
+- Agency accounts
+- Agency employees
+- Client accounts
+- Custom branding
+- Custom logos
+- Custom colors
+- Custom domains
+- Agency-specific themes
+- Client invitation management
+- Agency billing
+- Client billing
+- Team permissions
+
+## White-Label Controls
+
+Allow eligible plans to configure:
+
+- Branding removal
+- Custom footer
+- Branded email templates
+- Custom domain
+- Branded dashboard
+- Agency support details
+
+Verify custom domain ownership.
+
+Automate certificate provisioning where infrastructure supports it.
+
+## Agency Security
+
+- Strict tenant isolation
+- Resource-level authorization
+- Agency-specific quotas
+- Separate billing records
+- Audit logs
+- Restricted support access
+
+An agency must never access another agency's private data.
+
+STARVNT staff access must be limited, authorized, and audited.
+
+---
+
+# 28. EVENT TRAVEL OS — HOSPITALITY AND LOGISTICS
+
+Create a dedicated travel and hospitality workspace.
+
+## Guest Travel
+
+- Arrival details
+- Departure details
+- Pickup requests
+- Airport transfers
+- Railway station transfers
+- Vehicle assignment
+- Driver assignment
+- Travel coordinator contact
+
+## Hotel Management
+
+- Hotel inventory
+- Room types
+- Room allocation
+- Check-in and checkout dates
+- Guest-room assignments
+- Special requests
+- Hotel contact information
+
+## Multi-Venue Management
+
+Support:
+
+- Multiple venues
+- Ceremony-specific venues
+- Venue directions
+- Parking information
+- Shuttle schedules
+- Interactive maps
+
+## Aura+ Travel Concierge
+
+Provide verified or host-approved information about:
+
+- Travel routes
+- Venue access
+- Accommodation
+- Pickup schedules
+- Local guidance
+
+Clearly distinguish live travel data from stored event instructions.
+
+Do not claim real hotel or transport availability without a configured authoritative integration.
+
+---
+
+# 29. PWA AND OFFLINE EVENT EXPERIENCE
+
+Build a Progressive Web App.
+
+Support:
+
+- Installable event experience
+- Web app manifest
+- Service worker
+- Offline event details
+- Offline schedule
+- Cached venue instructions
+- Offline digital passes
+- Network recovery
+
+Use selective caching.
+
+Never cache private guest data in shared public caches.
+
+## Offline Check-In
+
+Where enabled:
+
+- Download authorized event-specific check-in data.
+- Verify signed credentials.
+- Queue offline check-in records.
+- Synchronize when connectivity returns.
+- Detect duplicate records.
+- Resolve synchronization conflicts.
+
+Clearly indicate when offline information may be outdated.
+
+Offline validation cannot guarantee global duplicate prevention across disconnected devices.
+
+Provide an operational reconciliation workflow.
+
+---
+
+# 30. REAL MEDIA STORAGE AND PROCESSING
+
+Create a centralized media service.
+
+Support:
+
+- Images
+- Videos
+- Audio
+- Logos
+- Documents
+- Panoramic images
+- Approved 3D assets
+
+Implement:
+
+- Signed uploads
+- Multipart uploads where required
+- Upload progress
+- Retry
+- MIME-type validation
+- File signature validation
+- File size limits
+- Malware scanning
+- Image compression
+- Thumbnail generation
+- Video transcoding
+- Metadata removal where appropriate
+- Private and public asset permissions
+- Storage quotas
+- Asset deletion
+
+Use signed URLs for restricted media.
+
+Prevent unauthorized access through predictable file paths.
+
+Maintain original assets separately from AI-enhanced derivatives.
+
+Use background workers for resource-intensive processing.
+
+---
+
+# 31. LIVE PUBLISHING ENGINE
+
+Implement:
+
+Draft → Generating → Review → Ready → Published → Live → Completed → Archived.
+
+Also support:
+
+- Cancelled
+- Postponed
+- Unpublished
+- Scheduled publication
+
+Suggested domain architecture:
+
+- events.starvnt.com
+- studio.starvnt.com
+- admin.starvnt.com
+
+Public event URLs:
+
+events.starvnt.com/{event-slug}
+
+Localized URLs:
+
+events.starvnt.com/{event-slug}/bn
+
+events.starvnt.com/{event-slug}/hi
+
+events.starvnt.com/{event-slug}/en
+
+Support:
+
+- Unique slugs
+- Custom domains
+- Preview links
+- Public events
+- Unlisted events
+- Password protection
+- Guest-token access
+- Published revision history
+- Rollback
+- Website expiration
+- Republish
+- Unpublish
+
+Maintain independent draft and published snapshots.
+
+Publish approved revisions atomically.
+
+Do not expose incomplete edits on the live website.
+
+Generate server-rendered Open Graph metadata.
+
+Use only approved public photographs and event information in social previews.
+
+Do not expose private event information through metadata, search indexes, or CDN caches.
+
+---
+
+# 32. EVENT LIFECYCLE AUTOMATION
+
+## Before the Event
+
+Display:
+
+- Invitation
+- Countdown
+- RSVP
+- Registration
+- Planning instructions
+- Travel information
+- Venue details
+
+## During the Event
+
+Display:
+
+- Live schedule
+- Announcements
+- Check-in
+- Guest concierge
+- Live photo wall
+- Authorized live stream
+
+## After the Event
+
+Display:
+
+- Thank-you message
+- Memory gallery
+- Feedback
+- Highlights
+- Certificates
+- Approved future reminders
+
+Use canonical timestamps and authorized manual overrides.
+
+Do not fabricate live activity.
+
+Allow hosts to choose whether completed events remain available, become private, or expire.
+
+---
+
+# 33. PREMIUM CLIENT DASHBOARD
+
+Use STARVNT's luxury black-and-gold design language.
+
+## Navigation
+
+- Overview
+- My Events
+- Create Event
+- Aura+ AI
+- Event Studio
+- Translation Studio
+- GuestVerse
+- RSVP
+- Registration
+- Tickets
+- Memory Cloud
+- Live Command Center
+- Planning
+- Budget
+- Vendors
+- FTAura
+- Moniqui
+- Travel
+- Marketing
+- Analytics
+- Team
+- Billing
+- Settings
+
+Show only modules applicable to the selected event category, user permissions, and subscription plan.
+
+## Dashboard Information
+
+- Upcoming events
+- Draft events
+- Published events
+- Real RSVP totals
+- Registration capacity
+- Actual attendance
+- Translation status
+- Planning progress
+- Budget utilization
+- Vendor bookings
+- Payment status
+- Storage usage
+- Recent activity
+
+Provide contextual Aura+ AI actions.
+
+Avoid clutter and irrelevant navigation.
+
+---
+
+# 34. UI/UX DESIGN SYSTEM
+
+## STARVNT Brand Colors
+
+- Midnight Black: #0A0A0F
+- Deep Gold: #C6A64F
+- Cosmic Blue: #1E1E40
+- Soft White: #F5F5F5
+
+## Visual Direction
+
+- Luxury
+- Cinematic
+- Elegant futurism
+- Refined glassmorphism
+- Subtle cosmic details
+- Controlled animation
+- Premium typography
+- High readability
+
+## Typography
+
+Use appropriate combinations of:
+
+- Playfair Display
+- Inter
+- Noto Sans
+- Script-specific Noto fonts
+- Robust system fallbacks
+
+Guest websites must use the client's selected theme rather than forcing the dashboard's black-and-gold branding.
+
+## Accessibility
+
+Target WCAG 2.2 AA where applicable.
+
+Implement:
+
+- Keyboard navigation
+- Visible focus states
+- Semantic HTML
+- Screen-reader labels
+- Accessible forms
+- Color contrast
+- Reduced motion
+- Adjustable text sizes
+- RTL support
+- Language attributes
+
+Do not use decorative animations that block core functionality.
+
+---
+
+# 35. DATABASE ARCHITECTURE
+
+Use MongoDB with validated Mongoose schemas.
+
+Every tenant-owned record must include appropriate workspace ownership.
+
+## Identity and Tenancy
+
+- User
+- UserProfile
+- Workspace
+- WorkspaceMember
+- Agency
+- Role
+- Permission
+- Session
+- ConsentRecord
+- AuditLog
+
+## Events
+
+- Event
+- EventCategory
+- EventFieldDefinition
+- EventSection
+- EventSchedule
+- EventVenue
+- EventParticipant
+- EventRevision
+- PublishedEvent
+- EventTheme
+- ThemeVersion
+- EventLifecycle
+
+## AI and Localization
+
+- Locale
+- Translation
+- TranslationJob
+- ApprovedGlossary
+- AIConversation
+- AIJob
+- AIUsage
+- PromptVersion
+- KnowledgeDocument
+
+## Guests
+
+- Guest
+- GuestGroup
+- Invitation
+- GuestPermission
+- RSVP
+- Registration
+- GuestPass
+- SeatingAssignment
+- CheckIn
+
+## Media
+
+- MediaAsset
+- MediaAlbum
+- GuestUpload
+- GuestMessage
+- MediaProcessingJob
+- HighlightVideo
+- TimeCapsule
+
+## Operations
+
+- Task
+- StaffAssignment
+- Incident
+- Announcement
+- Budget
+- Expense
+- Milestone
+- Checklist
+
+## Vendors
+
+- Vendor
+- VendorService
+- VendorPortfolio
+- VendorAvailability
+- Quotation
+- VendorBooking
+- Contract
+- ServiceDeliverable
+- VendorReview
+- Dispute
+
+## Commerce
+
+- Product
+- ProductVariant
+- Inventory
+- Cart
+- Order
+- Payment
+- Refund
+- Invoice
+- TicketType
+- Ticket
+- GiftRegistry
+- ServiceAppointment
+
+## Travel
+
+- Hotel
+- RoomInventory
+- RoomAssignment
+- TravelItinerary
+- TransferRequest
+- VehicleAssignment
+
+## Corporate
+
+- Speaker
+- ConferenceSession
+- Sponsor
+- Exhibitor
+- ExhibitionBooth
+- Meeting
+- Poll
+- Question
+- Certificate
+- BusinessLead
+
+## Communications and Growth
+
+- Notification
+- MessageTemplate
+- MessageDelivery
+- Campaign
+- Referral
+- Affiliate
+- Commission
+- AnalyticsEvent
+
+## SaaS
+
+- Plan
+- Subscription
+- Entitlement
+- UsageRecord
+- CustomDomain
+- FeatureFlag
+
+Implement:
+
+- Compound indexes
+- Unique constraints
+- Pagination
+- Referential validation
+- TTL indexes where appropriate
+- Atomic updates
+- Transactions where necessary
+- Optimistic concurrency
+- Idempotency keys
+- Data retention policies
+- Controlled soft deletion
+- Permanent deletion workflows
+
+Store monetary amounts as integer minor units.
+
+Store canonical event timestamps with timezone information.
+
+Never duplicate canonical event facts independently for each language.
+
+---
+
+# 36. API ARCHITECTURE
+
+Use versioned REST APIs under /api/v1.
+
+## Authentication
+
+- POST /auth/register
+- POST /auth/login
+- POST /auth/logout
+- POST /auth/refresh
+- POST /auth/verify-email
+- POST /auth/forgot-password
+
+## Workspaces
+
+- GET /workspaces
+- POST /workspaces
+- GET /workspaces/:workspaceId
+- POST /workspaces/:workspaceId/members
+
+## Events
+
+- GET /events
+- POST /events
+- GET /events/:eventId
+- PATCH /events/:eventId
+- DELETE /events/:eventId
+
+## Editor
+
+- GET /events/:eventId/sections
+- POST /events/:eventId/sections
+- PATCH /events/:eventId/sections/:sectionId
+- POST /events/:eventId/revisions
+
+## AI
+
+- POST /ai/extract-event
+- POST /ai/conversation
+- POST /ai/transcribe
+- POST /ai/scan-document
+- POST /ai/generate-content
+- POST /ai/generate-theme
+- POST /ai/translate
+- POST /ai/recommend-vendors
+- POST /ai/plan-event
+
+## Translation
+
+- GET /events/:eventId/translations
+- PATCH /events/:eventId/translations/:translationId
+- POST /events/:eventId/translations/approve
+- GET /translation-jobs/:jobId
+
+## Publishing
+
+- POST /events/:eventId/preview
+- POST /events/:eventId/publish
+- POST /events/:eventId/unpublish
+- POST /events/:eventId/rollback
+
+## Media
+
+- POST /media/sign-upload
+- POST /media/confirm-upload
+- GET /media/:mediaId
+- DELETE /media/:mediaId
+
+## Guests
+
+- GET /events/:eventId/guests
+- POST /events/:eventId/guests
+- POST /events/:eventId/guests/import
+- POST /events/:eventId/invitations
+- GET /events/:eventId/rsvp
+
+## Operations
+
+- GET /events/:eventId/tasks
+- POST /events/:eventId/tasks
+- POST /events/:eventId/check-in
+- POST /events/:eventId/announcements
+
+## Vendors
+
+- GET /vendors
+- GET /vendors/:vendorId
+- POST /quotations
+- POST /vendor-bookings
+
+## Commerce
+
+- GET /products
+- POST /orders
+- POST /payments/create-order
+- POST /payments/verify
+- POST /webhooks/payments
+
+## Public
+
+- GET /public/events/:slug
+- GET /public/events/:slug/locales/:locale
+- POST /public/events/:slug/rsvp
+- POST /public/events/:slug/register
+- POST /public/events/:slug/messages
+- POST /public/events/:slug/concierge
+
+Implement additional documented APIs for all enabled modules.
+
+Use consistent error structures, request IDs, pagination, validation, authorization, and rate limiting.
+
+Never return private database fields through public endpoints.
+
+---
+
+# 37. REAL-TIME AND BACKGROUND PROCESSING
+
+Use Socket.IO for authorized real-time updates.
+
+Support event-specific and workspace-specific channels.
+
+Real-time events may include:
+
+- RSVP created
+- Registration confirmed
+- Guest checked in
+- Schedule updated
+- Announcement published
+- Media approved
+- Translation completed
+- Task updated
+- Vendor status changed
+
+Authorize every socket connection and room subscription.
+
+Use Redis-based coordination when deploying multiple instances.
+
+## Background Queues
+
+- Translation jobs
+- AI generation jobs
+- Media processing
+- Video rendering
+- Email delivery
+- WhatsApp delivery
+- SMS delivery
+- Scheduled publication
+- Reminder delivery
+- Analytics aggregation
+- Certificate generation
+- Data export
+- Data deletion
+
+Use:
+
+- Retry policies
+- Dead-letter handling
+- Idempotency
+- Job status tracking
+- Concurrency limits
+- Backpressure
+- Cancellation where supported
+
+Use transactional outbox patterns where reliable coordination between database changes and asynchronous jobs is necessary.
+
+---
+
+# 38. ANALYTICS AND INTELLIGENCE
+
+Create privacy-conscious first-party analytics.
+
+Track actual:
+
+- Website visits
+- Approximate unique visits
+- Language selection
+- RSVP conversion
+- Registration conversion
+- Ticket sales
+- Attendance
+- Check-ins
+- Share interactions
+- Vendor inquiries
+- Commerce orders
+- Referral conversions
+- Media engagement
+
+Provide:
+
+- Event analytics
+- Workspace analytics
+- Agency analytics
+- Language performance
+- Guest attendance reports
+- Revenue reports
+- Budget reports
+- Marketing attribution
+- Sponsor reports
+
+Clearly document measurement limitations.
+
+Avoid unnecessary personal information collection.
+
+Aura+ AI may summarize verified analytics.
+
+Never fabricate metrics or present predictions as measured results.
+
+---
+
+# 39. SUBSCRIPTION AND ENTITLEMENT ENGINE
+
+Support configurable plans:
+
+- Free
+- Essential
+- Premium
+- Luxury
+- Corporate
+- Agency
+- Enterprise
+
+Administrators must configure actual pricing.
+
+Entitlements may include:
+
+- Number of events
+- Number of languages
+- AI usage
+- Storage
+- Premium themes
+- Custom domains
+- Branding removal
+- Guest capacity
+- Ticketing
+- Check-in
+- Advanced analytics
+- Memory Cloud
+- Team members
+- White-label functionality
+
+Enforce restrictions on the backend.
+
+Support:
+
+- Subscription lifecycle
+- Billing intervals
+- Trial configuration
+- Upgrade
+- Downgrade
+- Cancellation
+- Renewal
+- Payment failure
+- Usage monitoring
+- Grace periods
+
+Do not remove access to legally required billing records or user data exports solely because a subscription expires.
+
+---
+
+# 40. SUPER ADMIN CONTROL CENTER
+
+Create a separate privileged administration application.
+
+Modules:
+
+- User management
+- Agency management
+- Workspace management
+- Event management
+- Category registry
+- Theme management
+- Language management
+- AI provider configuration
+- AI cost monitoring
+- Vendor verification
+- Vendor moderation
+- Commerce management
+- Payment monitoring
+- Subscription management
+- Media moderation
+- Custom domains
+- Feature flags
+- Abuse reports
+- System health
+- Audit logs
+- Security alerts
+- Backup status
+
+Implement least-privilege access.
+
+Require additional authentication for sensitive operations.
+
+Audit privileged actions.
+
+Never expose raw credentials or payment secrets.
+
+Support authorized, time-limited customer support access with audit records.
+
+---
+
+# 41. SECURITY, PRIVACY AND COMPLIANCE
+
+Implement security throughout the application.
+
+## Application Security
+
+- Password hashing
+- Secure cookies
+- CSRF protection
+- XSS prevention
+- Content Security Policy
+- Strict CORS
+- NoSQL injection prevention
+- SSRF protection
+- Request validation
+- Rate limiting
+- Brute-force protection
+- File upload validation
+- Webhook signature verification
+- Secure session management
+
+## Tenant Security
+
+- Workspace-scoped queries
+- Resource ownership verification
+- Permission checks
+- Secure media access
+- Cache isolation
+- AI retrieval isolation
+- Socket room authorization
+- Background job authorization
+
+## Privacy
+
+- Explicit publication approval
+- Guest consent
+- Media consent
+- Data export
+- Account deletion
+- Event deletion
+- Configurable retention
+- Private event access
+- Communication opt-outs
+- Children's data safeguards
+- Optional biometric feature safeguards
+
+Evaluate applicable Indian data protection requirements and other jurisdiction-specific obligations before production deployment.
+
+Do not claim legal compliance solely because technical controls exist.
+
+## AI Security
+
+- Prompt injection resistance
+- Tool permission boundaries
+- Structured output validation
+- Private-data filtering
+- Provider data-processing configuration
+- Human approval for consequential actions
+
+## Payment Security
+
+- Provider-hosted checkout
+- Signed webhooks
+- Idempotency
+- Reconciliation
+- No raw card storage
+
+Conduct a dedicated security review before public launch.
+
+---
+
+# 42. PERFORMANCE, SEO AND ACCESSIBILITY
+
+Implement:
+
+- Server-side rendering
+- Optimized public event pages
+- Responsive images
+- Lazy loading
+- Code splitting
+- CDN delivery
+- Font optimization
+- Cache invalidation
+- Loading states
+- Error boundaries
+- Graceful network recovery
+
+## SEO
+
+- Localized page titles
+- Meta descriptions
+- Open Graph metadata
+- Canonical URLs
+- Hreflang
+- Structured event data where applicable
+- Public event sitemaps
+- Robots controls
+
+Private and unlisted events must not appear in public sitemaps.
+
+Noindex is not a substitute for authentication.
+
+## Performance Targets
+
+Aim for:
+
+- LCP at or below 2.5 seconds
+- INP at or below 200 milliseconds
+- CLS at or below 0.1
+
+Evaluate targets using representative mobile devices and real network conditions.
+
+Do not claim these targets have been achieved without measurement.
+
+---
+
+# 43. REPOSITORY ARCHITECTURE
+
+Use a maintainable monorepo or equivalent existing repository structure.
+
+starvnt-eventverse/
+
+- apps/
+  - web/
+  - api/
+  - worker/
+  - admin/
+  - mobile/
+- packages/
+  - ui/
+  - types/
+  - validation/
+  - auth/
+  - event-schema/
+  - theme-engine/
+  - localization/
+  - ai-gateway/
+  - guest-engine/
+  - media-engine/
+  - payments/
+  - communications/
+  - analytics/
+  - shared-config/
+- infrastructure/
+- scripts/
+- tests/
+- docs/
+- docker-compose.yml
+- .env.example
+- README.md
+
+Separate business logic from controllers and UI components.
+
+Use shared schemas and types.
+
+Avoid duplicating domain logic across applications.
+
+Document architectural decisions.
+
+---
+
+# 44. ENVIRONMENT CONFIGURATION
+
+Provide a complete .env.example with documented placeholders.
+
+Core configuration:
+
+- NODE_ENV
+- APP_URL
+- API_URL
+- PUBLIC_EVENT_DOMAIN
+- MONGODB_URI
+- REDIS_URL
+- JWT_SECRET
+- SESSION_SECRET
+
+Authentication:
+
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- OTP_PROVIDER credentials
+
+AI:
+
+- AI_PROVIDER
+- OPENAI_API_KEY
+- GEMINI_API_KEY
+- TRANSLATION_PROVIDER credentials
+- SPEECH_PROVIDER credentials
+
+Media:
+
+- CLOUDINARY credentials or S3 credentials
+- CDN_URL
+
+Communication:
+
+- EMAIL_PROVIDER credentials
+- WHATSAPP_BUSINESS credentials
+- SMS_PROVIDER credentials
+- PUSH_NOTIFICATION credentials
+
+Payments:
+
+- PAYMENT_PROVIDER
+- PAYMENT_API_KEY
+- PAYMENT_API_SECRET
+- PAYMENT_WEBHOOK_SECRET
+
+Infrastructure:
+
+- ERROR_MONITORING_DSN
+- LOG_LEVEL
+- ALLOWED_ORIGINS
+
+Validate required configuration at startup.
+
+Keep all production secrets outside source control.
+
+Disable optional modules when their required credentials are unavailable.
+
+---
+
+# 45. EXTERNAL INTEGRATION STRATEGY
+
+Implement adapter interfaces for:
+
+- STARVNT existing authentication
+- STARVNT vendor marketplace
+- FTAura services
+- Moniqui Heritage catalog
+- AI providers
+- Translation providers
+- Speech providers
+- Media storage
+- WhatsApp
+- Email
+- SMS
+- Payments
+- Maps
+- Shipping
+- Live streaming
+- Video processing
+- Monitoring
+
+For each integration document:
+
+- Required credentials
+- Authentication method
+- API contract
+- Data mapping
+- Webhook requirements
+- Failure behavior
+- Rate limits
+- Cost considerations
+- Privacy requirements
+- Test procedure
+
+Do not assume that a brand's website or subdomain provides a usable API.
+
+Require verified integration contracts.
+
+---
+
+# 46. TESTING AND QUALITY ASSURANCE
+
+Implement:
+
+- Unit tests
+- Integration tests
+- API tests
+- Database tests
+- End-to-end browser tests
+- Authentication tests
+- Authorization tests
+- Tenant isolation tests
+- AI output validation tests
+- Translation consistency tests
+- Media upload tests
+- Payment webhook tests
+- Queue processing tests
+- Accessibility tests
+- Mobile compatibility tests
+- Load tests
+- Security tests
+- Backup restoration tests
+
+Use isolated test databases and provider sandbox environments.
+
+Test fixtures are permitted only in controlled test environments.
+
+Never seed fictional client data into production.
+
+## Critical Acceptance Scenarios
+
+1. A real client registers.
+2. The client creates a wedding using English information.
+3. Aura+ AI generates Bengali content.
+4. The client corrects local-script name spellings.
+5. Real photographs are uploaded.
+6. The client approves and publishes the website.
+7. Guests access the published Bengali website.
+8. Guests switch to Hindi or another approved language.
+9. RSVP responses persist in the database.
+10. All languages share the same guest capacity.
+11. A corporate event uses corporate-specific fields.
+12. A birthday uses birthday-specific sections.
+13. Guest-specific permissions prevent unauthorized access.
+14. A real QR pass can be verified.
+15. Duplicate online check-ins are prevented.
+16. Offline check-ins reconcile correctly.
+17. A vendor quotation can become an authorized booking.
+18. A payment is confirmed only after valid verification.
+19. A real guest photograph appears after moderation.
+20. AI-generated content requires approval before publishing.
+21. A failed translation preserves the existing published version.
+22. A changed English field invalidates affected translations.
+23. An agency cannot access another agency's data.
+24. Unpublishing removes public access.
+25. Deleted private media becomes inaccessible.
+26. Application restarts do not destroy saved information.
+27. Backup restoration succeeds.
+28. All critical workflows function on mobile browsers.
+
+Do not declare production readiness while critical tests are failing.
+
+---
+
+# 47. DEPLOYMENT AND DEVOPS
+
+Create separate environments:
+
+- Local development
+- Testing
+- Staging
+- Production
+
+Implement:
+
+- Docker-based development
+- CI/CD pipelines
+- Automated linting
+- Type checking
+- Automated testing
+- Build verification
+- Database migration scripts
+- Deployment health checks
+- Rollback procedures
+- Secret management
+- HTTPS
+- CDN configuration
+- Backup scheduling
+- Monitoring
+- Incident response documentation
+
+Provide:
+
+- Local setup commands
+- Environment setup instructions
+- Staging deployment instructions
+- Production deployment instructions
+- DNS configuration instructions
+- Custom domain instructions
+- Worker deployment instructions
+- Backup and restore instructions
+
+Do not deploy publicly without explicit authorization.
+
+---
+
+# 48. SCALABILITY AND RELIABILITY
+
+Design for independent scaling of:
+
+- Public website rendering
+- Authenticated API traffic
+- AI workers
+- Translation workers
+- Media processing
+- Communication workers
+- Real-time connections
+
+Implement:
+
+- Database indexes
+- Connection pooling
+- Pagination
+- Cache strategies
+- Queue backpressure
+- Workspace quotas
+- Resource limits
+- Rate limiting
+- Circuit breakers
+- Graceful degradation
+
+Define measurable service objectives.
+
+Proposed initial targets:
+
+- 99.9% monthly availability for core published-event delivery
+- Documented backup recovery objectives
+- Reliable processing of asynchronous jobs
+- No unauthorized cross-tenant data access
+
+Validate capacity through actual load testing.
+
+Do not claim support for millions of users without evidence.
+
+---
+
+# 49. PHASED IMPLEMENTATION ROADMAP
+
+## Phase 0: Existing System Audit
+
+- Inspect repository
+- Map existing services
+- Review authentication
+- Review database
+- Review vendor integrations
+- Identify missing credentials
+- Establish architecture
+- Define acceptance criteria
+
+## Phase 1: Core Foundation
+
+- Unified authentication
+- Workspace isolation
+- Universal event registry
+- English-first event forms
+- Real database persistence
+- Client dashboard
+
+## Phase 2: EventVerse Studio
+
+- Dynamic sections
+- Real media uploads
+- Theme engine
+- Visual editor
+- Draft revisions
+- Responsive previews
+
+## Phase 3: Aura+ AI Language OS
+
+- AI gateway
+- Conversational builder
+- Voice-to-event
+- Invitation scanner
+- Translation pipeline
+- Translation review
+- Locale delivery
+
+## Phase 4: Live Publishing
+
+- Public event renderer
+- Unique URLs
+- Privacy controls
+- Published revisions
+- Server-rendered metadata
+- QR codes
+- WhatsApp sharing
+
+## Phase 5: GuestVerse
+
+- Guest management
+- Personalized invitations
+- RSVP
+- Registration
+- Digital guest passports
+- QR check-in
+- AI concierge
+
+## Phase 6: Planning and Operations
+
+- Budget management
+- Tasks
+- Staff management
+- Seating
+- Live Command Center
+- Travel management
+- Hotel allocation
+
+## Phase 7: Communication and Corporate
+
+- Messaging integrations
+- Scheduled reminders
+- Corporate agenda
+- Delegate management
+- Networking
+- Polls
+- Q&A
+- Certificates
+
+## Phase 8: Marketplace and Commerce
+
+- Vendor marketplace
+- Quotations
+- Bookings
+- FTAura
+- Moniqui Heritage
+- Ticketing
+- Payments
+
+## Phase 9: Memory and Immersive Experiences
+
+- Memory Cloud
+- Guest media
+- Voice blessings
+- Video wishes
+- AI highlight reels
+- Cinematic experiences
+- 3D
+- Optional AR
+- 360-degree tours
+
+## Phase 10: SaaS and Growth
+
+- Subscriptions
+- Entitlements
+- White-label agencies
+- Custom domains
+- Referral system
+- Affiliate system
+- Marketing studio
+- Public event discovery
+
+## Phase 11: PWA and Mobile
+
+- PWA installation
+- Offline event access
+- Offline passes
+- Offline check-in
+- React Native Expo application
+
+## Phase 12: Production Hardening
+
+- Security review
+- Privacy review
+- Performance testing
+- Load testing
+- Accessibility review
+- Backup restoration
+- Monitoring
+- Deployment readiness
+
+Keep the application runnable after every phase.
+
+Do not implement every module simultaneously.
+
+Use feature flags for incomplete or externally dependent modules.
+
+---
+
+# 50. FINAL DELIVERY CONTRACT
+
+Deliver:
+
+- Complete frontend source code
+- Complete backend source code
+- Database schemas
+- API documentation
+- Authentication
+- Authorization
+- Event category registry
+- Dynamic form engine
+- Aura+ AI gateway
+- Conversational builder
+- Voice builder
+- Document scanner
+- Multilingual translation engine
+- Translation review studio
+- Theme engine
+- Visual website editor
+- Real media management
+- Live publishing
+- Personalized guest invitations
+- RSVP and registration
+- QR check-in
+- AI concierge
+- Memory Cloud
+- Live Command Center
+- Smart communications
+- Corporate and MICE modules
+- Vendor marketplace
+- Planning and budget management
+- FTAura commerce
+- Moniqui commerce
+- Ticketing and payments
+- Growth and referrals
+- White-label agency platform
+- Travel and hospitality
+- PWA
+- Offline functionality
+- Super Admin dashboard
+- Automated tests
+- Deployment configuration
+- Security documentation
+- Environment configuration
+- Operational documentation
+
+For every completed phase report:
+
+1. Files created.
+2. Files modified.
+3. Database changes.
+4. API endpoints implemented.
+5. UI functionality implemented.
+6. External integrations configured.
+7. Commands to run.
+8. Tests executed.
+9. Actual test results.
+10. Known limitations.
+11. Remaining blockers.
+12. Next implementation phase.
+
+Never claim a feature is working unless it has been implemented and tested.
+
+If credentials, domain ownership, external APIs, hosting, or provider approvals are unavailable, report the exact blocker.
+
+Do not replace missing production integrations with mock functionality.
+
+Do not publish private client information or deploy publicly without authorization.
+
+The final product must be a real, extensible, secure, multilingual Event Operating System.
+
+**STARVNT EventVerse AI 3.0**
+
+**Powered by Aura+ Intelligence**
+
+**Every Event. Every Language. One Ecosystem.**
+
+**StarVnt Entertainment**
+
+Begin with Phase 0. Inspect the existing repository, produce the architecture and implementation plan, identify blockers, and then implement the core foundation. Continue phase by phase, preserving verified working functionality.
