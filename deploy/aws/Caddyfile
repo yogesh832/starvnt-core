@@ -61,6 +61,26 @@ app.starvnt.com {
 
 # The customer release is built independently from the customer branch.
 starvnt.com, www.starvnt.com, customer-preview.starvnt.com {
+  # Marketing stays on the brand site; the application has its own origin.
+  @invitationLanding path /invitation /invitation/
+  handle @invitationLanding {
+    root * /srv/customer/current
+    rewrite * /invitation/index.html
+    header Cache-Control "no-cache"
+    file_server
+  }
+  @weddingOffers path /offers /offers/
+  handle @weddingOffers {
+    root * /srv/customer/current
+    rewrite * /offers/index.html
+    header Cache-Control "no-cache"
+    file_server
+  }
+  @legacyInvitationRoot path /invite /invite/
+  redir @legacyInvitationRoot /invitation permanent
+  handle_path /invite/* {
+    redir https://invitation.starvnt.com{uri} permanent
+  }
   @www host www.starvnt.com
   redir @www https://starvnt.com{uri} permanent
   @preview host customer-preview.starvnt.com
@@ -84,4 +104,9 @@ starvnt.com, www.starvnt.com, customer-preview.starvnt.com {
     header Cache-Control "no-cache"
     file_server
   }
+}
+
+invitation.starvnt.com {
+  encode zstd gzip
+  reverse_proxy invitation:3000
 }
