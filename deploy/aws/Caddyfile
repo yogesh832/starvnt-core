@@ -61,6 +61,11 @@ app.starvnt.com {
 
 # The customer release is built independently from the customer branch.
 starvnt.com, www.starvnt.com, customer-preview.starvnt.com {
+  @invitationApp path /invite /invite/*
+  handle @invitationApp {
+    reverse_proxy invitation:3000
+  }
+
   @www host www.starvnt.com
   redir @www https://starvnt.com{uri} permanent
   @preview host customer-preview.starvnt.com
