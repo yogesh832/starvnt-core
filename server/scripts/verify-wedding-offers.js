@@ -73,9 +73,9 @@ try {
   await page.getByRole('button', { name: 'Verify Email', exact: true }).click();
   await page.getByPlaceholder('Enter your password').fill(password);
   await page.getByRole('button', { name: 'Continue Sign In', exact: true }).click();
-  await page.waitForURL('**/offers#registration');
+  await page.waitForURL(/\/offers\/?#registration$/);
   await page.locator('#coupon-form').waitFor({ state: 'visible' });
-  check('Actual OTP + password login returns to Customer Offers, without invitation redirect', new URL(page.url()).pathname, '/offers');
+  check('Actual OTP + password login returns to Customer Offers, without invitation redirect', new URL(page.url()).pathname.replace(/\/$/, ''), '/offers');
   await page.locator('#coupon-accept').check();
   await page.getByRole('button', { name: 'Generate my Coupon ID', exact: true }).click();
   await page.locator('#coupon-receipt strong').waitFor();
