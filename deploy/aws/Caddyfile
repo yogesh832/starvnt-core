@@ -61,6 +61,21 @@ app.starvnt.com {
 
 # The customer release is built independently from the customer branch.
 starvnt.com, www.starvnt.com, customer-preview.starvnt.com {
+  # Keep Customer marketing routes independent of the invitation application.
+  @weddingOffers path /offers /offers/
+  handle @weddingOffers {
+    root * /srv/customer/current
+    rewrite * /offers/index.html
+    header Cache-Control "no-cache"
+    file_server
+  }
+  @invitationLanding path /invitation /invitation/
+  handle @invitationLanding {
+    root * /srv/customer/current
+    rewrite * /invitation/index.html
+    header Cache-Control "no-cache"
+    file_server
+  }
   @invitationApp path /invite /invite/*
   handle @invitationApp {
     reverse_proxy invitation:3000
