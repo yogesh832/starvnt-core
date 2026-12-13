@@ -39,6 +39,7 @@
       line('p', 'Continue with an office wedding consultation, written quotation, booking and payment. This receipt does not mean a booking is paid.');
     }
     line('p', 'Bring this Coupon ID to STARVNT ENTERTAINMENT, 448, Michael Nagar, Madhyamgram, Kolkata – 700133. Non-transferable; no cash exchange.');
+    const next = document.createElement('a'); next.href = '/?plan=true'; next.className = 'offer-button secondary'; next.textContent = 'Plan your wedding / consultation'; receipt.appendChild(next);
     message.textContent = 'Your saved Customer coupon is up to date.';
   }
   async function load() {
