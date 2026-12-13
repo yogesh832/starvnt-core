@@ -14,6 +14,8 @@ const audit = (req, action, details) => ({ action, at: new Date(), actor: req.ad
 const receipt = doc => doc ? ({ code: doc.code, status: doc.status, revision: doc.revision, createdAt: doc.createdAt, termsVersion: doc.termsVersion, verifiedAt: doc.verification?.at || null, reward: doc.reward ? { ...doc.reward, actor: undefined } : null }) : null;
 async function campaign() {
   await ready();
+  const existing = await WeddingOfferCampaign.findOne({ key: CAMPAIGN });
+  if (existing) return existing;
   try { return await WeddingOfferCampaign.findOneAndUpdate({ key: CAMPAIGN }, { $setOnInsert: { key: CAMPAIGN, registrationOpen: true } }, { upsert: true, new: true }); }
   catch (error) { if (error.code !== 11000) throw error; return WeddingOfferCampaign.findOne({ key: CAMPAIGN }); }
 }
