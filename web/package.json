@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:offers": "node scripts/build-offers-page.mjs",
     "test": "node --experimental-strip-types --test test/*.test.js",
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build-offers-page.mjs && vite build",
     "build:vendor": "vite build --mode vendor",
     "dev:vendor": "vite --mode vendor",
     "preview": "vite preview",

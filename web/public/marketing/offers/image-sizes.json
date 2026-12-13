@@ -1,0 +1,66 @@
+{
+  "hero": {
+    "wedding-coupon-consultation-480.avif": {
+      "bytes": 13843,
+      "width": 480,
+      "height": 320
+    },
+    "wedding-coupon-consultation-480.webp": {
+      "bytes": 29228,
+      "width": 480,
+      "height": 320
+    },
+    "wedding-coupon-consultation-800.avif": {
+      "bytes": 29695,
+      "width": 800,
+      "height": 533
+    },
+    "wedding-coupon-consultation-800.webp": {
+      "bytes": 62526,
+      "width": 800,
+      "height": 533
+    },
+    "wedding-coupon-consultation-1200.avif": {
+      "bytes": 54666,
+      "width": 1200,
+      "height": 800
+    },
+    "wedding-coupon-consultation-1200.webp": {
+      "bytes": 113636,
+      "width": 1200,
+      "height": 800
+    }
+  },
+  "cards": {
+    "wedding-photography-480.webp": {
+      "bytes": 22586,
+      "width": 480,
+      "height": 358
+    },
+    "wedding-photography-800.webp": {
+      "bytes": 43970,
+      "width": 800,
+      "height": 597
+    },
+    "wedding-celebration-480.webp": {
+      "bytes": 43300,
+      "width": 480,
+      "height": 358
+    },
+    "wedding-celebration-800.webp": {
+      "bytes": 102922,
+      "width": 800,
+      "height": 597
+    },
+    "wedding-stage-decor-480.webp": {
+      "bytes": 46738,
+      "width": 480,
+      "height": 358
+    },
+    "wedding-stage-decor-800.webp": {
+      "bytes": 115442,
+      "width": 800,
+      "height": 597
+    }
+  }
+}
