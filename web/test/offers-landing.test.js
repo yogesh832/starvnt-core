@@ -21,7 +21,7 @@ test('offers HTML has one canonical, factual schema, conditions and the current 
 });
 
 test('generated page, assets, section links and final CTA destinations remain consistent', () => {
-  assert.equal(readFileSync(new URL('offers/index.html', publicRoot), 'utf8'), html, 'Run npm run build:offers after editing content');
+  assert.equal(readFileSync(new URL('offers/index.html', publicRoot), 'utf8').replace(/\r\n/g, '\n'), html.replace(/\r\n/g, '\n'), 'Run npm run build:offers after editing content');
   for (const match of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?"/g)) {
     if (/\.(avif|webp|jpg|png|css|js)$/.test(match[1])) assert.ok(existsSync(new URL(match[1].slice(1), publicRoot)), match[1]);
   }
