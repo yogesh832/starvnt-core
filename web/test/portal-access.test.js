@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptPortalSession, portalLoginUrl, portalPayload, PORTAL_SURFACE } from '../src/lib/portalAccess.js';
+import { acceptPortalSession, portalNextPath, portalLoginUrl, portalPayload, PORTAL_SURFACE } from '../src/lib/portalAccess.js';
 import { readFileSync } from 'node:fs';
 const apiSource = readFileSync(new URL('../src/lib/api.js', import.meta.url), 'utf8')
   .replace('"./portalAccess.js"', JSON.stringify(new URL('../src/lib/portalAccess.js', import.meta.url).href))
@@ -47,4 +47,13 @@ test('Partner login replaces the retired domain even when an old deployment sett
   assert.equal(portalLoginUrl('VENDOR', {}), 'https://partner.starvnt.com/login');
   assert.equal(portalLoginUrl('VENDOR', { VENDOR: 'https://vendor.starvnt.com/login?token=old#fragment' }), 'https://partner.starvnt.com/login');
   assert.equal(portalLoginUrl('VENDOR', { VENDOR: 'javascript:alert(1)' }), 'https://partner.starvnt.com/login');
+});
+
+
+test('Customer login returns only to local Offers or Customer routes; Partner routing stays scoped', () => {
+  assert.equal(portalNextPath('/offers#registration', 'CUSTOMER'), '/offers#registration');
+  assert.equal(portalNextPath('/offers/?tab=coupon#registration', 'CUSTOMER'), '/offers/?tab=coupon#registration');
+  for (const path of ['https://evil.test/offers', '//evil.test/offers', '/offers-evil', '/invitation', '/vendor', '/offers/other', '/offers\\evil']) assert.equal(portalNextPath(path, 'CUSTOMER'), '/customer');
+  assert.equal(portalNextPath('/offers#registration', 'VENDOR'), '/vendor');
+  assert.equal(portalNextPath('/customer/events', 'CUSTOMER'), '/customer/events');
 });

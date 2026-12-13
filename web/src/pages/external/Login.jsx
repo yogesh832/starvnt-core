@@ -113,7 +113,9 @@ export default function ExternalLogin() {
 
 
   function redirectAfterAuth() {
-    navigate(portalNextPath(nextPath), { replace: true });
+    const destination = portalNextPath(nextPath);
+    if (/^\/offers(?:[/?#]|$)/.test(destination)) window.location.replace(destination);
+    else navigate(destination, { replace: true });
   }
 
   useEffect(() => {
