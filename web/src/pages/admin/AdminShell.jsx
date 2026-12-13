@@ -25,6 +25,7 @@ const ModuleTable = lazy(() => import('./ModuleTable.jsx'));
 const UsersAccess = lazy(() => import('./UsersAccess.jsx'));
 const AuditLogs = lazy(() => import('./AuditLogs.jsx'));
 const Operations = lazy(() => import('./Operations.jsx'));
+const WeddingOffers = lazy(() => import('./WeddingOffers.jsx'));
 const Finance = lazy(() => import('./Finance.jsx'));
 
 /**
@@ -41,6 +42,7 @@ const MODULES = [
   { path: 'vendor-compliance', label: 'Vendor compliance', icon: 'documents', anyOf: ['vendorCompliance.read'] },
   { path: 'events', label: 'Events', icon: 'events', anyOf: ['events.read'] },
   { path: 'bookings', label: 'Bookings', icon: 'bookings', anyOf: ['bookings.read'] },
+  { path: 'wedding-offers', label: 'Wedding Lucky Coupons', icon: 'star', anyOf: ['financeCoupons.read', 'financeCoupons.manage'] },
   { path: 'finance', label: 'Finance', icon: 'payments', anyOf: ['payments.read', 'settlements.read', 'financePolicies.read', 'financeCoupons.read', 'settings.read'] },
   { path: 'execution', label: 'Service review', icon: 'bookings', anyOf: ['operations.read', 'operations.manage', 'bookings.read', 'settlements.read', 'payments.refund', 'settlements.release', 'settlements.approve'] },
   { path: 'crm', label: 'Revenue CRM', icon: 'customers', anyOf: ['leads.read'] },
@@ -60,7 +62,7 @@ const MODULES = [
 
 
 const MAIN_ADMIN_SECTIONS = [
-  { label: 'Workspace', paths: ['dashboard', 'customers', 'vendors', 'events', 'bookings', 'finance'] },
+  { label: 'Workspace', paths: ['dashboard', 'customers', 'vendors', 'events', 'bookings', 'finance', 'wedding-offers'] },
   { label: 'Administration', paths: ['users', 'audit', 'settings'] },
 ];
 const SEARCHABLE_MODULES = ['vendors', 'customers', 'events', 'bookings'];
@@ -396,6 +398,7 @@ export default function AdminShell() {
                 <Route path="vendor-compliance" element={<VendorCompliance />} />
                 <Route path="events" element={<ModuleTable kind="events" />} />
                 <Route path="bookings" element={<ModuleTable kind="bookings" />} />
+                <Route path="wedding-offers" element={<WeddingOffers />} />
                 <Route path="finance" element={<Finance />} />
                 <Route path="payments" element={<Navigate to="/admin/finance" replace />} />
                 <Route path="operations" element={<Operations />} />

@@ -1,3 +1,4 @@
+import { publicOffersRoutes, customerOffersRoutes, adminOffersRoutes } from './offers/routes.js';
 import { nearbyCustomerRoutes, nearbyVendorRoutes, nearbyAdminRoutes } from './locationCommerce/routes.js';
 import revenueCrmRoutes from './admin/routes/revenueCrm.routes.js';
 import growthProspectRoutes from './admin/routes/growthProspects.routes.js';
@@ -112,6 +113,9 @@ export function createApp() {
 
   // ── EXTERNAL domain: single auth for Customers + Vendors ──────────────────
   app.use('/api/auth', externalAuthRoutes);
+  app.use('/api/wedding-offers', publicOffersRoutes);
+  app.use('/api/customer/wedding-offers', customerOffersRoutes);
+  if (process.env.NODE_ENV !== 'production' || process.env.ADMIN_PANEL_ENABLED === 'true') app.use('/api/admin/wedding-offers', adminOffersRoutes);
   app.use('/api/push', pushRoutes('external'));
   app.use('/api/admin/push', pushRoutes('admin'));
 
