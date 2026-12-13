@@ -23,7 +23,7 @@ const { hashPassword } = await import('../src/external/utils/password.js');
 const { WeddingOfferRegistration } = await import('../src/offers/models.js');
 const servers = []; let mongo, browser;
 const report = { environment: 'Ephemeral MongoDB, isolated local SMTP, real API and production Customer + Partner builds', checks: [] };
-const check = (name, value, expected) => { assert.deepEqual(value, expected, name); report.checks.push(name); };
+const check = (name, value, expected) => { assert.deepEqual(value, expected, name); report.checks.push(name); console.log(`PASS: ${name}`); };
 const listen = async (server, port) => { servers.push(server); await new Promise((done, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', done); }); };
 try {
   // Minimal SMTP sink; accepts only synthetic local messages, never forwards mail.
@@ -100,7 +100,7 @@ try {
   check('Office verification is a separate saved transition', (await WeddingOfferRegistration.findOne({ code: coupon })).status, 'VERIFIED');
   await page.getByRole('button', { name: 'Refresh my coupon', exact: true }).click();
   await page.getByText('Office verified · Awaiting an approved reward and separate office redemption.', { exact: true }).waitFor();
-  await staffPage.getByLabel('Benefit', { exact: true }).selectOption('package');
+  await staffPage.getByLabel('Benefit', { exact: false }).selectOption('package');
   await staffPage.getByLabel('Approved discount %').fill('40');
   await staffPage.getByLabel('Exact eligible services / package and inclusions').fill('QA selected wedding photography package only.');
   await staffPage.getByLabel('Written exclusions', { exact: false }).fill('Selected services only. Travel and taxes excluded. Full written quotation required.');
