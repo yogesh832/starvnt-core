@@ -211,6 +211,11 @@ async function createSession(user, req, accountType = user.accountType) {
     accountType,
   });
   user.$locals.activeAccountType = accountType;
+  return { session, refreshToken };
+}
+
+async function startInteractiveSession(user, req, accountType = user.accountType) {
+  const { session, refreshToken } = await createSession(user, req, accountType);
   const firstName = String(user.name || "").trim().split(/\s+/)[0];
   const nameSuffix = firstName ? `, ${firstName}` : "";
   try {
@@ -403,7 +408,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
       await user.save();
     }
 
-    const { session, refreshToken } = await createSession(user, req);
+    const { session, refreshToken } = await startInteractiveSession(user, req);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res
       .status(201)
@@ -471,7 +476,7 @@ router.post("/login", authLimiter, async (req, res, next) => {
     user.lastLoginAt = new Date();
     await user.save();
 
-    const { session, refreshToken } = await createSession(user, req, signInAs);
+    const { session, refreshToken } = await startInteractiveSession(user, req, signInAs);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res.json({ ...issueTokens(user, session), user: user.toSafeJSON() });
   } catch (err) {
@@ -570,7 +575,7 @@ router.post("/google", authLimiter, async (req, res, next) => {
       return res.status(401).json({ error: "ACCOUNT_DISABLED" });
     }
 
-    const { session, refreshToken } = await createSession(user, req, signInAs);
+    const { session, refreshToken } = await startInteractiveSession(user, req, signInAs);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res.json({ ...issueTokens(user, session), user: user.toSafeJSON() });
   } catch (err) {
@@ -730,7 +735,7 @@ router.post("/password/set", authLimiter, async (req, res, next) => {
     user.lastLoginAt = new Date();
     await user.save();
 
-    const { session, refreshToken } = await createSession(user, req, signInAs);
+    const { session, refreshToken } = await startInteractiveSession(user, req, signInAs);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res.json({ ...issueTokens(user, session), user: user.toSafeJSON() });
   } catch (err) {
@@ -904,7 +909,7 @@ router.post("/otp/verify", authLimiter, async (req, res, next) => {
       return res.status(401).json({ error: "ACCOUNT_DISABLED" });
     }
 
-    const { session, refreshToken } = await createSession(user, req, signInAs);
+    const { session, refreshToken } = await startInteractiveSession(user, req, signInAs);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res.json({ ...issueTokens(user, session), user: user.toSafeJSON() });
   } catch (err) {
@@ -1017,7 +1022,7 @@ router.post("/otp/widget-verify", authLimiter, async (req, res, next) => {
       return res.status(401).json({ error: "ACCOUNT_DISABLED" });
     }
 
-    const { session, refreshToken } = await createSession(user, req, signInAs);
+    const { session, refreshToken } = await startInteractiveSession(user, req, signInAs);
     res.cookie(config.refreshCookieName, refreshToken, refreshCookieOptions());
     return res.json({ ...issueTokens(user, session), user: user.toSafeJSON() });
   } catch (err) {

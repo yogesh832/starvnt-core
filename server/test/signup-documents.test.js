@@ -12,6 +12,8 @@ import { ExternalUser } from '../src/external/models/ExternalUser.js';
 import { ExternalSession } from '../src/external/models/ExternalSession.js';
 import { OtpVerification } from '../src/external/models/OtpVerification.js';
 import { VendorOrganization } from '../src/external/models/VendorOrganization.js';
+import { Notification as VendorNotification } from '../src/external/models/Notification.js';
+import { CustomerNotification } from '../src/customer/models/index.js';
 
 const password = 'SignupAcceptance42!';
 const bundle = Object.fromEntries(['CUSTOMER', 'VENDOR'].map(role => [
@@ -80,6 +82,36 @@ test('signup rejects missing, stale and wrong-role acceptance and stores the exa
   assert.ok(user.signupAcceptance.acceptedAt instanceof Date);
   assert.equal(response.body.user.signupAcceptance, undefined);
   await request(app).post('/api/auth/login').send({ accountType, email: signup.email, password }).expect(200);
+});
+
+test('interactive sign-in sends a welcome and reopening the native app twice does not', async () => {
+  for (const [index, accountType] of ['CUSTOMER', 'VENDOR'].entries()) {
+    const email = `welcome-${accountType.toLowerCase()}@signup.test`;
+    const ip = `127.0.0.${60 + index}`;
+    const nativeAuth = (endpoint, body) => request(app).post(`/api/auth/${endpoint}`)
+      .set('X-Starvnt-Client', 'native').set('X-Forwarded-For', ip).send(body);
+    const { body: registration } = await nativeAuth('register', {
+      accountType, email, password, fullName: 'Welcome fixture', businessName: 'Welcome Studio',
+      signupAcceptance: await readAcceptance(accountType),
+    }).expect(201);
+    const user = await ExternalUser.findById(registration.user.id).lean();
+    const count = () => accountType === 'CUSTOMER'
+      ? CustomerNotification.countDocuments({ customer: user._id, templateId: 'welcome_customer' })
+      : VendorNotification.countDocuments({ vendor: user.vendorOrganization, templateId: 'welcome_vendor' });
+    assert.equal(await count(), 1);
+    const { body: login } = await nativeAuth('login', { accountType, email, password }).expect(200);
+    assert.ok(login.refreshToken);
+    assert.equal(await count(), 2);
+
+    let refreshToken = login.refreshToken;
+    for (let reopen = 0; reopen < 2; reopen++) {
+      const { body } = await nativeAuth('refresh', { refreshToken }).expect(200);
+      assert.ok(body.accessToken && body.refreshToken);
+      assert.notEqual(body.refreshToken, refreshToken);
+      refreshToken = body.refreshToken;
+      assert.equal(await count(), 2);
+    }
+  }
 });
 
 test('first Google, phone and widget identities need acceptance without changing existing sign-in', async () => {
