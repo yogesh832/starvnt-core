@@ -22,7 +22,7 @@ test('offers HTML has one canonical, factual schema, conditions and the current 
 
 test('generated page, assets, section links and final CTA destinations remain consistent', () => {
   assert.equal(readFileSync(new URL('offers/index.html', publicRoot), 'utf8'), html, 'Run npm run build:offers after editing content');
-  for (const match of html.matchAll(/(?:src|href)="(\/[^"?#]*)"/g)) {
+  for (const match of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?"/g)) {
     if (/\.(avif|webp|jpg|png|css|js)$/.test(match[1])) assert.ok(existsSync(new URL(match[1].slice(1), publicRoot)), match[1]);
   }
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -30,6 +30,8 @@ test('generated page, assets, section links and final CTA destinations remain co
   assert.match(html, /href="https:\/\/invitation.starvnt.com\/welcome-rewards"/);
   assert.match(html, /href="\/invitation"/);
   assert.doesNotMatch(html, /href="\/invite(?:["/])/);
+  assert.match(html, /offers\.css\?v=[a-f0-9]{12}/);
+  assert.match(html, /consent\.js\?v=[a-f0-9]{12}/);
 });
 
 test('hero delivery is prioritized and bounded; other campaign images are responsive and lazy', () => {

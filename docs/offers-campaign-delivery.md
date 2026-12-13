@@ -22,6 +22,8 @@ Optional GTM analytics is denied until consent, loaded once after acceptance and
 
 ## Validation
 
+CSS and the consent script use content-hash URL versions so the newly released assets are not hidden behind stale browser caches. Browser verification confirmed that the current caption and label styles loaded after versioning.
+
 - 106 frontend regression tests passed on the clean Customer release checkout, including four new offers/SEO/asset-budget/consent checks; Sidebar TypeScript validation passed.
 - Production build passed with Customer/Partner API origins configured. It retains the pre-existing warning about a large Partner chunk; this does not add that bundle to the static offers landing page.
 - Three existing isolated MongoDB coupon/reward tests passed: discount engine, smart coupon lifecycle/concurrency and physical-office rewards lifecycle/security. They use synthetic replica-set databases, not production customer accounts or Atlas records.
