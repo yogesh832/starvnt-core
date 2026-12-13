@@ -27,7 +27,9 @@ test('generated page, assets, section links and final CTA destinations remain co
   }
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const match of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(match[1]), `Missing section ${match[1]}`);
-  assert.match(html, /href="https:\/\/invitation.starvnt.com\/welcome-rewards"/);
+  assert.match(html, /href="#registration"/);
+  assert.match(html, /next=%2Foffers%23registration/);
+  assert.doesNotMatch(html, /invitation\.starvnt\.com\/(?:welcome-rewards|rewards)/);
   assert.match(html, /href="\/invitation"/);
   assert.doesNotMatch(html, /href="\/invite(?:["/])/);
   assert.match(html, /offers\.css\?v=[a-f0-9]{12}/);
