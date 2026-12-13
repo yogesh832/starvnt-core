@@ -1,8 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const assetUrl = name => `/${name}?v=${createHash('sha256').update(readFileSync(path.join(root, 'public', name), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12)}`;
 export const offersContent = JSON.parse(readFileSync(path.join(root, 'content/wedding-offers.json'), 'utf8'));
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const iconPaths = {
@@ -63,10 +65,10 @@ export function renderOffersPage(content = offersContent) {
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${image}">
   <link rel="icon" href="/brand/favicon-64.png">
-  <link rel="stylesheet" href="/marketing/offers.css">
+  <link rel="stylesheet" href="${assetUrl('marketing/offers.css')}">
   <link rel="preload" as="image" type="image/avif" href="/marketing/offers/wedding-coupon-consultation-800.avif" imagesrcset="/marketing/offers/wedding-coupon-consultation-480.avif 480w, /marketing/offers/wedding-coupon-consultation-800.avif 800w, /marketing/offers/wedding-coupon-consultation-1200.avif 1200w" imagesizes="(max-width: 900px) calc(100vw - 40px), 50vw" fetchpriority="high">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
-  <script src="/marketing/consent.js" defer></script>
+  <script src="${assetUrl('marketing/consent.js')}" defer></script>
 </head>
 <body class="offers-page">
 <a class="skip" href="#main">Skip to content</a>
