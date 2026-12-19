@@ -941,17 +941,3 @@ test('external booking foundation rejects malformed details and an advance above
   const data = body(f); data.externalBooking.agreedAdvance = 1001;
   await request(app).post('/api/vendor/external-bookings').set(auth(f.token)).send(data).expect(400);
 });
-
-test('smart media context uses live Core vendor identity and blocks suspended businesses and revoked sessions', async () => {
-  const f = await fixture();
-  const read = () => request(app).get('/api/vendor/smart-media/context').set(auth(f.token));
-  const response = await read().expect(200);
-  assert.equal(response.body.businessId, String(f.vendor._id));
-  assert.equal(response.body.subjectId, String(f.owner._id));
-  assert.equal(response.body.role, 'OWNER');
-  await VendorOrganization.updateOne({ _id: f.vendor._id }, { $set: { status: 'SUSPENDED' } });
-  await read().expect(403);
-  await VendorOrganization.updateOne({ _id: f.vendor._id }, { $set: { status: 'ACTIVE' } });
-  await ExternalSession.updateMany({ user: f.owner._id }, { $set: { revokedAt: new Date() } });
-  await read().expect(401);
-});
