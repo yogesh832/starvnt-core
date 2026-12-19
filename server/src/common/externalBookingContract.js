@@ -13,6 +13,8 @@ export function externalCommercialInput(input = {}) {
   const totalAmount = input.totalAmount ?? 0;
   if (!EXTERNAL_CHANNELS.includes(acquisitionChannel) || !Object.hasOwn(EXTERNAL_TRANSITIONS, lifecycle)) throw schedulingError('INVALID_EXTERNAL_BOOKING', 'Choose a valid booking source and lifecycle.');
   externalMoney(totalAmount, 'contract amount');
+  const agreedAdvance = externalMoney(input.agreedAdvance ?? 0, 'agreed advance');
+  if (agreedAdvance > totalAmount) throw schedulingError('ADVANCE_EXCEEDS_CONTRACT', 'Agreed advance cannot exceed the contract amount.');
   const holdExpiresAt = input.holdExpiresAt ? new Date(input.holdExpiresAt) : null;
   if (holdExpiresAt && !Number.isFinite(holdExpiresAt.getTime())) throw schedulingError('INVALID_HOLD_EXPIRY', 'Choose a valid hold expiry.');
   if (lifecycle === 'ON_HOLD' && (!holdExpiresAt || !Number.isFinite(holdExpiresAt.getTime()) || holdExpiresAt <= new Date())) throw schedulingError('HOLD_EXPIRY_REQUIRED', 'Choose a future expiry for a tentative hold.');
@@ -32,7 +34,7 @@ export function externalCommercialInput(input = {}) {
     return { resource: String(a.resource), units: a.units };
   });
   if (lineItems.length > 50 || allocations.length > 100 || new Set(allocations.map(a => a.resource)).size !== allocations.length) throw schedulingError('INVALID_EXTERNAL_ITEMS', 'Use at most 50 service lines and 100 distinct resources.');
-  return { acquisitionChannel, lifecycle, totalAmount: Math.round(totalAmount * 100) / 100, holdExpiresAt, nextPaymentDueAt: dueAt,
+  return { acquisitionChannel, lifecycle, totalAmount: Math.round(totalAmount * 100) / 100, agreedAdvance, holdExpiresAt, nextPaymentDueAt: dueAt,
     eventName: String(input.eventName || '').trim().slice(0, 160), guestCount: input.guestCount ?? null, lineItems, allocations, buffers };
 }
 export function externalFinancials(row, now = new Date()) {

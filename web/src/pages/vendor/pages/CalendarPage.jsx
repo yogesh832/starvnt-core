@@ -128,12 +128,17 @@ export default function CalendarPage() {
       title="Calendar"
       sub="Operational feasibility view — calendar + travel + team + equipment together."
       action={
+        <div className="flex flex-wrap gap-2">
+        <Link to="/vendor/external-bookings?new=1" className="rounded-xl bg-primary text-white text-sm font-semibold px-4 min-h-11 inline-flex items-center gap-1.5">
+          <Icon name="plus" size={14} /> Add External Booking
+        </Link>
         <button
           onClick={() => { setEditing(null); setShowBlockModal(true); }}
           className="rounded-xl bg-primary text-white text-sm font-semibold px-4 py-2.5 shadow-xs inline-flex items-center gap-1.5 hover:bg-primary-dark transition"
         >
-          <Icon name="plus" size={14} /> Block Date
+          <Icon name="plus" size={14} /> Block Availability
         </button>
+        </div>
       }
     >
       <div className="flex flex-wrap gap-4 mb-4 text-sm"><Link className="underline text-primary" to="/vendor/external-bookings">External booking workspace</Link><Link className="underline text-primary" to="/vendor/readiness">Business readiness</Link></div>

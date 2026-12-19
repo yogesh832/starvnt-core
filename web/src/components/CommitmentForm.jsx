@@ -23,7 +23,7 @@ export default function CommitmentForm({ initial, services = [], resources = [],
   }
   if (externalOnly || form.recordType === 'EXTERNAL_COMMITMENT') return <ExternalBookingWizard initial={initial || form} services={services} resources={resources} onSaved={onSaved} onCancel={onCancel} />;
   return <form onSubmit={submit} className="space-y-4">
-    <h2 className="font-extrabold text-lg">{externalOnly ? initial?._id ? 'Edit external booking / reschedule' : 'Add external booking' : initial ? 'Edit availability record' : 'Block Availability / Add External Booking'}</h2>
+    <h2 className="font-extrabold text-lg">{externalOnly ? initial?._id ? 'Edit external booking / reschedule' : 'Add external booking' : initial ? 'Edit availability record' : 'Block Availability'}</h2>
     <label className="grid gap-1 text-sm">Record type<select disabled={externalOnly || Boolean(initial)} className="border rounded-lg p-2" value={form.recordType} onChange={e => setForm({ ...form, recordType: e.target.value })}><option value="VENDOR_BLOCK">Operational / personal block</option><option value="EXTERNAL_COMMITMENT">External customer booking (reported)</option></select></label>
     <div className="grid sm:grid-cols-2 gap-3">{field('date', 'Start date', 'date')}{field('endDate', 'End date (optional)', 'date', false)}</div>
     <label className="flex gap-2"><input type="checkbox" checked={form.allDay} onChange={e => setForm({ ...form, allDay: e.target.checked })} />Full day</label>

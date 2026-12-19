@@ -1,3 +1,4 @@
+import externalBookingRegistryRoutes from './externalBookingRegistry.routes.js';
 import { VendorBookingSlot } from '../../external/models/VendorBookingSlot.js';
 import { observeProduct } from '../../common/productObservability.js';
 import { AdminAuditLog } from '../models/AdminAuditLog.js';
@@ -13,6 +14,7 @@ import { validDate } from '../../common/scheduleRules.js';
 
 const router = Router();
 router.use(requireAdminAuth, requirePermission('vendors.read'));
+router.use('/external-bookings', externalBookingRegistryRoutes);
 const canPII = admin => admin.role === 'SUPER_ADMIN' || admin.permissions.includes('availability.personal.read');
 router.get('/', async (req, res, next) => {
   try {
