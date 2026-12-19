@@ -20,6 +20,7 @@ export function serializeExternalBooking(doc) {
   const b = row.externalBooking || {};
   row.externalBooking = { ...b, lifecycle: b.lifecycle || (row.status === 'CANCELLED' ? 'CANCELLED' : 'CONFIRMED'), acquisitionChannel: b.acquisitionChannel || 'LEGACY_UNKNOWN', attachments: (b.attachments || []).map(a => ({ _id: a._id, name: a.name, kind: a.kind, at: a.at, uploaderId: a.actor, source: 'VENDOR_PRIVATE', bookingId: row._id })) };
   delete row.requestHash;
+  row.history = (row.history || []).map(({ requestHash, ...entry }) => entry);
   return { ...row, financials: externalFinancials(row), source: 'VENDOR_PRIVATE', verificationStatus: 'REPORTED' };
 }
 async function owned(req) {
@@ -81,6 +82,11 @@ export function validateExternalAttachment(file, kind) {
     'image/webp': b?.subarray(0, 4).toString() === 'RIFF' && b?.subarray(8, 12).toString() === 'WEBP',
   };
   if (!b?.length || b.length > 10 * 1024 * 1024 || !signatures[file.mimetype] || !externalDocumentKinds.includes(kind)) throw schedulingError('INVALID_ATTACHMENT', 'Upload a PDF, JPEG, PNG or WebP up to 10 MB and choose its purpose.');
+}
+export function privateExternalAttachmentUrl(attachment) {
+  mediaConfig();
+  const expiry = Math.floor(Date.now() / 1000) + 300;
+  return { url: cloudinary.utils.private_download_url(attachment.publicId, attachment.format, { resource_type: attachment.resourceType, type: 'authenticated', expires_at: expiry, attachment: true }), expiresAt: new Date(expiry * 1000) };
 }
 function mediaConfig() {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) throw schedulingError('PRIVATE_STORAGE_UNAVAILABLE', 'Private document storage is unavailable. Try later.', 503);

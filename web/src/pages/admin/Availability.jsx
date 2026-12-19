@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '../../lib/api.js';
 import { useAdminAuth } from '../../auth/AdminAuthContext.jsx';
@@ -23,6 +24,7 @@ export default function Availability() {
   const set = (key, value) => { setFilters({ ...filters, [key]: value }); setPage(0); };
   const select = (key, label, options) => <label className="grid gap-1 text-xs">{label}<select className="border rounded-lg p-2" value={filters[key]} onChange={e => set(key, e.target.value)}><option value="">All</option>{options.map(o => <option key={o} value={o}>{o.replaceAll('_', ' ')}</option>)}</select></label>;
   return <div className="space-y-4"><div className="flex justify-between gap-3"><h1 className="text-xl font-extrabold">Availability & External Commitments</h1><button className="border px-3 rounded-lg" onClick={load} disabled={busy}>Refresh</button></div>
+    <p><Link className="underline text-sm" to="/admin/external-bookings">Open External Booking Management</Link></p>
     <p className="text-sm text-muted">These are vendor-reported operational records. They do not verify an external booking or override a confirmed STARVNT booking.</p>
     <div className="grid sm:grid-cols-3 lg:grid-cols-4 gap-3 bg-white rounded-2xl p-4">
       <label className="grid gap-1 text-xs">Vendor ID<input className="border rounded-lg p-2" value={filters.vendor} onChange={e => set('vendor', e.target.value)} /></label>

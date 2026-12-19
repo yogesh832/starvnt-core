@@ -24,7 +24,7 @@ const vendorBlockoutSchema = new Schema(
     externalBooking: {
       acquisitionChannel: { type: String, immutable: true },
       lifecycle: { type: String, enum: Object.keys(externalLifecycleTransitions) },
-      holdExpiresAt: Date, totalAmount: { type: Number, min: 0 },
+      holdExpiresAt: Date, totalAmount: { type: Number, min: 0 }, agreedAdvance: { type: Number, min: 0, default: 0 },
       eventName: String, guestCount: { type: Number, min: 1 }, nextPaymentDueAt: Date,
       lineItems: [{ service: Schema.Types.ObjectId, name: String, quantity: Number, unitPrice: Number }],
       allocations: [{ resource: Schema.Types.ObjectId, units: Number }],
@@ -39,7 +39,13 @@ const vendorBlockoutSchema = new Schema(
     scope: { type: String, enum: ['BUSINESS', 'SERVICE', 'RESOURCE'], default: 'BUSINESS' },
     vendorService: { type: Schema.Types.ObjectId, ref: 'VendorService', default: null },
     resourceIds: [{ type: Schema.Types.ObjectId, ref: 'VendorResource' }],
-    external: { customerName: String, customerPhone: String, eventType: String, location: String, notes: String, reference: String },
+    external: {
+      customerName: String, customerPhone: String, customerEmail: String,
+      customerType: { type: String, enum: ['INDIVIDUAL', 'COMPANY'] }, companyName: String,
+      communicationPreferences: [{ type: String, enum: ['PHONE', 'WHATSAPP', 'EMAIL'] }],
+      eventType: String, location: String, venueName: String, venueMapUrl: String,
+      specialInstructions: String, referralName: String, notes: String, reference: String,
+    },
     serviceLocation: { address: String, locality: String, city: String, coordinates: { lat: Number, lng: Number } },
     idempotencyKey: { type: String, default: null },
     requestHash: String,

@@ -424,7 +424,7 @@ test('shared equipment capacity counts simultaneous allocations rather than ever
 });
 
 test('external commitment is reported, visible in Admin and contact-protected', async () => {
-  const payload = block('2027-06-01', { recordType: 'EXTERNAL_COMMITMENT', external: { customerName: 'Private Customer', customerPhone: '+919876543210', eventType: 'Wedding', location: 'Pune' } });
+  const payload = block('2027-06-01', { recordType: 'EXTERNAL_COMMITMENT', external: { customerName: 'Private Customer', customerPhone: '+919876543210', customerEmail: 'private@example.test', customerType: 'COMPANY', companyName: 'Private Company', communicationPreferences: ['WHATSAPP'], venueName: 'Private venue', specialInstructions: 'Private instructions', referralName: 'Private referral', eventType: 'Wedding', location: 'Pune' } });
   const created = await request(app).post('/api/vendor/availability/blockouts').set(auth(vendorToken)).send(payload).expect(201);
   assert.equal(created.body.blockout.verificationStatus, 'REPORTED');
   assert.equal(created.body.blockout.recordType, 'EXTERNAL_COMMITMENT');
@@ -432,6 +432,7 @@ test('external commitment is reported, visible in Admin and contact-protected', 
   const safe = await request(app).get(`/api/admin/availability?vendor=${vendor._id}`).set(auth(restrictedAdminToken)).expect(200);
   const row = safe.body.records.find(r => r._id === created.body.blockout._id);
   assert.equal(row.external.customerPhone, undefined); assert.equal(row.external.customerName, undefined);
+  assert.deepEqual(row.external, { eventType: 'Wedding' });
   const privileged = await request(app).get(`/api/admin/availability?vendor=${vendor._id}`).set(auth(adminToken)).expect(200);
   assert.equal(privileged.body.records.find(r => r._id === row._id).external.customerPhone, '+919876543210');
   await request(app).get('/api/admin/availability').set(auth(customerToken)).expect(401);

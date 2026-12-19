@@ -20,6 +20,7 @@ const DiscoveryRewardsAdmin = lazy(() => import('./DiscoveryRewardsAdmin.jsx'));
 const AcademyAdmin = lazy(() => import('./AcademyAdmin.jsx'));
 const GrowthMeetingsAdmin = lazy(() => import('./GrowthMeetingsAdmin.jsx'));
 const Foundation = lazy(() => import('./Foundation.jsx'));
+const ExternalBookingRegistry = lazy(() => import('./ExternalBookingRegistry.jsx'));
 const Availability = lazy(() => import('./Availability.jsx'));
 const ModuleTable = lazy(() => import('./ModuleTable.jsx'));
 const UsersAccess = lazy(() => import('./UsersAccess.jsx'));
@@ -37,6 +38,7 @@ const MODULES = [
   { path: 'dashboard', label: 'Dashboard', icon: 'dashboard', anyOf: null },
   { path: 'notifications', label: 'Notifications', icon: 'bell', anyOf: null },
   { path: 'customers', label: 'Customers', icon: 'customers', anyOf: ['customers.read'] },
+  { path: 'external-bookings', label: 'External Bookings', icon: 'bookings', anyOf: ['vendors.read'] },
   { path: 'availability', label: 'Availability & External Commitments', icon: 'calendar', anyOf: ['vendors.read'] },
   { path: 'vendors', label: 'Vendors', icon: 'vendors', anyOf: ['vendors.read'] },
   { path: 'vendor-compliance', label: 'Vendor compliance', icon: 'documents', anyOf: ['vendorCompliance.read'] },
@@ -62,7 +64,7 @@ const MODULES = [
 
 
 const MAIN_ADMIN_SECTIONS = [
-  { label: 'Workspace', paths: ['dashboard', 'customers', 'vendors', 'events', 'bookings', 'finance', 'wedding-offers'] },
+  { label: 'Workspace', paths: ['dashboard', 'customers', 'vendors', 'events', 'bookings', 'finance', 'wedding-offers', 'external-bookings', 'availability'] },
   { label: 'Administration', paths: ['users', 'audit', 'settings'] },
 ];
 const SEARCHABLE_MODULES = ['vendors', 'customers', 'events', 'bookings'];
@@ -393,6 +395,7 @@ export default function AdminShell() {
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="notifications" element={<Notifications items={notificationItems} loading={notificationsLoading} error={notificationError} refresh={loadNotifications} open={goNotification} markAllRead={() => markRead(notificationItems)} />} />
                 <Route path="customers" element={<ModuleTable kind="customers" />} />
+                <Route path="external-bookings" element={<ExternalBookingRegistry />} />
                 <Route path="availability" element={<Availability />} />
                 <Route path="vendors" element={<ModuleTable kind="vendors" />} />
                 <Route path="vendor-compliance" element={<VendorCompliance />} />

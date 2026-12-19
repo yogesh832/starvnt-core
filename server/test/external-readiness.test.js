@@ -237,9 +237,14 @@ test('receipts and refunds are replay-safe, cent-accurate, bounded and excluded 
 });
 
 test('contract edits preserve receipts and source, reject stale versions, and rescheduling is audited', async () => {
-  const f = await fixture(), row = await create(f);
+  const f = await fixture(), input = body(f);
+  input.externalBooking.acquisitionChannel = 'GOOGLE';
+  const row = await create(f, input);
   const updated = await request(app).patch(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).send({ date: '2027-08-02', endDate: '2027-08-02', revision: row.revision, idempotencyKey: key(), externalBooking: { totalAmount: 1500 } }).expect(200);
   assert.equal(updated.body.booking.history.at(-1).action, 'RESCHEDULED'); assert.equal(updated.body.booking.externalBooking.totalAmount, 1500);
+  assert.equal(updated.body.booking.externalBooking.acquisitionChannel, 'GOOGLE');
+  const reloaded = await request(app).get(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).expect(200);
+  assert.equal(reloaded.body.booking.externalBooking.acquisitionChannel, 'GOOGLE');
   await request(app).patch(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).send({ revision: 0, idempotencyKey: key(), externalBooking: { totalAmount: 1600 } }).expect(409);
   await request(app).patch(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).send({ revision: 1, idempotencyKey: key(), externalBooking: { acquisitionChannel: 'DIRECT' } }).expect(409);
 });
@@ -292,6 +297,34 @@ test('attachment validation rejects executable/mismatched content and private up
   assert.equal(download.headers['cache-control'], 'private, no-store');
   assert.equal(await BusinessAuditLog.countDocuments({ resourceId: attachment._id, action: 'EXTERNAL_BOOKING_DOCUMENT_ACCESS_GRANTED', organizationId: String(f.vendor._id) }), 1);
   assert.ok(download.body.url.includes('signature=')); assert.ok(new Date(download.body.expiresAt) > new Date());
+});
+
+test('failed private document upload can retry the same key without changing booking or finance', async t => {
+  const f = await fixture(), row = await create(f);
+  const old = Object.fromEntries(['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'].map(k => [k, process.env[k]]));
+  Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'test-only', CLOUDINARY_API_KEY: 'test-only', CLOUDINARY_API_SECRET: 'test-only' });
+  t.after(() => { for (const [k, v] of Object.entries(old)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  let unavailable = true, calls = 0;
+  t.mock.method(cloudinary.uploader, 'upload', async (_data, options) => {
+    calls++;
+    if (unavailable) throw new Error('Synthetic storage outage');
+    return { public_id: options.public_id, resource_type: 'raw', format: 'pdf' };
+  });
+  const upload = () => request(app).post(`/api/vendor/external-bookings/${row._id}/attachments`).set(auth(f.token)).field('kind', 'CONTRACT').field('idempotencyKey', 'outage-retry-key').attach('file', Buffer.from('%PDF-1.7\nSynthetic contract'), { filename: 'contract.pdf', contentType: 'application/pdf' });
+  await upload().expect(500);
+  const failed = await VendorBlockout.findById(row._id).lean();
+  assert.equal(failed.revision, row.revision);
+  assert.equal(failed.externalBooking.attachments.length, 0);
+  assert.equal(failed.history.some(entry => entry.idempotencyKey === 'outage-retry-key'), false);
+  unavailable = false;
+  const recovered = (await upload().expect(201)).body.booking;
+  assert.equal(recovered.externalBooking.attachments.length, 1);
+  assert.equal(recovered.revision, row.revision + 1);
+  assert.deepEqual(recovered.financials, row.financials);
+  await upload().expect(201);
+  assert.equal(calls, 2);
+  assert.equal(await VendorBlockout.countDocuments({ _id: row._id }), 1);
+  await request(app).post(`/api/vendor/external-bookings/${row._id}/attachments`).set(auth(f.token)).field('kind', 'CONTRACT').field('idempotencyKey', 'outage-retry-key').attach('file', Buffer.from('%PDF-1.7\nChanged contract'), { filename: 'contract.pdf', contentType: 'application/pdf' }).expect(409);
 });
 
 test('external lost and fully refunded states retain reported provenance, money history and tenant isolation', async () => {
@@ -867,4 +900,58 @@ test('travel quotes disclose coordinate versus fallback estimation and never exp
   assert.equal(distanceEvidence({}, {}).source, 'ASSUMED_DISTANCE');
   const cost = await calculateValidatedTotalCost({ vendorId: f.vendor._id, vendorServiceId: f.service._id, serviceLocation: { coordinates: { lat: 18.6, lng: 73.9 } } });
   assert.equal(cost.costStatus, 'ESTIMATE_REQUIRES_VENDOR_CONFIRMATION'); assert.equal(cost.originPoint.includes('Private home'), false);
+});
+
+
+test('external booking foundation saves and reloads customer venue referral and agreed-advance details without creating receipts', async () => {
+  const f = await fixture(), data = body(f);
+  data.external = { ...data.external, customerEmail: 'client@example.test', customerType: 'COMPANY', companyName: 'Client Company', communicationPreferences: ['PHONE', 'WHATSAPP'], venueName: 'Garden Hall', venueMapUrl: 'https://maps.google.com/?q=hall', specialInstructions: 'Use the north entrance', referralName: 'Event planner' };
+  data.externalBooking.agreedAdvance = 250;
+  const row = await create(f, data);
+  const read = await request(app).get(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).expect(200);
+  assert.equal(read.body.booking.external.customerEmail, 'client@example.test');
+  assert.equal(read.body.booking.external.companyName, 'Client Company');
+  assert.deepEqual(read.body.booking.external.communicationPreferences, ['PHONE', 'WHATSAPP']);
+  assert.equal(read.body.booking.external.venueName, 'Garden Hall');
+  assert.equal(read.body.booking.external.specialInstructions, 'Use the north entrance');
+  assert.equal(read.body.booking.external.referralName, 'Event planner');
+  assert.equal(read.body.booking.externalBooking.agreedAdvance, 250);
+  assert.equal(read.body.booking.financials.receivedAmount, 0);
+  assert.equal(read.body.booking.financials.outstandingAmount, 1000);
+  const edited = { ...data, external: { ...data.external, customerEmail: 'updated@example.test' }, revision: row.revision, idempotencyKey: key() };
+  const response = await request(app).patch(`/api/vendor/external-bookings/${row._id}`).set(auth(f.token)).send(edited).expect(200);
+  assert.equal(response.body.booking.external.customerEmail, 'updated@example.test');
+  assert.equal(response.body.booking.externalBooking.agreedAdvance, 250);
+  const mobileReschedule = { ...data, recordType: 'EXTERNAL_COMMITMENT', externalBooking: undefined, external: { customerName: 'Updated mobile contact', customerPhone: data.external.customerPhone }, revision: response.body.booking.revision, idempotencyKey: key() };
+  const mobile = await request(app).patch(`/api/vendor/availability/blockouts/${row._id}`).set(auth(f.token)).send(mobileReschedule).expect(200);
+  assert.equal(mobile.body.blockout.external.customerName, 'Updated mobile contact');
+  assert.equal(mobile.body.blockout.external.customerEmail, 'updated@example.test');
+  assert.equal(mobile.body.blockout.external.venueName, 'Garden Hall');
+  assert.equal(mobile.body.blockout.externalBooking.agreedAdvance, 250);
+  const other = await fixture();
+  await request(app).get(`/api/vendor/external-bookings/${row._id}`).set(auth(other.token)).expect(404);
+});
+
+test('external booking foundation rejects malformed details and an advance above contract value', async () => {
+  const f = await fixture();
+  for (const change of [{ customerEmail: 'invalid' }, { communicationPreferences: ['SMS'] }, { venueMapUrl: 'javascript:alert(1)' }]) {
+    const data = body(f); data.external = { ...data.external, ...change };
+    await request(app).post('/api/vendor/external-bookings').set(auth(f.token)).send(data).expect(400);
+  }
+  const data = body(f); data.externalBooking.agreedAdvance = 1001;
+  await request(app).post('/api/vendor/external-bookings').set(auth(f.token)).send(data).expect(400);
+});
+
+test('smart media context uses live Core vendor identity and blocks suspended businesses and revoked sessions', async () => {
+  const f = await fixture();
+  const read = () => request(app).get('/api/vendor/smart-media/context').set(auth(f.token));
+  const response = await read().expect(200);
+  assert.equal(response.body.businessId, String(f.vendor._id));
+  assert.equal(response.body.subjectId, String(f.owner._id));
+  assert.equal(response.body.role, 'OWNER');
+  await VendorOrganization.updateOne({ _id: f.vendor._id }, { $set: { status: 'SUSPENDED' } });
+  await read().expect(403);
+  await VendorOrganization.updateOne({ _id: f.vendor._id }, { $set: { status: 'ACTIVE' } });
+  await ExternalSession.updateMany({ user: f.owner._id }, { $set: { revokedAt: new Date() } });
+  await read().expect(401);
 });

@@ -1,3 +1,5 @@
+import { normalizeExternalBookingDetails } from '../../../shared/externalBookingDetails.js';
+
 export function schedulingError(code, message, statusCode = 400, conflicts = []) {
   return Object.assign(new Error(message), { code, statusCode, conflicts });
 }
@@ -34,14 +36,7 @@ export function normaliseCommitment(input = {}) {
   const resourceIds = [...new Set((input.resourceIds || []).map(String))];
   if (scope === 'SERVICE' && !input.vendorService) throw schedulingError('SERVICE_REQUIRED', 'Choose a service.');
   if (scope === 'RESOURCE' && !resourceIds.length) throw schedulingError('RESOURCE_REQUIRED', 'Choose at least one resource.');
-  const external = recordType === 'EXTERNAL_COMMITMENT' ? {
-    customerName: String(input.external?.customerName || '').trim().slice(0, 160),
-    customerPhone: String(input.external?.customerPhone || '').replace(/[\s()-]/g, ''),
-    eventType: String(input.external?.eventType || '').trim().slice(0, 100),
-    location: String(input.external?.location || '').trim().slice(0, 500),
-    notes: String(input.external?.notes || '').slice(0, 1000),
-    reference: String(input.external?.reference || '').slice(0, 160),
-  } : undefined;
+  const external = recordType === 'EXTERNAL_COMMITMENT' ? normalizeExternalBookingDetails(input.external) : undefined;
   const serviceLocation = recordType === 'EXTERNAL_COMMITMENT' ? {
     address: String(input.serviceLocation?.address || external.location || '').slice(0, 500),
     city: String(input.serviceLocation?.city || '').slice(0, 100),

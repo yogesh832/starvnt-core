@@ -1,5 +1,6 @@
 import { observeProduct } from '../../common/productObservability.js';
 import crypto from 'node:crypto';
+import { normalizeExternalBookingDetails } from '../../../../shared/externalBookingDetails.js';
 import { externalCommercialInput, externalReservesCapacity, externalFinancials, externalMoney, EXTERNAL_TRANSITIONS } from '../../common/externalBookingContract.js';
 import { prepareExternalOperations, validateExternalFeasibility } from './externalBookingOperations.js';
 import mongoose from 'mongoose';
@@ -45,6 +46,9 @@ export async function saveCommitment(vendorId, input, actor, id = null, options 
     if (before && input.externalBooking && !options.commercialEdit) throw schedulingError('USE_LIFECYCLE_ACTION', 'Use the external-booking workspace to change commercial data.');
     if (before && Number(input.revision) !== (before.revision || 0)) throw schedulingError('STALE_REVISION', 'This record changed. Refresh before editing.', 409);
     if (data.recordType === 'EXTERNAL_COMMITMENT') {
+      // Older mobile clients only send their original contact fields. Preserve
+      // newer private metadata unless the client explicitly edits or clears it.
+      if (before) data.external = normalizeExternalBookingDetails({ ...(before.external?.toObject?.() || before.external || {}), ...(input.external || {}) });
       const priorCommercial = before?.externalBooking?.toObject?.() || before?.externalBooking || {};
       const effective = externalCommercialInput(before ? { ...priorCommercial, ...(input.externalBooking || {}) } : input.externalBooking);
       if (before && effective.acquisitionChannel !== (priorCommercial.acquisitionChannel || 'LEGACY_UNKNOWN')) throw schedulingError('SOURCE_IMMUTABLE', 'The original acquisition source cannot be changed.', 409);
@@ -60,12 +64,20 @@ export async function saveCommitment(vendorId, input, actor, id = null, options 
     await assertLease();
     const rescheduled = before && ['date', 'endDate', 'startTime', 'endTime', 'timezone'].some(k => String(before[k] || '') !== String(data[k] || ''));
     const history = { actor: String(actor.id), role: actor.role, action: rescheduled ? 'RESCHEDULED' : before ? 'UPDATED' : 'CREATED', at: new Date(), reason: data.reason, before: before ? snapshot(before) : null, after: snapshot(data), idempotencyKey: key, requestHash: hash };
-    if (before) return VendorBlockout.findOneAndUpdate({ _id: id, vendor: vendorId, revision: before.revision || 0 }, { $set: data, $inc: { revision: 1 }, $push: { history } }, { new: true, runValidators: true });
+    if (before) {
+      // Replacing the whole subdocument makes Mongoose strip its immutable
+      // acquisitionChannel. Update editable children so the original survives.
+      const { externalBooking, ...update } = data;
+      if (externalBooking) for (const [field, value] of Object.entries(externalBooking)) {
+        if (field !== 'acquisitionChannel') update[`externalBooking.${field}`] = value;
+      }
+      return VendorBlockout.findOneAndUpdate({ _id: id, vendor: vendorId, revision: before.revision || 0 }, { $set: update, $inc: { revision: 1 }, $push: { history } }, { new: true, runValidators: true });
+    }
     return VendorBlockout.create({ vendor: vendorId, ...data, idempotencyKey: key, requestHash: hash, history: [history] });
   }).then(async row => { await observeProduct(id ? 'schedule_update' : 'schedule_create', outcome, vendorId); return row; }).catch(async err => { await observeProduct(id ? 'schedule_update' : 'schedule_create', err.code || 'FAILED', vendorId); throw err; });
 }
 function snapshot(row) {
-  return { recordType: row.recordType, status: row.status || 'ACTIVE', date: row.date, endDate: row.endDate, startTime: row.startTime, endTime: row.endTime, scope: row.scope, vendorService: row.vendorService, resourceIds: row.resourceIds, reason: row.reason, externalBooking: row.externalBooking ? { lifecycle: row.externalBooking.lifecycle, acquisitionChannel: row.externalBooking.acquisitionChannel, totalAmount: row.externalBooking.totalAmount, lineItems: row.externalBooking.lineItems, allocations: row.externalBooking.allocations, buffers: row.externalBooking.buffers, nextPaymentDueAt: row.externalBooking.nextPaymentDueAt } : undefined };
+  return { recordType: row.recordType, status: row.status || 'ACTIVE', date: row.date, endDate: row.endDate, startTime: row.startTime, endTime: row.endTime, scope: row.scope, vendorService: row.vendorService, resourceIds: row.resourceIds, reason: row.reason, externalBooking: row.externalBooking ? { lifecycle: row.externalBooking.lifecycle, acquisitionChannel: row.externalBooking.acquisitionChannel, totalAmount: row.externalBooking.totalAmount, agreedAdvance: row.externalBooking.agreedAdvance, lineItems: row.externalBooking.lineItems, allocations: row.externalBooking.allocations, buffers: row.externalBooking.buffers, nextPaymentDueAt: row.externalBooking.nextPaymentDueAt } : undefined };
 }
 
 export async function transitionExternalBooking(vendorId, id, actor, input = {}) {

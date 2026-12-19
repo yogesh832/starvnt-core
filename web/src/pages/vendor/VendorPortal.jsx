@@ -390,7 +390,7 @@ export default function VendorPortal() {
         triggerRef={navigationToggle} contentRef={shellContentRef} logo={<LogoMark size={34} />}
         groups={PARTNER_NAVIGATION_GROUPS.map(group => ({ label: group.label,
           items: group.keys.map(key => navItems.find(item => item.to === key)).filter(Boolean).map(item => ({ ...item,
-            key: item.to, active: currentPage === item.to, icon: <SidebarIcon name={item.icon} />,
+            key: item.to, active: currentPage === item.to || (item.to === 'bookings' && ['external-bookings', 'calendar'].includes(currentPage)), icon: <SidebarIcon name={item.icon} />,
           })),
         }))}
         actions={[{ key: 'plan-aura', label: 'Plan with Aura+', icon: sidebarActionIcons.aura, onSelect: () => askAura('') }]}

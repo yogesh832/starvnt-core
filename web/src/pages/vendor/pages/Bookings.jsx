@@ -102,7 +102,7 @@ export default function Bookings() {
     <Page
       title="Bookings & Operations"
       sub="Your confirmed work, event-day progress and private delivery evidence."
-      action={<Link to="/vendor/external-bookings" className="min-h-11 inline-flex items-center rounded-xl bg-primary px-4 text-sm font-bold text-white">Add external booking</Link>}
+      action={<Link to="/vendor/external-bookings?new=1" className="min-h-11 inline-flex items-center rounded-xl bg-primary px-4 text-sm font-bold text-white">Add external booking</Link>}
     >
       <nav aria-label="Booking source" className="vendor-source-tabs"><span aria-current="page">STARVNT bookings</span><Link to="/vendor/external-bookings">External bookings</Link><Link to="/vendor/calendar">Unified calendar</Link></nav>
       <p className="text-xs text-muted">Core owns confirmation and payment verification. External commitments stay in your separate vendor-reported workspace.</p>
